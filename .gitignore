@@ -85,6 +85,10 @@ Thumbs.db
 # Environment variables
 .env
 .env*
+!.env.example
 .env.local
 .env.*.local
+
+# Local sample media
+videios of 30 secs/
 
