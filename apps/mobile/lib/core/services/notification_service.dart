@@ -18,7 +18,13 @@ class NotificationService {
   factory NotificationService() => _instance;
   NotificationService._internal();
 
-  final FirebaseMessaging _fcm = FirebaseMessaging.instance;
+  FirebaseMessaging? get _fcm {
+    try {
+      return FirebaseMessaging.instance;
+    } catch (_) {
+      return null;
+    }
+  }
   final FlutterLocalNotificationsPlugin _localNotifications = FlutterLocalNotificationsPlugin();
   StreamSubscription<RemoteMessage>? _foregroundSub;
   StreamSubscription<RemoteMessage>? _openedSub;
@@ -47,8 +53,11 @@ class NotificationService {
     if (_isInitialized) return;
     _isInitialized = true;
     
+    final fcm = _fcm;
+    if (fcm == null) return;
+
     // Request permissions
-    NotificationSettings settings = await _fcm.requestPermission(
+    NotificationSettings settings = await fcm.requestPermission(
       alert: true,
       badge: true,
       sound: true,
@@ -75,7 +84,7 @@ class NotificationService {
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
     // Terminated state — app was killed and user tapped notification to open
-    final initialMessage = await _fcm.getInitialMessage();
+    final initialMessage = await fcm.getInitialMessage();
     if (initialMessage != null) {
       debugPrint('[FCM] App opened from terminated state via notification');
       debugPrint('[FCM] Terminated data: ${initialMessage.data}');

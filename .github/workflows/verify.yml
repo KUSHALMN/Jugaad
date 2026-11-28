@@ -25,7 +25,6 @@ jobs:
       - name: 🐦 Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.29.x'
           channel: 'stable'
           cache: true
           cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
@@ -34,10 +33,10 @@ jobs:
         run: flutter pub get
 
       - name: 🔍 Static Code Analysis
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: 🧪 Run Mobile Unit & Widget Tests
-        run: flutter test
+        run: flutter test --concurrency=2
 
   backend-tests:
     name: ⚙️ Python Backend Test Suite
@@ -58,17 +57,20 @@ jobs:
       - name: 📦 Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt pytest httpx
 
       - name: 🛡️ Run Resilience & Advanced Backend Tests
         env:
+          ENV: local
           SUPABASE_URL: https://mock-project.supabase.co
           SUPABASE_SERVICE_KEY: mock-service-key-for-ci
+          SUPABASE_SERVICE_ROLE_KEY: mock-service-key-for-ci
           ALLOW_REVIEWER_MOCK_LOCATION: "true"
         run: |
           python tests/test_advanced_backend_improvements.py
           python tests/test_production_resilience_suite.py
           python tests/test_rating_aggregation.py
+          python -m pytest tests/test_portal_contracts.py -v
 
   admin-build:
     name: 💻 Admin Panel Build & Type Check

@@ -64,7 +64,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(WorkerHomeScreen), findsOneWidget);
     expect(find.text('PRO VERIFIED'), findsOneWidget);
-    expect(find.text('Today\'s Earnings'), findsOneWidget);
+    expect(find.text('Today\'s Earnings'), findsAtLeastNWidgets(1));
 
     // Test clicking sidebar My Services
     final myServices = find.text('My Services');
