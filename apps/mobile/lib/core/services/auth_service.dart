@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import '../config/supabase_config.dart';
 import '../network/dio_client.dart';
 import 'api_service.dart';
+import 'device_context_service.dart';
+import 'fast_storage_service.dart';
+import 'offline_queue_service.dart';
 
 /// Production-ready Firebase auth service.
 /// Supports: Google Sign-In (v7 API), Email/Password.
@@ -92,31 +95,46 @@ class AuthService {
 
   // ─── 1. Google Sign-In ────────────────────────────────────
   /// Signs in with Google.
-  /// Returns the signed-in [UserCredential]. Throws on failure or if user cancels.
+  /// Returns the signed-in [UserCredential], or null if the user cancelled.
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      print('[AUTH] signInWithGoogle: Starting...');
+      debugPrint('[AUTH] signInWithGoogle: Starting...');
       final UserCredential userCredential;
       if (kIsWeb) {
-        print('[AUTH] signInWithGoogle: Using web popup flow');
-        final googleProvider = GoogleAuthProvider();
-        userCredential = await _auth.signInWithPopup(googleProvider);
-        print('[AUTH] signInWithGoogle: Popup completed successfully');
+        debugPrint('[AUTH] signInWithGoogle: Using web popup flow');
+        final googleProvider = GoogleAuthProvider()
+          ..addScope('email')
+          ..addScope('profile')
+          ..setCustomParameters({'prompt': 'select_account'});
+        try {
+          userCredential = await _auth.signInWithPopup(googleProvider);
+        } on FirebaseAuthException catch (e) {
+          if (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request') {
+            debugPrint('[AUTH] signInWithGoogle: Web popup cancelled (${e.code})');
+            return null;
+          }
+          if (e.code == 'popup-blocked') {
+            throw FirebaseAuthException(
+              code: 'popup-blocked',
+              message: 'Google Sign-In pop-up was blocked by your browser. Please allow pop-ups and try again.',
+            );
+          }
+          rethrow;
+        }
+        debugPrint('[AUTH] signInWithGoogle: Popup completed successfully');
       } else {
-        print('[AUTH] signInWithGoogle: Using native flow');
+        debugPrint('[AUTH] signInWithGoogle: Using native flow');
         try {
           await _googleSignIn.signOut();
         } catch (_) {}
         final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
         if (googleUser == null) {
-          print('[AUTH] signInWithGoogle: User cancelled (native)');
+          debugPrint('[AUTH] signInWithGoogle: User cancelled (native)');
           return null;
         }
 
         final GoogleSignInAuthentication googleAuth =
             await googleUser.authentication;
-
-        print('[AUTH] signInWithGoogle: idToken present? ${googleAuth.idToken != null}, accessToken present? ${googleAuth.accessToken != null}');
 
         if (googleAuth.idToken == null && googleAuth.accessToken == null) {
           throw Exception('Google Sign-In failed: neither idToken nor accessToken was returned by Google Play Services.');
@@ -129,21 +147,15 @@ class AuthService {
 
         userCredential =
             await _auth.signInWithCredential(credential);
-        print('[AUTH] signInWithGoogle: Native credential sign-in completed');
+        debugPrint('[AUTH] signInWithGoogle: Native credential sign-in completed');
       }
 
       final user = userCredential.user;
-      print('[AUTH] signInWithGoogle: Firebase auth SUCCESS — uid=${user?.uid}, email=${user?.email}');
+      debugPrint('[AUTH] signInWithGoogle: Firebase auth SUCCESS — uid=${user?.uid}');
 
       if (user != null) {
-        // After sign-in, sync user to Supabase via backend
-        print('[AUTH] signInWithGoogle: Step 1 — syncing user to backend...');
-        await _syncUserToBackend(user);
-        
-        // Also ensure user doc exists in Supabase
-        print('[AUTH] signInWithGoogle: Step 2 — ensuring user doc...');
-        await _ensureUserDoc(user);
-        print('[AUTH] signInWithGoogle: All sync steps complete');
+        await _syncUserToBackend(user, provider: 'google');
+        await DeviceContextService.instance.loadForUser(user.uid);
       }
 
       return userCredential;
@@ -176,26 +188,25 @@ class AuthService {
     }
   }
 
-  Future<void> _syncUserToBackend(User user) async {
+  Future<void> _syncUserToBackend(User user, {String provider = 'email', String? explicitName}) async {
     try {
-      print('[AUTH] _syncUserToBackend: Starting sync for UID=${user.uid}, email=${user.email}');
-      // Use DioClient (has retries, auth token injection, proper error handling)
-      // instead of raw http.post which silently fails without retries.
-      final response = await ApiService.client.post(
+      final phone = (user.phoneNumber?.isNotEmpty == true) ? user.phoneNumber : null;
+      final name = (explicitName != null && explicitName.isNotEmpty)
+          ? explicitName
+          : (user.displayName ?? '');
+      await ApiService.client.post(
         '/v1/users/sync',
         data: {
           'uid': user.uid,
           'email': user.email,
-          'name': user.displayName,
-          'photo_url': user.photoURL,
-          'provider': 'google',
+          'name': name,
+          'phone': ?phone,
+          'photo_url': ?user.photoURL,
+          'provider': provider,
         },
       );
-      print('[AUTH] _syncUserToBackend: SUCCESS (${response.statusCode})');
     } catch (e) {
-      // Don't block sign-in if backend sync fails — the backend's
-      // ensure_db_user middleware will auto-provision on the next API call.
-      print('[AUTH] _syncUserToBackend: FAILED — $e');
+      // Don't block sign-in if backend sync fails — ensure_db_user middleware provisions on next API call.
       debugPrint('[AUTH] Backend sync failed (non-fatal): $e');
     }
   }
@@ -212,7 +223,8 @@ class AuthService {
         password: password,
       );
       if (result.user == null) throw Exception('Sign-in returned null user');
-      await _ensureUserDoc(result.user!);
+      await _syncUserToBackend(result.user!, provider: 'email');
+      await DeviceContextService.instance.loadForUser(result.user!.uid);
       return result.user!;
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
@@ -251,7 +263,8 @@ class AuthService {
       await result.user!.reload();
       
       final updatedUser = _auth.currentUser ?? result.user!;
-      await _ensureUserDoc(updatedUser, explicitName: name.trim());
+      await _syncUserToBackend(updatedUser, provider: 'email', explicitName: name.trim());
+      await DeviceContextService.instance.loadForUser(updatedUser.uid);
       return updatedUser;
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
@@ -308,25 +321,15 @@ class AuthService {
     try {
       DioClient.invalidateCache();
     } catch (_) {}
-    await _auth.signOut();
-  }
-
-  // ─── 7. Ensure Supabase user document exists ──────────────
-  Future<void> _ensureUserDoc(User user, {String? explicitName}) async {
     try {
-      // Fix M2: use null for missing phone instead of empty string
-      // to avoid violating NOT NULL constraints on the backend.
-      final phone = (user.phoneNumber?.isNotEmpty == true) ? user.phoneNumber : null;
-      final name = (explicitName != null && explicitName.isNotEmpty)
-          ? explicitName
-          : (user.displayName ?? '');
-      await ApiService().syncUser(
-        user.email ?? '',
-        name,
-        phone,
-      );
-    } catch (e) {
-      debugPrint('[AUTH] Error ensuring user doc via API: $e');
-    }
+      await DeviceContextService.instance.resetForAccountSwitch();
+    } catch (_) {}
+    try {
+      await OfflineQueueService().resetForAccountSwitch();
+    } catch (_) {}
+    try {
+      FastStorageService.instance.clearSessionCache();
+    } catch (_) {}
+    await _auth.signOut();
   }
 }

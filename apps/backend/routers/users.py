@@ -68,14 +68,17 @@ def sync_user(payload: dict, uid: str = Depends(verify_firebase_token)):
     
     if not result.data:
         # New user
-        supabase.table("users").insert({
+        insert_data = {
             "id": uid,
             "firebase_uid": uid,
             "email": payload.get("email") or None,
             "name": payload.get("name", ""),
             "phone": payload.get("phone") or None,
-            "role": payload.get("role", "employer")
-        }).execute()
+            "role": payload.get("role", "employer"),
+        }
+        if payload.get("photo_url"):
+            insert_data["avatar_url"] = payload["photo_url"]
+        supabase.table("users").insert(insert_data).execute()
         logger.info(f"User synced (created): {uid}")
     else:
         # Existing user
@@ -83,6 +86,7 @@ def sync_user(payload: dict, uid: str = Depends(verify_firebase_token)):
         if payload.get("email"): update_data["email"] = payload["email"]
         if payload.get("name"): update_data["name"] = payload["name"]
         if payload.get("phone"): update_data["phone"] = payload["phone"]
+        if payload.get("photo_url"): update_data["avatar_url"] = payload["photo_url"]
         if update_data:
             supabase.table("users").update(update_data).eq("firebase_uid", uid).execute()
         logger.info(f"User synced (updated): {uid}")
