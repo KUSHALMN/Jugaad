@@ -31,6 +31,11 @@ class DeviceContextService extends ChangeNotifier {
   static const _kConsentStatusKey = 'jugaad_consent_status';
   static const _kOfflineBookingDraftKey = 'jugaad_offline_booking_draft';
 
+  String _scopedKey(String baseKey, [String? uidOverride]) {
+    final uid = uidOverride ?? AuthService().currentUser?.uid ?? 'guest';
+    return 'u_${uid}_$baseKey';
+  }
+
   final Battery _battery = Battery();
   final Connectivity _connectivity = Connectivity();
 
@@ -167,22 +172,92 @@ class DeviceContextService extends ChangeNotifier {
     }
   }
 
-  Future<void> _loadPrefs() async {
+  /// Loads scoped local preferences and hydrates cloud-persisted profile
+  /// fields for the newly authenticated [uid].
+  Future<void> loadForUser(String uid) async {
+    await resetForAccountSwitch(notify: false);
+    await _loadPrefs(uid);
+    await _hydrateFromCloud(uid);
+  }
+
+  /// Clears in-memory user-specific state on logout/account switch so Account A's
+  /// data never leaks into Account B.
+  Future<void> resetForAccountSwitch({bool notify = true}) async {
+    _syncDebounce?.cancel();
+    _recentSearches = [];
+    _lastBookedSkill = null;
+    _trustedContactName = null;
+    _trustedContactPhone = null;
+    _activityLog = [];
+    _offlineBookingDraft = null;
+    _sessionId = '';
+    _hasSeenPrivacyConsent = false;
+    _consentStatus = 'accepted_essential';
+    if (notify) notifyListeners();
+  }
+
+  Future<void> _hydrateFromCloud(String uid) async {
+    try {
+      final row = await SupabaseConfig.client
+          .from('users')
+          .select('recent_searches, last_booked_skill, cookie_profile, activity_log')
+          .eq('id', uid)
+          .maybeSingle();
+      if (row == null) return;
+
+      final prefs = await SharedPreferences.getInstance();
+      bool changed = false;
+
+      if (_recentSearches.isEmpty && row['recent_searches'] is List) {
+        _recentSearches = (row['recent_searches'] as List).map((e) => e.toString()).take(5).toList();
+        await prefs.setStringList(_scopedKey(_kRecentSearchesKey, uid), _recentSearches);
+        changed = true;
+      }
+      if ((_lastBookedSkill ?? '').isEmpty && row['last_booked_skill'] is String) {
+        _lastBookedSkill = row['last_booked_skill'] as String;
+        await prefs.setString(_scopedKey(_kLastBookedSkillKey, uid), _lastBookedSkill!);
+        changed = true;
+      }
+      if (_activityLog.isEmpty && row['activity_log'] is List) {
+        _activityLog = (row['activity_log'] as List)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .take(20)
+            .toList();
+        changed = true;
+      }
+      if (row['cookie_profile'] is Map) {
+        final cp = row['cookie_profile'] as Map;
+        if (cp['consent_status'] is String) {
+          _consentStatus = cp['consent_status'] as String;
+          _hasSeenPrivacyConsent = true;
+          await prefs.setBool(_scopedKey(_kPrivacyConsentSeenKey, uid), true);
+          await prefs.setString(_scopedKey(_kConsentStatusKey, uid), _consentStatus);
+          changed = true;
+        }
+      }
+      if (changed) notifyListeners();
+    } catch (_) {
+      // Safe no-op if offline or columns not migrated yet
+    }
+  }
+
+  Future<void> _loadPrefs([String? uidOverride]) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       _recentSearches =
-          prefs.getStringList(_kRecentSearchesKey) ?? <String>[];
-      _lastBookedSkill = prefs.getString(_kLastBookedSkillKey);
-      _trustedContactName = prefs.getString(_kTrustedContactNameKey);
-      _trustedContactPhone = prefs.getString(_kTrustedContactPhoneKey);
-      _sessionId = prefs.getString(_kSessionIdKey) ?? '';
+          prefs.getStringList(_scopedKey(_kRecentSearchesKey, uidOverride)) ?? <String>[];
+      _lastBookedSkill = prefs.getString(_scopedKey(_kLastBookedSkillKey, uidOverride));
+      _trustedContactName = prefs.getString(_scopedKey(_kTrustedContactNameKey, uidOverride));
+      _trustedContactPhone = prefs.getString(_scopedKey(_kTrustedContactPhoneKey, uidOverride));
+      _sessionId = prefs.getString(_scopedKey(_kSessionIdKey, uidOverride)) ?? '';
       if (_sessionId.isEmpty) {
         _sessionId = 'jg_sess_${DateTime.now().millisecondsSinceEpoch}';
-        await prefs.setString(_kSessionIdKey, _sessionId);
+        await prefs.setString(_scopedKey(_kSessionIdKey, uidOverride), _sessionId);
       }
-      _hasSeenPrivacyConsent = prefs.getBool(_kPrivacyConsentSeenKey) ?? false;
-      _consentStatus = prefs.getString(_kConsentStatusKey) ?? 'accepted_essential';
-      final rawDraft = prefs.getString(_kOfflineBookingDraftKey);
+      _hasSeenPrivacyConsent = prefs.getBool(_scopedKey(_kPrivacyConsentSeenKey, uidOverride)) ?? false;
+      _consentStatus = prefs.getString(_scopedKey(_kConsentStatusKey, uidOverride)) ?? 'accepted_essential';
+      final rawDraft = prefs.getString(_scopedKey(_kOfflineBookingDraftKey, uidOverride));
       if (rawDraft != null && rawDraft.isNotEmpty) {
         _offlineBookingDraft = Map<String, dynamic>.from(jsonDecode(rawDraft) as Map);
       }
@@ -270,7 +345,7 @@ class DeviceContextService extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(
-        _kActivityLogKey,
+        _scopedKey(_kActivityLogKey),
         _activityLog
             .map((e) => '${e['type']}|${e['detail']}|${e['timestamp']}')
             .toList(),
@@ -290,7 +365,7 @@ class DeviceContextService extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_kRecentSearchesKey, _recentSearches);
+      await prefs.setStringList(_scopedKey(_kRecentSearchesKey), _recentSearches);
     } catch (_) {}
     await recordActivity('search', 'Searched "$normalized"');
   }
@@ -303,7 +378,7 @@ class DeviceContextService extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kLastBookedSkillKey, normalized);
+      await prefs.setString(_scopedKey(_kLastBookedSkillKey), normalized);
     } catch (_) {}
     await recordActivity('booking', 'Booked $normalized');
   }
@@ -318,8 +393,8 @@ class DeviceContextService extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kTrustedContactNameKey, _trustedContactName!);
-      await prefs.setString(_kTrustedContactPhoneKey, _trustedContactPhone!);
+      await prefs.setString(_scopedKey(_kTrustedContactNameKey), _trustedContactName!);
+      await prefs.setString(_scopedKey(_kTrustedContactPhoneKey), _trustedContactPhone!);
     } catch (_) {}
     _syncActivityToBackend();
   }
@@ -331,8 +406,8 @@ class DeviceContextService extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_kPrivacyConsentSeenKey, true);
-      await prefs.setString(_kConsentStatusKey, status);
+      await prefs.setBool(_scopedKey(_kPrivacyConsentSeenKey), true);
+      await prefs.setString(_scopedKey(_kConsentStatusKey), status);
     } catch (_) {}
     await recordActivity('privacy_consent', 'Privacy preference: $status');
   }
@@ -343,7 +418,7 @@ class DeviceContextService extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kOfflineBookingDraftKey, jsonEncode(_offlineBookingDraft));
+      await prefs.setString(_scopedKey(_kOfflineBookingDraftKey), jsonEncode(_offlineBookingDraft));
     } catch (_) {}
   }
 
@@ -354,7 +429,7 @@ class DeviceContextService extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kOfflineBookingDraftKey);
+      await prefs.remove(_scopedKey(_kOfflineBookingDraftKey));
     } catch (_) {}
   }
 
@@ -365,8 +440,8 @@ class DeviceContextService extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kTrustedContactNameKey);
-      await prefs.remove(_kTrustedContactPhoneKey);
+      await prefs.remove(_scopedKey(_kTrustedContactNameKey));
+      await prefs.remove(_scopedKey(_kTrustedContactPhoneKey));
     } catch (_) {}
   }
 

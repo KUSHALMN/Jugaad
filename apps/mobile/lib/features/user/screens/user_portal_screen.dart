@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
+import 'package:jugaad_mvp/core/services/auth_service.dart';
 import 'package:jugaad_mvp/core/services/device_context_service.dart';
 import 'package:jugaad_mvp/core/theme/user_app_theme.dart';
 import 'package:jugaad_mvp/shared/widgets/jugaad_card.dart';
@@ -993,7 +994,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                         ),
                         InkWell(
                           onTap: () async {
-                            await FirebaseAuth.instance.signOut();
+                            await AuthService().signOut();
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

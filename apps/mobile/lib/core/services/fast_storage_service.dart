@@ -122,6 +122,12 @@ class FastStorageService {
     return true;
   }
 
+  /// Clears in-memory session cache on logout/account switch without wiping
+  /// UID-scoped persistent storage on disk.
+  void clearSessionCache() {
+    _memoryCache.clear();
+  }
+
   Future<bool> clear() async {
     _memoryCache.clear();
     if (_prefs != null) {

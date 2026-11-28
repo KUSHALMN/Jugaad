@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../config/supabase_config.dart';
 
 class UserLocationState {
   final String city;
@@ -53,10 +55,29 @@ class UserLocationState {
 }
 
 class UserLocationNotifier extends Notifier<UserLocationState> {
-  static const _prefCityKey = 'jugaad_user_city';
-  static const _prefLocalityKey = 'jugaad_user_locality';
-  static const _prefLatKey = 'jugaad_user_lat';
-  static const _prefLonKey = 'jugaad_user_lon';
+  static const _baseCityKey = 'jugaad_user_city';
+  static const _baseLocalityKey = 'jugaad_user_locality';
+  static const _baseLatKey = 'jugaad_user_lat';
+  static const _baseLonKey = 'jugaad_user_lon';
+
+  String _scoped(String base, [String? uidOverride]) {
+    String uid = uidOverride ?? 'guest';
+    if (uidOverride == null) {
+      try {
+        uid = FirebaseAuth.instance.currentUser?.uid ?? 'guest';
+      } catch (_) {}
+    }
+    return 'u_${uid}_$base';
+  }
+
+  String get _prefCityKey => _scoped(_baseCityKey);
+  String get _prefLocalityKey => _scoped(_baseLocalityKey);
+  String get _prefLatKey => _scoped(_baseLatKey);
+  String get _prefLonKey => _scoped(_baseLonKey);
+
+  Future<void> reloadForCurrentUser() async {
+    await _initFromPreferences();
+  }
 
   @override
   UserLocationState build() {
@@ -249,6 +270,20 @@ class UserLocationNotifier extends Notifier<UserLocationState> {
       await prefs.setString(_prefLocalityKey, locality);
       await prefs.setDouble(_prefLatKey, lat);
       await prefs.setDouble(_prefLonKey, lon);
+    } catch (_) {}
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid != null && uid.isNotEmpty) {
+        await SupabaseConfig.client.from('users').update({
+          'last_location': {
+            'city': city,
+            'locality': locality,
+            'lat': lat,
+            'lng': lon,
+          },
+          'last_active_at': DateTime.now().toIso8601String(),
+        }).eq('id', uid);
+      }
     } catch (_) {}
   }
 }

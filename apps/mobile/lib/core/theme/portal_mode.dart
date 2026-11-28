@@ -71,13 +71,22 @@ class PortalModeProvider extends ChangeNotifier {
     _loadMode();
   }
 
+  String get _scopedPrefKey {
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid ?? 'guest';
+      return 'u_${uid}_$_prefKey';
+    } catch (_) {
+      return 'u_guest_$_prefKey';
+    }
+  }
+
   Future<void> _loadMode() async {
     final prefs = await SharedPreferences.getInstance();
     if (_isInitialized) {
       print('[THEME] _loadMode aborted because portal mode was already explicitly set.');
       return;
     }
-    final String? modeString = prefs.getString(_prefKey);
+    final String? modeString = prefs.getString(_scopedPrefKey);
     if (modeString == 'worker') {
       _mode = PortalMode.worker;
     } else {
@@ -94,7 +103,7 @@ class PortalModeProvider extends ChangeNotifier {
     print('[THEME] Portal mode set to: ${_mode.name}');
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefKey, newMode.name);
+    await prefs.setString(_scopedPrefKey, newMode.name);
     await _syncHeartbeatForMode();
   }
 
@@ -105,7 +114,7 @@ class PortalModeProvider extends ChangeNotifier {
     _mode = newMode;
     _isInitialized = true;
     SharedPreferences.getInstance().then((prefs) {
-      prefs.setString(_prefKey, newMode.name);
+      prefs.setString(_scopedPrefKey, newMode.name);
     });
   }
 

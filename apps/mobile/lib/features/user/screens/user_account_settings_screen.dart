@@ -5,6 +5,7 @@ import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/app_text_styles.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
+import 'package:jugaad_mvp/core/services/auth_service.dart';
 
 class UserAccountSettingsScreen extends StatefulWidget {
   final Map<String, dynamic> currentData;
@@ -118,7 +119,7 @@ class _UserAccountSettingsScreenState extends State<UserAccountSettingsScreen> {
     setState(() => _isLoading = true);
     try {
       await ApiService().deleteAccount();
-      await FirebaseAuth.instance.signOut();
+      await AuthService().signOut();
       if (mounted) {
         context.go('/auth/login');
       }

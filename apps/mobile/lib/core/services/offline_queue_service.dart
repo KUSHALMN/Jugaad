@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/offline_mutation.dart';
@@ -8,7 +9,12 @@ import '../models/offline_mutation.dart';
 /// Persists mutations to SharedPreferences so that even if the app process terminates
 /// or crashes in low-bandwidth basements, actions are not lost.
 class OfflineQueueService {
-  static const String _storageKey = 'jugaad_offline_mutations_queue_v1';
+  static const String _baseStorageKey = 'jugaad_offline_mutations_queue_v1';
+
+  String get _storageKey {
+    final uid = FirebaseAuth.instance.currentUser?.uid ?? 'guest';
+    return 'u_${uid}_$_baseStorageKey';
+  }
 
   static final OfflineQueueService _instance = OfflineQueueService._internal();
   factory OfflineQueueService() => _instance;
@@ -109,6 +115,13 @@ class OfflineQueueService {
       _updateListeners();
       debugPrint('[OfflineQueue] Mutation $id failed (attempt ${_queue[index].retryCount}): $errorReason');
     }
+  }
+
+  /// Clears in-memory queue and resets initialization on logout/account switch.
+  Future<void> resetForAccountSwitch() async {
+    _queue.clear();
+    _isInitialized = false;
+    _updateListeners();
   }
 
   /// Clears all completed or failed items.

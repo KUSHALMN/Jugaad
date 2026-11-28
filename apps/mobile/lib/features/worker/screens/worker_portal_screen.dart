@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
+import 'package:jugaad_mvp/core/services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shimmer/shimmer.dart';
@@ -1355,7 +1356,7 @@ class _WorkerPortalScreenState extends State<WorkerPortalScreen> with TickerProv
           InkWell(
             onTap: () async {
               JugaadHaptics.medium();
-              await FirebaseAuth.instance.signOut();
+              await AuthService().signOut();
             },
             borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
             child: Container(
