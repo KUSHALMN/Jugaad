@@ -330,3 +330,27 @@ def verify_admin_claim(decoded_token: dict) -> bool:
     if decoded_token.get("admin") is not True:
         raise HTTPException(403, "Admin access required")
     return True
+
+
+def verify_admin_user(request: Request, uid: str = Depends(verify_firebase_token)) -> str:
+    """
+    Unified FastAPI dependency verifying that the caller has role == 'admin'
+    in Supabase public.users (or is the local dev test user when ENV=local & DEBUG=True).
+    """
+    from shared.database import supabase
+    try:
+        res = supabase.table("users").select("id, role, firebase_uid").eq("firebase_uid", uid).maybe_single().execute()
+        if res and res.data and res.data.get("role") == "admin":
+            return res.data["id"]
+
+        res_by_id = supabase.table("users").select("id, role").eq("id", uid).maybe_single().execute()
+        if res_by_id and res_by_id.data and res_by_id.data.get("role") == "admin":
+            return res_by_id.data["id"]
+    except Exception as e:
+        log("auth", "verify_admin_user", "db_error", uid=uid, error=str(e), severity="WARNING")
+
+    if _IS_LOCAL and settings.DEBUG and uid == _DEV_UID:
+        log("auth", "verify_admin_user", "local_dev_bypass", uid=uid)
+        return uid
+
+    raise HTTPException(status_code=403, detail="Not authorized as admin")

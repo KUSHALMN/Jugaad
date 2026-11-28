@@ -5,38 +5,15 @@ from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 
-from shared.auth import verify_firebase_token, _IS_LOCAL
+from shared.auth import verify_firebase_token, verify_admin_user, _IS_LOCAL
 from shared.database import supabase
 
 logger = logging.getLogger("jugaad.admin")
 
 router = APIRouter()
 
-def verify_admin(request: Request, uid: str = Depends(verify_firebase_token)) -> str:
-    """
-    FastAPI dependency to verify user has admin privileges.
-    Checks users table for role == 'admin' or respects local dev bypass.
-    """
-    try:
-        res = supabase.table("users").select("id, role, firebase_uid").eq("firebase_uid", uid).maybe_single().execute()
-        if res and res.data and res.data.get("role") == "admin":
-            return res.data["id"]
-        
-        # Check by id if firebase_uid check didn't match
-        res_by_id = supabase.table("users").select("id, role").eq("id", uid).maybe_single().execute()
-        if res_by_id and res_by_id.data and res_by_id.data.get("role") == "admin":
-            return res_by_id.data["id"]
-    except Exception as e:
-        logger.warning(f"Error checking admin role for uid {uid}: {e}")
-
-    # Local dev mode fallback if running locally with dev test user
-    from shared.auth import _DEV_UID
-    from core.config import settings
-    if _IS_LOCAL and settings.DEBUG and uid == _DEV_UID:
-        logger.info(f"Local dev mode bypass granted for test admin user: {uid}")
-        return uid
-
-    raise HTTPException(status_code=403, detail="Not authorized as admin")
+# Reuse unified admin role dependency from shared.auth
+verify_admin = verify_admin_user
 
 
 class RejectRequest(BaseModel):
