@@ -2,6 +2,7 @@
 
 > **"Connecting every neighborhood in India with verified, trusted, on-demand local trade professionals in minutes."**
 
+[![Verify & Protect CI](https://github.com/KUSHALMN/Jugaad/actions/workflows/verify.yml/badge.svg)](https://github.com/KUSHALMN/Jugaad/actions/workflows/verify.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-3.44.0-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
@@ -174,8 +175,14 @@ The latest release introduces 10 tier-1 consumer and gig-worker UX features desi
 ### 3. 🛡️ Admin Operations Console (Command Dashboard)
 *React 18 + Vite desktop dashboard giving operations teams total platform visibility.*
 
-* **Live Platform Telemetry**:
-  - Real-time KPI counters: Total Users, Active Online Workers, Ongoing Dispatches, Daily Gross Marketplace Volume (GMV), and Platform Revenue.
+* **Live Platform Telemetry & 30s Video Diagnosis**:
+  - Real-time KPI counters: Total Users, Active Online Workers, Ongoing Dispatches, Daily Gross Marketplace Volume (GMV), and Platform Revenue (`/v1/admin/dashboard/stats` protected by `verify_admin_user`).
+  - Live customer telemetry (battery level, network mode, behavior pattern, recent jobs) and 30-second diagnosis video playback (`diagnosis-videos` Supabase Storage bucket).
+* **Dual-City Radar Map & Dispatch HUD**:
+  - 1-click **Mysuru ↔ Bengaluru** `flyTo` switcher, clickable surge hotspot chips (`Gokulam 1.4x`, `Kuvempunagar 1.5x`, `Indiranagar 1.5x`, `Koramangala 1.3x`), live Emergency & 30s Video pins, OSRM route lines, and nearest-technician auto-suggest on Click-to-Dispatch.
+  - `.jugaad-glass` Orange & Emerald HUD, frosted-glass Leaflet popups, and upgraded Worker Inspector drawer with battery bar & live ETA.
+* **Production Auth Guard (`AdminLoginView.jsx`)**:
+  - Demo quick-login and default credentials are strictly gated behind `import.meta.env.DEV` so production builds enforce Supabase Admin authentication.
 * **Worker KYC Audit Center**:
   - Side-by-side inspection of Aadhaar ID documents, trade certifications, and profile photos.
   - Atomic backend approvals (`/v1/workers/{id}/approve`) and rejections (`/v1/workers/{id}/reject`) with automated push notifications.
@@ -212,6 +219,8 @@ The latest release introduces 10 tier-1 consumer and gig-worker UX features desi
 | **Basement / Signal Loss** | Offline mutation queue with sequential replay on reconnect | `offline_sync_manager.dart` |
 | **Customer Phone Exposure** | Virtual number masking shield notice on all calling triggers | `active_job_screen.dart` |
 | **State Drift Across Replicas** | Distributed Redis caching with instant atomic invalidation | `main.py` & `redis_client.py` |
+| **Multi-Account Data Isolation** | UID-scoped `SharedPreferences` (`u_<uid>_...`), cloud hydration, and unified `AuthService.signOut()` cleanup | `auth_service.dart` & `device_context_service.dart` |
+| **Production Auth & Secret Guards** | Unified `verify_admin_user`, `ENV=production` CORS/secret startup checks, and `import.meta.env.DEV` admin demo gate | `shared/auth.py`, `main.py`, `AdminLoginView.jsx` |
 
 ---
 
@@ -222,7 +231,9 @@ jugaad-app/
 ├── apps/
 │   ├── admin/                      # 🛡️ React 18 + Vite Operations Dashboard
 │   │   ├── src/
-│   │   │   ├── JugaadOpsDashboard.jsx  # Primary admin console & KYC validation UI
+│   │   │   ├── JugaadOpsDashboard.jsx  # Primary admin console & Radar Map HUD
+│   │   │   ├── components/
+│   │   │   │   └── AdminLoginView.jsx  # Production-guarded admin login screen
 │   │   │   ├── supabaseClient.js       # Supabase Cloud client initialization
 │   │   │   └── App.jsx
 │   │   ├── package.json
@@ -245,7 +256,8 @@ jugaad-app/
 │   │   │   ├── auth.py                 # Firebase/Supabase token decoders & Redis cache
 │   │   │   ├── redis_client.py         # Distributed locks, state, & attempt counters
 │   │   │   └── database.py             # Async database client
-│   │   ├── supabase/                   # DDL migrations & PostGIS RPC scripts
+│   │   ├── tests/
+│   │   │   └── test_portal_contracts.py # Contract suite (jobs, admin, stats auth, PINs)
 │   │   └── requirements.txt
 │   │
 │   └── mobile/                     # 📱 Flutter Client Application (iOS/Android/Web)
@@ -263,6 +275,8 @@ jugaad-app/
 │       │   └── shared/widgets/         # Responsive wrappers & theme widgets
 │       └── pubspec.yaml
 │
+├── .github/workflows/verify.yml    # 🛡️ Automated CI (pytest, Vite build, Flutter analyze & test)
+├── supabase/migrations/            # 🗄️ Idempotent SQL migrations (telemetry, video, PINs, storage)
 ├── docs/                           # 📚 Architecture, telemetry & schema documentation
 └── scripts/                        # 🚀 One-click local launch runners
 ```
@@ -348,6 +362,8 @@ erDiagram
 | `GET` | `/v1/services` | Distributed Redis-cached service catalog | Public |
 | `GET` | `/v1/platform/config` | Fetch active surge fees & dispatch parameters | Public |
 | `PUT` | `/v1/platform/config` | Update platform config parameters with multi-worker eviction | Yes (Admin) |
+| `GET` | `/v1/admin/dashboard/stats` | Fetch Admin Dashboard KPIs & emergency metrics | Yes (Admin) |
+| `GET` | `/v1/admin/users` | List users enriched with telemetry, recent jobs & cookie profile | Yes (Admin) |
 
 ---
 
@@ -400,6 +416,24 @@ flutter pub get
 flutter run -d chrome
 # Run on connected Android / iOS device
 flutter run
+```
+
+---
+
+### 3. Automated Testing & CI Verification
+```bash
+# Backend contract & resilience tests
+cd apps/backend
+python -m pytest tests/test_portal_contracts.py -v
+
+# Admin production build check
+cd apps/admin
+npm run build
+
+# Mobile static analysis & widget/unit tests
+cd apps/mobile
+flutter analyze --no-fatal-infos --no-fatal-warnings
+flutter test --concurrency=2
 ```
 
 ---
