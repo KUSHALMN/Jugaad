@@ -12,6 +12,12 @@ BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
+# In CI environments without firebase-credentials.json, pre-initialize a default
+# Firebase app so shared.firebase_init skips credential file lookup.
+import firebase_admin  # noqa: E402
+if not firebase_admin._apps:
+    firebase_admin.initialize_app()
+
 import main  # noqa: E402
 from routers import admin as admin_router  # noqa: E402
 from routers import jobs as jobs_router  # noqa: E402
