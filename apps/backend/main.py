@@ -35,6 +35,14 @@ if SENTRY_DSN:
     except Exception as s_err:
         logger.warning(f"Sentry init notice: {s_err}")
 
+if settings.ENV == "production":
+    if settings.JWT_SECRET == "local_dev_secret_jugaad_2024":
+        raise RuntimeError("SECURITY: Refusing to start in production with default dev JWT_SECRET.")
+    if settings.ALLOW_REVIEWER_MOCK_LOCATION:
+        raise RuntimeError("SECURITY: Refusing to start in production with ALLOW_REVIEWER_MOCK_LOCATION=True.")
+    if settings.DEBUG:
+        logger.critical("SECURITY WARNING: DEBUG=True is enabled in production environment.")
+
 app = FastAPI(
     title="Jugaad API — Local Dev",
     description="Hyperlocal on-demand worker marketplace for Mysuru",
@@ -61,16 +69,22 @@ async def add_process_time_and_latency_tracing(request: Request, call_next):
 # Enable GZip compression for all responses > 1KB (reduces network transfer by 60-80%)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
-# CORS — explicit allowed origins + localhost wildcard regex for Flutter Web dev
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS + [
+# CORS — restrict localhost wildcards to local dev only
+_cors_origins = list(settings.CORS_ORIGINS)
+_cors_origin_regex = None
+if settings.ENV == "local":
+    _cors_origins.extend([
         "http://localhost:5173",
         "http://localhost:3000",
         "http://127.0.0.1:5173",
-        "http://10.0.2.2:8000"
-    ],
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
+        "http://10.0.2.2:8000",
+    ])
+    _cors_origin_regex = r"http://(localhost|127\.0\.0\.1)(:\d+)?"
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_origin_regex=_cors_origin_regex,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
@@ -153,18 +167,7 @@ def list_services():
 # Single-row config table that the admin dashboard writes and all
 # clients (mobile user app, worker app, admin dashboard) can read.
 
-from shared.auth import verify_firebase_token
-
-def _verify_admin_for_config(uid: str = Depends(verify_firebase_token)) -> str:
-    """Verify that the caller is an admin user (for config writes)."""
-    res = supabase.table("users").select("id, role").eq("firebase_uid", uid).maybe_single().execute()
-    if not res or not res.data:
-        res = supabase.table("users").select("id, role").eq("id", uid).maybe_single().execute()
-    if not res or not res.data:
-        raise HTTPException(status_code=403, detail="User not found")
-    if res.data.get("role") != "admin":
-        raise HTTPException(status_code=403, detail="Access denied: admin role required")
-    return res.data["id"]
+from shared.auth import verify_admin_user, verify_firebase_token
 
 
 # Default config values — used as fallback when platform_config table
@@ -221,11 +224,9 @@ def get_platform_config():
     return _CONFIG_CACHE["data"] or _DEFAULT_PLATFORM_CONFIG
 
 
-from fastapi import Depends
-
 @app.put("/v1/platform/config")
 @app.put("/api/v1/platform/config")
-def update_platform_config(body: dict, admin_id: str = Depends(_verify_admin_for_config)):
+def update_platform_config(body: dict, admin_id: str = Depends(verify_admin_user)):
     """Admin-only endpoint — updates platform-wide config row."""
     from datetime import datetime, timezone as tz
     allowed_keys = {
@@ -256,8 +257,8 @@ def update_platform_config(body: dict, admin_id: str = Depends(_verify_admin_for
 
 @app.get("/v1/admin/dashboard/stats")
 @app.get("/api/v1/admin/dashboard/stats")
-def get_dashboard_stats():
-    """Unauthenticated/local fallback endpoint for Admin Dashboard metrics with 15s TTL caching."""
+def get_dashboard_stats(admin_id: str = Depends(verify_admin_user)):
+    """Admin-protected endpoint for Admin Dashboard metrics with 15s TTL caching."""
     now = time.time()
     if _STATS_CACHE["data"] is not None and (now - _STATS_CACHE["timestamp"]) < _STATS_CACHE["ttl"]:
         return _STATS_CACHE["data"]

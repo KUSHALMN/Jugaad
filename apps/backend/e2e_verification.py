@@ -440,7 +440,7 @@ def section_8():
         with open(mig) as f:
             has_idx = "idx_workers_status_category" in f.read()
         out(f"  Index idx_workers_status_category in migration: {has_idx}")
-    except:
+    except Exception:
         out("  Migration file not found")
 
     RESULTS[8] = ("PASS" if not errors else "FAIL", errors)

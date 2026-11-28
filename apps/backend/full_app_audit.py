@@ -368,7 +368,7 @@ if test_user:
         # Reset worker availability for further tests
         try:
             supabase.table("workers").update({"is_available": True, "updated_at": now_str}).eq("id", test_worker["id"]).execute()
-        except:
+        except Exception:
             pass
 
 
@@ -712,7 +712,7 @@ for jr_id in cleanup_ids:
         try:
             supabase.table("job_notification_attempts").delete().eq("job_request_id", jr_id).execute()
             supabase.table("job_requests").delete().eq("id", jr_id).execute()
-        except:
+        except Exception:
             pass
 
 print("  Test data cleaned up.")
