@@ -32,7 +32,7 @@ class LiveActivityIsland extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pinChars = (startPin.isNotEmpty ? startPin : '4821').padRight(4, '0').split('');
+    final pinChars = (startPin.isNotEmpty ? startPin : '••••').padRight(4, '•').split('');
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),

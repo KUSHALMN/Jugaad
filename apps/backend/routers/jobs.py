@@ -134,7 +134,7 @@ def create_job(body: CreateJobRequest, background_tasks: BackgroundTasks, uid: s
             supabase.table("jobs").update(emergency_fields).eq("id", job_id).execute()
     except Exception as e:
         # Emergency columns may not exist in the table - that's OK
-        print(f"[JOBS] Could not set emergency fields (columns may not exist): {e}")
+        logger.warning(f"[JOBS] Could not set emergency fields (columns may not exist): {e}")
 
     # Generate zero-cost 4-digit PINs for Doorstep & Completion verification
     start_pin = str(secrets.randbelow(9000) + 1000)
@@ -246,6 +246,22 @@ def get_job(job_id: str, uid: str = Depends(verify_firebase_token)):
             job["start_pin"] = redis_client.get_state(f"job_pin:{job_id}:start")
         if not job.get("completion_pin"):
             job["completion_pin"] = redis_client.get_state(f"job_pin:{job_id}:completion")
+        if not job.get("start_pin"):
+            new_start = str(secrets.randbelow(9000) + 1000)
+            job["start_pin"] = new_start
+            redis_client.set_state(f"job_pin:{job_id}:start", new_start, ex=86400)
+            try:
+                supabase.table("jobs").update({"start_pin": new_start}).eq("id", job_id).execute()
+            except Exception:
+                pass
+        if not job.get("completion_pin"):
+            new_comp = str(secrets.randbelow(9000) + 1000)
+            job["completion_pin"] = new_comp
+            redis_client.set_state(f"job_pin:{job_id}:completion", new_comp, ex=86400)
+            try:
+                supabase.table("jobs").update({"completion_pin": new_comp}).eq("id", job_id).execute()
+            except Exception:
+                pass
     else:
         job.pop("start_pin", None)
         job.pop("completion_pin", None)
@@ -611,7 +627,7 @@ def start_job_with_pin(job_id: str, body: PinVerifyRequest, uid: str = Depends(v
     job = result.data
     if str(job.get("worker_id")) != str(worker_uuid):
         raise HTTPException(403, "Not the assigned worker")
-    if job.get("status") not in ("accepted", "matched"):
+    if job.get("status") not in ("accepted", "matched", "on_the_way", "arrived"):
         raise HTTPException(409, f"Cannot start job in status '{job.get('status')}'")
 
     # Anti-Brute Force Lockout: Check failed attempts in Redis
@@ -620,15 +636,16 @@ def start_job_with_pin(job_id: str, body: PinVerifyRequest, uid: str = Depends(v
     if failed_attempts and int(failed_attempts) >= 5:
         raise HTTPException(429, "Too many invalid PIN attempts. Doorstep verification is locked for 15 minutes for customer security.")
 
-    expected_pin = str(job.get("start_pin") or redis_client.get_state(f"job_pin:{job_id}:start") or "")
-    if expected_pin:
-        # Constant-time comparison to prevent timing side-channels
-        if not timing_safe_equal(body.pin, expected_pin):
-            new_fails = redis_client.incr_state(fail_key, ex=900)
-            remaining = max(0, 5 - new_fails)
-            raise HTTPException(400, f"Invalid Doorstep PIN. {remaining} attempt(s) remaining before 15-minute security lockout.")
-        else:
-            redis_client.delete_state(fail_key)
+    expected_pin = str(job.get("start_pin") or redis_client.get_state(f"job_pin:{job_id}:start") or "").strip()
+    if not expected_pin:
+        raise HTTPException(400, "Doorstep PIN unavailable. Please ask the customer to refresh their tracking screen.")
+
+    # Constant-time comparison to prevent timing side-channels
+    if not timing_safe_equal(body.pin.strip(), expected_pin):
+        new_fails = redis_client.incr_state(fail_key, ex=900)
+        remaining = max(0, 5 - new_fails)
+        raise HTTPException(400, f"Invalid Doorstep PIN. {remaining} attempt(s) remaining before 15-minute security lockout.")
+    redis_client.delete_state(fail_key)
 
     now_iso = datetime.now(timezone.utc).isoformat()
     supabase.table("jobs").update({
@@ -663,15 +680,16 @@ def complete_job_with_pin(job_id: str, body: PinVerifyRequest, uid: str = Depend
     if failed_attempts and int(failed_attempts) >= 5:
         raise HTTPException(429, "Too many invalid PIN attempts. Completion verification is locked for 15 minutes for customer security.")
 
-    expected_pin = str(job.get("completion_pin") or redis_client.get_state(f"job_pin:{job_id}:completion") or "")
-    if expected_pin:
-        # Constant-time comparison to prevent timing side-channels
-        if not timing_safe_equal(body.pin, expected_pin):
-            new_fails = redis_client.incr_state(fail_key, ex=900)
-            remaining = max(0, 5 - new_fails)
-            raise HTTPException(400, f"Invalid Completion PIN. {remaining} attempt(s) remaining before 15-minute security lockout.")
-        else:
-            redis_client.delete_state(fail_key)
+    expected_pin = str(job.get("completion_pin") or redis_client.get_state(f"job_pin:{job_id}:completion") or "").strip()
+    if not expected_pin:
+        raise HTTPException(400, "Completion PIN unavailable. Please ask the customer to refresh their tracking screen.")
+
+    # Constant-time comparison to prevent timing side-channels
+    if not timing_safe_equal(body.pin.strip(), expected_pin):
+        new_fails = redis_client.incr_state(fail_key, ex=900)
+        remaining = max(0, 5 - new_fails)
+        raise HTTPException(400, f"Invalid Completion PIN. {remaining} attempt(s) remaining before 15-minute security lockout.")
+    redis_client.delete_state(fail_key)
 
     now_iso = datetime.now(timezone.utc).isoformat()
 

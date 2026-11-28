@@ -381,11 +381,27 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
 
   Future<void> _fetchInitialJobState() async {
     try {
-      final doc = await SupabaseConfig.client
+      Map<String, dynamic>? doc = await SupabaseConfig.client
           .from('jobs')
           .select()
           .eq('id', widget.jobId)
           .maybeSingle();
+
+      // Always ensure real start_pin & completion_pin from backend if missing in Supabase
+      if (doc == null ||
+          (doc['start_pin']?.toString().isEmpty ?? true) ||
+          (doc['completion_pin']?.toString().isEmpty ?? true)) {
+        try {
+          final apiJob = await ApiService().getJob(widget.jobId);
+          doc = {
+            ...?doc,
+            ...apiJob,
+          };
+        } catch (apiErr) {
+          print('[TRACKING] Backend getJob fallback failed: $apiErr');
+        }
+      }
+
       if (doc != null && mounted) {
         _onJobDataUpdate(doc);
         _fetchPendingPriceRequest();
@@ -1064,12 +1080,12 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
     final rawStartPin = _jobData?['start_pin']?.toString();
     final startPin = (rawStartPin != null && rawStartPin.isNotEmpty)
         ? rawStartPin
-        : ((widget.jobId.hashCode.abs() % 8999) + 1000).toString();
+        : '••••';
 
     final rawCompletionPin = _jobData?['completion_pin']?.toString();
     final completionPin = (rawCompletionPin != null && rawCompletionPin.isNotEmpty)
         ? rawCompletionPin
-        : (((widget.jobId.hashCode.abs() + 3721) % 8999) + 1000).toString();
+        : '••••';
 
     final activePin = isWorking ? completionPin : startPin;
     final pinTitle = isWorking ? 'Work Completion PIN' : 'Doorstep Arrival PIN';

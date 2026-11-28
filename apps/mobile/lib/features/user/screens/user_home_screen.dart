@@ -1504,7 +1504,8 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                   final status = booking['status'] as String? ?? 'in_progress';
                   final skill = booking['skill_required'] ?? booking['title'] ?? 'Service';
                   final workerName = booking['worker_name'] ?? 'Verified Partner';
-                  final startPin = booking['start_pin'] as String? ?? '4821';
+                  final rawPin = booking['start_pin']?.toString() ?? '';
+                  final startPin = rawPin.isNotEmpty ? rawPin : '••••';
 
                   String statusText = 'Partner Matched';
                   if (status == 'in_progress') statusText = 'In Progress';

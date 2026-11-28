@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
@@ -971,9 +972,9 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
       }
       onSuccess();
     } catch (e) {
-      final errStr = e.toString().toLowerCase();
-      if (errStr.contains('invalid') || errStr.contains('pin')) {
-        onError('Incorrect PIN. Please re-check with customer.');
+      final serverErr = _extractServerPinError(e);
+      if (serverErr != null) {
+        onError(serverErr);
         JugaadHaptics.error();
       } else {
         print('[ACTIVE_JOB] Start with PIN failed over network, enqueueing offline: $e');
@@ -1340,6 +1341,21 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
     );
   }
 
+  String? _extractServerPinError(Object e) {
+    if (e is DioException && e.response != null) {
+      final data = e.response?.data;
+      if (data is Map && data['detail'] != null) {
+        return data['detail'].toString();
+      }
+      return 'Verification failed (HTTP ${e.response?.statusCode}). Please check the PIN.';
+    }
+    final errStr = e.toString().toLowerCase();
+    if (errStr.contains('invalid') || errStr.contains('pin')) {
+      return 'Incorrect PIN. Please re-check with customer.';
+    }
+    return null;
+  }
+
   Future<void> _verifyAndCompleteJob(
     String pin, {
     required VoidCallback onSuccess,
@@ -1368,9 +1384,9 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
       }
       onSuccess();
     } catch (e) {
-      final errStr = e.toString().toLowerCase();
-      if (errStr.contains('invalid') || errStr.contains('pin')) {
-        onError('Incorrect Completion PIN. Please check customer screen.');
+      final serverErr = _extractServerPinError(e);
+      if (serverErr != null) {
+        onError(serverErr);
         JugaadHaptics.error();
       } else {
         print('[ACTIVE_JOB] Complete with PIN failed over network, enqueueing offline: $e');
