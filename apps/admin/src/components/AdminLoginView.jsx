@@ -1,4 +1,3 @@
-import React from 'react';
 import { Shield, Lock, Mail, User, Zap } from 'lucide-react';
 
 /**
