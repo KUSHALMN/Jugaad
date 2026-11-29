@@ -2,10 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jugaad_mvp/core/services/notification_service.dart';
-import 'package:jugaad_mvp/core/network/dio_client.dart';
 import 'package:jugaad_mvp/core/models/spare_part_quotation_item.dart';
 import 'package:jugaad_mvp/core/models/high_demand_zone.dart';
-import 'package:jugaad_mvp/core/services/demand_hotspot_service.dart';
 import 'package:jugaad_mvp/core/services/voice_briefing_service.dart';
 import 'package:jugaad_mvp/core/providers/locale_provider.dart';
 
