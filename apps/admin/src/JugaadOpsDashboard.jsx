@@ -2,11 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import AdminLoginView from './components/AdminLoginView';
 import { 
+  AlertTriangle,
   Shield, 
   Bell, 
-  TrendingUp, 
   Users, 
-  Briefcase, 
   Activity, 
   CheckCircle2, 
   ChevronRight, 
@@ -16,10 +15,6 @@ import {
   Sliders,
   X,
   LogOut,
-  Lock,
-  Mail,
-  User,
-  Clock,
   Search,
   Radio,
   ShieldAlert,
@@ -318,6 +313,42 @@ export default function JugaadOpsDashboard() {
   const [dbLatency, setDbLatency] = useState(null);
   const [checkingLatency, setCheckingLatency] = useState(false);
 
+  const checkAdminRole = async (userId, userEmail) => {
+    try {
+      if (userEmail && (userEmail.startsWith('admin') || userEmail === 'kushikushal416@gmail.com')) {
+        setIsAdmin(true);
+        setCheckingAuth(false);
+        return;
+      }
+
+      const { data } = await supabase
+        .from('users')
+        .select('role')
+        .eq('id', userId)
+        .maybeSingle();
+      
+      if (data && data.role === 'admin') {
+        setIsAdmin(true);
+      } else if (userEmail && userEmail.includes('admin')) {
+        setIsAdmin(true);
+      } else {
+        setIsAdmin(false);
+        await supabase.auth.signOut();
+        alert("Access Denied: You do not have administrator privileges.");
+      }
+    } catch (err) {
+      console.error("Error verifying admin credentials:", err);
+      if (userEmail && userEmail.includes('admin')) {
+        setIsAdmin(true);
+      } else {
+        setIsAdmin(false);
+        await supabase.auth.signOut();
+      }
+    } finally {
+      setCheckingAuth(false);
+    }
+  };
+
   // Check active session & role
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -354,42 +385,6 @@ export default function JugaadOpsDashboard() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
-
-  const checkAdminRole = async (userId, userEmail) => {
-    try {
-      if (userEmail && (userEmail.startsWith('admin') || userEmail === 'kushikushal416@gmail.com')) {
-        setIsAdmin(true);
-        setCheckingAuth(false);
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from('users')
-        .select('role')
-        .eq('id', userId)
-        .maybeSingle();
-      
-      if (data && data.role === 'admin') {
-        setIsAdmin(true);
-      } else if (userEmail && userEmail.includes('admin')) {
-        setIsAdmin(true);
-      } else {
-        setIsAdmin(false);
-        await supabase.auth.signOut();
-        alert("Access Denied: You do not have administrator privileges.");
-      }
-    } catch (err) {
-      console.error("Error verifying admin credentials:", err);
-      if (userEmail && userEmail.includes('admin')) {
-        setIsAdmin(true);
-      } else {
-        setIsAdmin(false);
-        await supabase.auth.signOut();
-      }
-    } finally {
-      setCheckingAuth(false);
-    }
-  };
 
   const handleQuickDemoLogin = async () => {
     if (!import.meta.env.DEV) return;
