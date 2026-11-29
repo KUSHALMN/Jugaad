@@ -38,7 +38,7 @@ export function parseWorkerSkills(workerOrSkills) {
         } catch (_) {
           // Fallback: strip brackets and quotes
           return trimmed
-            .replace(/[\[\]'"]/g, '')
+            .replace(/[[\]'"]/g, '')
             .split(',')
             .map(s => s.trim())
             .filter(Boolean);
@@ -91,7 +91,7 @@ export function parseWorkerCategory(worker) {
  */
 export function formatCategoryTitle(str) {
   if (!str) return 'General';
-  const clean = String(str).replace(/[\[\]'"]/g, '').trim();
+  const clean = String(str).replace(/[[\]'"]/g, '').trim();
   const lower = clean.toLowerCase();
 
   if (lower.includes('electrician')) return 'Electrician';
