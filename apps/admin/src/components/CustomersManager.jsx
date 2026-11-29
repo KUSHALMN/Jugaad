@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '../supabaseClient';
 import { API_ENDPOINTS } from '../apiConfig';
@@ -6,17 +6,11 @@ import AdminActionModal from './AdminActionModal';
 import {
   Users,
   Search,
-  Filter,
-  ShieldAlert,
-  ShieldCheck,
   Ban,
   CheckCircle2,
-  Clock,
   Phone,
   Mail,
   Calendar,
-  DollarSign,
-  TrendingUp,
   RotateCcw,
   ChevronRight,
   UserCheck,
@@ -27,7 +21,6 @@ import {
   BatteryLow,
   Wifi,
   MapPin,
-  Sparkles,
   Wallet,
   Flag,
   Cookie
