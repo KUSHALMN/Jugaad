@@ -1,22 +1,13 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '../supabaseClient';
 import { API_ENDPOINTS } from '../apiConfig';
 import {
-  BarChart3,
-  TrendingUp,
-  DollarSign,
-  Briefcase,
-  CheckCircle2,
-  XCircle,
   Clock,
   RotateCcw,
-  Calendar,
-  Percent,
   Download,
   Zap,
   ArrowUpRight,
-  ShieldCheck,
-  ChevronDown
+  ShieldCheck
 } from 'lucide-react';
 
 const DEFAULT_DEMO_ANALYTICS = {
