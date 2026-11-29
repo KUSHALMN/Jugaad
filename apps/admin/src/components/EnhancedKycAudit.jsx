@@ -7,13 +7,8 @@ import {
   Sun, 
   CheckCircle2, 
   XCircle, 
-  AlertTriangle, 
-  UserCheck, 
   Send, 
-  Phone, 
   FileCheck,
-  Eye,
-  SlidersHorizontal,
   ChevronRight
 } from 'lucide-react';
 import AdminActionModal from './AdminActionModal';

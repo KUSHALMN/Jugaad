@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
+import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 import { API_ENDPOINTS } from '../apiConfig';
 import { 
@@ -9,11 +9,7 @@ import {
   RotateCcw, 
   BellRing, 
   CheckCircle2, 
-  Sliders, 
-  DollarSign, 
-  MapPin, 
-  TrendingUp,
-  AlertCircle
+  MapPin
 } from 'lucide-react';
 
 const INITIAL_MYSURU_ZONES = [

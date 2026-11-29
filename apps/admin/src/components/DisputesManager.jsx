@@ -1,21 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   AlertTriangle, 
   CheckCircle2, 
-  Clock, 
   RotateCcw, 
   ShieldAlert, 
   Search, 
-  Filter, 
-  User, 
-  FileText, 
-  ExternalLink,
-  MessageSquare,
-  DollarSign,
-  ChevronRight,
-  ShieldCheck,
-  Ban,
-  RefreshCw
+  ShieldCheck, 
+  Ban
 } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 
