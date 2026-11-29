@@ -76,7 +76,7 @@ export default function RadarMapModal({ liveWorkers = [], liveJobs = [] }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [showRoutes, setShowRoutes] = useState(true);
-  const [showZoneLabels, setShowZoneLabels] = useState(true);
+  const [showZoneLabels] = useState(true);
   const [isLivePinging, setIsLivePinging] = useState(true);
   const [isClickToDispatchActive, setIsClickToDispatchActive] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState(new Date().toLocaleTimeString());

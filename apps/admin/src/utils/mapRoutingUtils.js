@@ -490,7 +490,7 @@ export async function getOptimizedRoute(origin, destination) {
         return result;
       }
     }
-  } catch (err) {
+  } catch {
     // Network offline or timeout, use smart arterial fallback
   }
 
