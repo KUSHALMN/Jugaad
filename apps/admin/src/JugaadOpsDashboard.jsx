@@ -587,6 +587,11 @@ export default function JugaadOpsDashboard() {
         system_load: opsConfig.systemLoad,
         websockets_sync: opsConfig.websocketsSync,
       };
+
+      // Sync directly to Supabase platform_config so Mobile Realtime listeners update immediately
+      await supabase
+        .from('platform_config')
+        .upsert({ id: 1, ...payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
       
       const token = session?.access_token || '';
       const res = await fetch(API_ENDPOINTS.PLATFORM_CONFIG, {
