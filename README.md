@@ -186,8 +186,9 @@ The latest release introduces 10 tier-1 consumer and gig-worker UX features desi
 * **Worker KYC Audit Center**:
   - Side-by-side inspection of Aadhaar ID documents, trade certifications, and profile photos.
   - Atomic backend approvals (`/v1/workers/{id}/approve`) and rejections (`/v1/workers/{id}/reject`) with automated push notifications.
-* **Dynamic Platform Configuration**:
-  - Live adjustment of operational levers without service restarts: **Surge Fees (₹)**, **Dispatch Radius (km)**, **Expanded Radius (km)**, and **Commission Rates (%)**.
+* **Dynamic Platform Configuration (Real-Time Cross-Portal Sync)**:
+  - Live adjustment of operational levers without service restarts: **Surge Fees (₹)**, **Surge Multiplier**, **Dispatch Radius (km)**, **Expanded Radius (km)**, **Min Base Fare (₹)**, **Cancellation Fee (₹)**, and **Maintenance Mode**.
+  - Updates write to both Supabase Realtime (`public.platform_config`) and Backend Redis (`PUT /v1/platform/config`), immediately enforcing rules in FastAPI (`create_job`) and updating live banners/pricing in both the **User App** and **Worker App**.
 
 ---
 

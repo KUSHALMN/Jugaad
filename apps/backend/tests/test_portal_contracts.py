@@ -269,3 +269,56 @@ def test_start_and_complete_pin_verification(monkeypatch):
     res_comp = jobs_router.complete_job_with_pin("job-pin-1", jobs_router.PinVerifyRequest(pin="8765"), uid="w-fb-1")
     assert res_comp["status"] == "completed"
     assert any(u.get("status") == "completed" and u.get("payment_status") == "released" for u in updates)
+
+
+def test_platform_config_exposes_all_admin_rules_and_enforces_maintenance(monkeypatch):
+    from core import platform_rules
+
+    platform_rules.invalidate_platform_config_cache()
+    sample_row = {
+        "id": 1,
+        "surge_fee": 75.0,
+        "surge_multiplier": 1.5,
+        "dispatch_radius_km": 7.0,
+        "expanded_radius_km": 12.0,
+        "sms_mode": "sandbox",
+        "websockets_sync": True,
+        "system_load": "high",
+        "maintenance_mode": True,
+        "min_base_fare": 199.0,
+        "cancellation_fee": 60.0,
+        "auto_assign": True,
+        "otp_bypass": False,
+        "updated_at": "2026-11-30T10:00:00Z",
+    }
+    monkeypatch.setattr(platform_rules, "supabase", SimpleNamespace(table=lambda *_: _FakeQuery(data=sample_row)))
+
+    client = TestClient(main.app)
+    resp = client.get("/v1/platform/config")
+    assert resp.status_code == 200
+    data = resp.json()
+    for key in (
+        "surge_fee",
+        "surge_multiplier",
+        "dispatch_radius_km",
+        "expanded_radius_km",
+        "maintenance_mode",
+        "min_base_fare",
+        "cancellation_fee",
+        "auto_assign",
+        "otp_bypass",
+    ):
+        assert key in data
+    assert data["maintenance_mode"] is True
+    assert data["surge_multiplier"] == 1.5
+
+    req = CreateJobRequest(
+        skill="electrician",
+        lat=12.2958,
+        lng=76.6394,
+        description="Ceiling fan regulator spark and smell in bedroom",
+        urgency="now",
+    )
+    with pytest.raises(HTTPException) as exc:
+        jobs_router.create_job(req, BackgroundTasks(), uid="firebase-uid-1")
+    assert exc.value.status_code == 503
