@@ -13,6 +13,7 @@ import 'package:jugaad_mvp/core/services/fcm_token_manager.dart';
 import 'package:jugaad_mvp/core/services/job_dispatch_service.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:jugaad_mvp/core/services/location_service.dart';
+import 'package:jugaad_mvp/core/services/platform_config_service.dart';
 import 'package:jugaad_mvp/core/services/sound_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -548,6 +549,59 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen>
                     _buildMobileHeader(),
                     const SizedBox(height: 14),
                   ],
+
+                  // Live Admin Platform Rules Strip (Maintenance, Surge, Radius)
+                  ListenableBuilder(
+                    listenable: PlatformConfigService(),
+                    builder: (context, _) {
+                      final cfg = PlatformConfigService();
+                      final isMaint = cfg.maintenanceMode;
+                      final hasSurge = cfg.isSurgeActive;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: isMaint
+                              ? const Color(0xFFFEF2F2)
+                              : (hasSurge ? const Color(0xFFFFF7ED) : const Color(0xFFF0FDF4)),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isMaint
+                                ? const Color(0xFFFECACA)
+                                : (hasSurge ? const Color(0xFFFED7AA) : const Color(0xFFBBF7D0)),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              isMaint
+                                  ? Icons.warning_amber_rounded
+                                  : (hasSurge ? Icons.bolt_rounded : Icons.radar_rounded),
+                              size: 18,
+                              color: isMaint
+                                  ? const Color(0xFFDC2626)
+                                  : (hasSurge ? const Color(0xFFEA580C) : const Color(0xFF0D7844)),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                isMaint
+                                    ? 'Platform Maintenance Active — New dispatches paused by Ops'
+                                    : (hasSurge
+                                        ? 'Live Surge ${cfg.surgeMultiplier.toStringAsFixed(1)}x • +₹${cfg.effectiveEmergencySurcharge.toStringAsFixed(0)} Emergency Bonus • ${cfg.dispatchRadiusKm.toStringAsFixed(0)} km Radius'
+                                        : 'Dispatch Radius: ${cfg.dispatchRadiusKm.toStringAsFixed(0)} km • Min Base Fare: ₹${cfg.minBaseFare.toStringAsFixed(0)}'),
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF0F172A),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
 
                   // Active In-Progress Mission Banner (if worker is busy)
                   if (_activeBookingId != null) ...[
