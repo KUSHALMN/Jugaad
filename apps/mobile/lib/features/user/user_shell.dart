@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../core/services/platform_config_service.dart';
 import '../../core/theme/portal_mode.dart';
 import '../../core/widgets/jugaad_bottom_nav.dart';
 
@@ -63,14 +64,47 @@ class UserShell extends StatelessWidget {
               ),
             )
           : null,
-      body: SizedBox.expand(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1140),
-            child: child,
+      body: Column(
+        children: [
+          ListenableBuilder(
+            listenable: PlatformConfigService(),
+            builder: (context, _) {
+              final cfg = PlatformConfigService();
+              if (!cfg.maintenanceMode) return const SizedBox.shrink();
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                color: const Color(0xFFDC2626),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.engineering_rounded, color: Colors.white, size: 16),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Scheduled Maintenance Active — New bookings are temporarily paused.',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
-        ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1140),
+                child: child,
+              ),
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: isDesktop
           ? null
