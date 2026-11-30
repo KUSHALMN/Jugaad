@@ -96,7 +96,8 @@ class PostJobNotifier extends Notifier<PostJobData> {
   }
 
   void setEmergency(bool isEmergency) {
-    final surchargeAmount = isEmergency ? PlatformConfigService().surgeFee : 0.0;
+    final surchargeAmount =
+        isEmergency ? PlatformConfigService().effectiveEmergencySurcharge : 0.0;
     state = state.copyWith(
       jobType: isEmergency ? 'emergency' : 'normal',
       serviceFeeType: isEmergency ? 'emergency' : 'normal',
