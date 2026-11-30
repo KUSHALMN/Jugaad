@@ -77,6 +77,26 @@ def _send_silent_fcm(token: str, data: dict):
 @router.post("/create")
 def create_job(body: CreateJobRequest, background_tasks: BackgroundTasks, uid: str = Depends(verify_firebase_token)):
     from core.config import settings
+    from core.platform_rules import get_live_platform_config
+
+    rules = get_live_platform_config()
+    if rules.get("maintenance_mode"):
+        raise HTTPException(
+            503,
+            "Platform is currently in maintenance mode. New bookings are temporarily paused.",
+        )
+
+    min_base_fare = float(rules.get("min_base_fare") or 0.0)
+    if body.budget and body.budget > 0 and body.budget < min_base_fare:
+        raise HTTPException(
+            400,
+            f"Minimum base fare is ₹{int(min_base_fare)}.",
+        )
+
+    if body.job_type == "emergency":
+        live_surge = float(rules.get("surge_fee") or 50.0) * float(rules.get("surge_multiplier") or 1.0)
+        if not body.surcharge_amount or body.surcharge_amount < live_surge:
+            body.surcharge_amount = round(live_surge, 2)
     # Geo-fence check
     distance = haversine_km(body.lat, body.lng, PILOT_CENTER_LAT, PILOT_CENTER_LNG)
     if distance > PILOT_RADIUS_KM:
