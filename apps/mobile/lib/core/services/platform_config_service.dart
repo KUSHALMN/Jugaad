@@ -19,6 +19,10 @@ class PlatformConfigService extends ChangeNotifier {
   String _smsMode = 'sandbox';
   String _systemLoad = 'optimal';
   bool _maintenanceMode = false;
+  double _minBaseFare = 150.0;
+  double _cancellationFee = 50.0;
+  bool _autoAssign = true;
+  bool _otpBypass = false;
   bool _isLoaded = false;
   StreamSubscription? _realtimeSubscription;
 
@@ -29,8 +33,14 @@ class PlatformConfigService extends ChangeNotifier {
   String get smsMode => _smsMode;
   String get systemLoad => _systemLoad;
   bool get maintenanceMode => _maintenanceMode;
+  double get minBaseFare => _minBaseFare;
+  double get cancellationFee => _cancellationFee;
+  bool get autoAssign => _autoAssign;
+  bool get otpBypass => _otpBypass;
   bool get isLoaded => _isLoaded;
   bool get isSurgeActive => _surgeFee > 50.0 || _surgeMultiplier > 1.0;
+  double get effectiveEmergencySurcharge =>
+      double.parse((_surgeFee * _surgeMultiplier).toStringAsFixed(2));
 
   void _applyConfigMap(Map<String, dynamic> data) {
     bool hasChanged = false;
@@ -71,6 +81,26 @@ class PlatformConfigService extends ChangeNotifier {
         _maintenanceMode = newMaint;
         hasChanged = true;
       }
+    }
+    if (data['min_base_fare'] != null) {
+      final newMin = (data['min_base_fare'] as num).toDouble();
+      if (_minBaseFare != newMin) {
+        _minBaseFare = newMin;
+        hasChanged = true;
+      }
+    }
+    if (data['cancellation_fee'] != null) {
+      final newCancel = (data['cancellation_fee'] as num).toDouble();
+      if (_cancellationFee != newCancel) {
+        _cancellationFee = newCancel;
+        hasChanged = true;
+      }
+    }
+    if (data['auto_assign'] != null) {
+      _autoAssign = data['auto_assign'] == true;
+    }
+    if (data['otp_bypass'] != null) {
+      _otpBypass = data['otp_bypass'] == true;
     }
 
     _isLoaded = true;
@@ -137,12 +167,9 @@ class PlatformConfigService extends ChangeNotifier {
   /// Helper to calculate the surge component for any fare
   double computeSurgeAddition(double baseFare, {bool isEmergency = false}) {
     if (isEmergency) {
-      return _surgeFee;
+      return effectiveEmergencySurcharge;
     }
-    if (_surgeMultiplier > 1.0) {
-      return baseFare * (_surgeMultiplier - 1.0);
-    }
-    return 0.0;
+    return _surgeMultiplier > 1.0 ? baseFare * (_surgeMultiplier - 1.0) : 0.0;
   }
 
   @override
