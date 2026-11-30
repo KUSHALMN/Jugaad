@@ -168,60 +168,17 @@ def list_services():
 # clients (mobile user app, worker app, admin dashboard) can read.
 
 from shared.auth import verify_admin_user, verify_firebase_token
-
-
-# Default config values — used as fallback when platform_config table
-# doesn't exist yet or the row hasn't been seeded.
-_DEFAULT_PLATFORM_CONFIG = {
-    "surge_fee": 50.0,
-    "dispatch_radius_km": 5.0,
-    "expanded_radius_km": 10.0,
-    "sms_mode": "sandbox",
-    "websockets_sync": True,
-    "system_load": "optimal",
-}
-
+from core.platform_rules import (
+    DEFAULT_PLATFORM_CONFIG as _DEFAULT_PLATFORM_CONFIG,
+    get_live_platform_config,
+    invalidate_platform_config_cache,
+)
 
 @app.get("/v1/platform/config")
 @app.get("/api/v1/platform/config")
 def get_platform_config():
-    """Public endpoint — returns platform-wide config (surge fee, radius, etc.)."""
-    # 1. Check distributed Redis cache
-    try:
-        cached_conf = redis_client.get_state("cache:platform:config")
-        if cached_conf:
-            return json.loads(cached_conf)
-    except Exception:
-        pass
-
-    # 2. Check local memory cache
-    now = time.time()
-    if _CONFIG_CACHE["data"] is not None and (now - _CONFIG_CACHE["timestamp"]) < _CONFIG_CACHE["ttl"]:
-        return _CONFIG_CACHE["data"]
-
-    try:
-        result = supabase.table("platform_config").select("*").eq("id", 1).maybe_single().execute()
-        if result and result.data:
-            row = result.data
-            config_data = {
-                "surge_fee": float(row.get("surge_fee", 50.0)),
-                "dispatch_radius_km": float(row.get("dispatch_radius_km", 5.0)),
-                "expanded_radius_km": float(row.get("expanded_radius_km", 10.0)),
-                "sms_mode": row.get("sms_mode", "sandbox"),
-                "websockets_sync": row.get("websockets_sync", True),
-                "system_load": row.get("system_load", "optimal"),
-                "updated_at": row.get("updated_at"),
-            }
-            _CONFIG_CACHE["data"] = config_data
-            _CONFIG_CACHE["timestamp"] = now
-            try:
-                redis_client.set_state("cache:platform:config", json.dumps(config_data), ex=60)
-            except Exception:
-                pass
-            return config_data
-    except Exception as e:
-        logging.warning(f"Could not read platform_config table (may not exist yet): {e}")
-    return _CONFIG_CACHE["data"] or _DEFAULT_PLATFORM_CONFIG
+    """Public endpoint — returns all Admin-controlled platform rules."""
+    return get_live_platform_config()
 
 
 @app.put("/v1/platform/config")
@@ -240,16 +197,11 @@ def update_platform_config(body: dict, admin_id: str = Depends(verify_admin_user
 
     try:
         supabase.table("platform_config").update(update_data).eq("id", 1).execute()
-        # Invalidate both local and distributed Redis cache so all workers stay synced
         _CONFIG_CACHE["data"] = None
         _CONFIG_CACHE["timestamp"] = 0.0
-        try:
-            redis_client.delete_state("cache:platform:config")
-        except Exception:
-            pass
+        invalidate_platform_config_cache()
     except Exception as e:
         logging.error(f"Failed to update platform_config: {e}")
-        from fastapi import HTTPException
         raise HTTPException(status_code=500, detail=f"Failed to save config: {e}")
 
     return {"status": "success", "message": "Platform configuration updated", "config": update_data}
