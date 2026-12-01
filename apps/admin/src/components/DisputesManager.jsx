@@ -70,7 +70,7 @@ const INITIAL_DISPUTES = [
   }
 ];
 
-export default function DisputesManager({ liveJobs = [], session }) {
+export default function DisputesManager({ liveJobs = [] }) {
   const [disputes, setDisputes] = useState(INITIAL_DISPUTES);
   const [selectedDispute, setSelectedDispute] = useState(INITIAL_DISPUTES[0]);
   const [filterStatus, setFilterStatus] = useState('all');
