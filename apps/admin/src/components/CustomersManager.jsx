@@ -343,12 +343,12 @@ export default function CustomersManager({ session }) {
 
   useEffect(() => {
     if (!selectedUser) {
-      setSelectedUserJobs([]);
-      return;
+      const id = requestAnimationFrame(() => setSelectedUserJobs([]));
+      return () => cancelAnimationFrame(id);
     }
     if (Array.isArray(selectedUser.recent_jobs) && selectedUser.recent_jobs.length > 0) {
-      setSelectedUserJobs(selectedUser.recent_jobs);
-      return;
+      const id = requestAnimationFrame(() => setSelectedUserJobs(selectedUser.recent_jobs));
+      return () => cancelAnimationFrame(id);
     }
     let active = true;
     supabase
