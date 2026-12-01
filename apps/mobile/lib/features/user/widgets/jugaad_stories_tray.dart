@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -794,16 +795,43 @@ class _FullScreenVideoDiagnosisPlayerState extends State<_FullScreenVideoDiagnos
   }
 
   Future<void> _initVideo() async {
+    _controller?.dispose();
+    if (mounted) {
+      setState(() {
+        _hasError = false;
+        _isInitialized = false;
+      });
+    }
     try {
       final controller = VideoPlayerController.asset(widget.item.videoAssetPath);
       _controller = controller;
       await controller.initialize();
       await controller.setLooping(true);
-      await controller.play();
+
+      if (!mounted) return;
+      setState(() {
+        _isInitialized = true;
+      });
+
+      // On Web, browsers may block unmuted autoplay (NotAllowedError).
+      // Try playing normally first; if blocked, mute and autoplay so video never stalls.
+      try {
+        await controller.play();
+      } catch (_) {
+        if (kIsWeb) {
+          try {
+            await controller.setVolume(0.0);
+            if (mounted) {
+              setState(() => _isMuted = true);
+            }
+            await controller.play();
+          } catch (_) {
+            // User can still tap the center play button since _isInitialized is true.
+          }
+        }
+      }
       if (mounted) {
-        setState(() {
-          _isInitialized = true;
-        });
+        setState(() {});
       }
     } catch (_) {
       if (mounted) {
@@ -905,21 +933,34 @@ class _FullScreenVideoDiagnosisPlayerState extends State<_FullScreenVideoDiagnos
                     children: [
                       // Video Canvas (fills frame edge-to-edge cleanly)
                       if (_hasError)
-                        Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.play_circle_outline_rounded, color: item.gradientStart, size: 56),
-                              const SizedBox(height: 12),
-                              Text(
-                                item.title,
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
+                        GestureDetector(
+                          onTap: _initVideo,
+                          behavior: HitTestBehavior.opaque,
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.play_circle_outline_rounded, color: item.gradientStart, size: 56),
+                                const SizedBox(height: 12),
+                                Text(
+                                  item.title,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Tap to retry video',
+                                  style: GoogleFonts.inter(
+                                    color: Colors.white.withValues(alpha: 0.65),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         )
                       else if (!_isInitialized || _controller == null)
