@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -17,6 +16,7 @@ import 'package:jugaad_mvp/core/services/device_context_service.dart';
 import 'package:jugaad_mvp/core/utils/kalman_filter.dart';
 import 'package:jugaad_mvp/core/utils/smooth_location_interpolator.dart';
 import '../widgets/landmark_route_tracker.dart';
+import '../widgets/realistic_live_route_map.dart';
 import '../../../../core/models/spare_part_quotation_item.dart';
 import '../../shared/widgets/mrp_receipt_viewer_dialog.dart';
 import '../../shared/widgets/spare_parts_quotation_sheet.dart';
@@ -140,7 +140,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
       'item_name': 'Havells 32A Double Pole MCB Switch',
       'amount': 380.0,
       'status': 'pending',
-      'receipt_photo_url': 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80',
+      'receipt_photo_url': '',
       'created_at': DateTime.now().subtract(const Duration(minutes: 6)).toIso8601String(),
     },
     {
@@ -148,7 +148,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
       'item_name': 'Finolex 2.5mm Flameguard Wire Coil (5m)',
       'amount': 420.0,
       'status': 'approved',
-      'receipt_photo_url': 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80',
+      'receipt_photo_url': '',
       'created_at': DateTime.now().subtract(const Duration(minutes: 20)).toIso8601String(),
     },
     {
@@ -156,7 +156,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
       'item_name': 'Supreme 1-inch Heavy PVC Ball Valve',
       'amount': 450.0,
       'status': 'approved',
-      'receipt_photo_url': 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80',
+      'receipt_photo_url': '',
       'created_at': DateTime.now().subtract(const Duration(minutes: 35)).toIso8601String(),
     },
     {
@@ -164,7 +164,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
       'item_name': 'Anchor Roma 16A Modular Socket & Switch Plate',
       'amount': 190.0,
       'status': 'approved',
-      'receipt_photo_url': 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80',
+      'receipt_photo_url': '',
       'created_at': DateTime.now().subtract(const Duration(minutes: 50)).toIso8601String(),
     },
   ];
@@ -1883,175 +1883,9 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(22.0),
-                  child: Stack(
-                    children: [
-                      // Grid map noise/texture overlay
-                      Positioned.fill(
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            image: DecorationImage(
-                              image: CachedNetworkImageProvider('https://www.transparenttextures.com/patterns/grid-noise.png'),
-                              repeat: ImageRepeat.repeat,
-                              opacity: 0.08,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // Animated radial rings (pulsating radar) around User
-                      Positioned(
-                        bottom: 50,
-                        right: 90,
-                        child: Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: UserAppTheme.primaryBlue.withValues(alpha: 0.08),
-                          ),
-                        ).animate(onPlay: (controller) => controller.repeat())
-                            .scale(begin: const Offset(0.5, 0.5), end: const Offset(2.0, 2.0), duration: 2.seconds, curve: Curves.easeOut)
-                            .fadeOut(duration: 2.seconds),
-                      ),
-
-                      // Pulsating ring around Worker (Map Background Radar)
-                      Positioned(
-                        top: isWorking ? 130 : 70,
-                        left: isWorking ? 210 : 90,
-                        child: Container(
-                          width: 60,
-                          height: 60,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: UserAppTheme.successGreen.withValues(alpha: 0.1),
-                          ),
-                        ).animate(onPlay: (controller) => controller.repeat())
-                            .scale(begin: const Offset(0.6, 0.6), end: const Offset(1.8, 1.8), duration: 2.5.seconds, curve: Curves.easeOut)
-                            .fadeOut(duration: 2.5.seconds),
-                      ),
-
-                      // Live badge
-                      Positioned(
-                        top: 16,
-                        right: 16,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.06),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              )
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: UserAppTheme.urgentRed,
-                                  shape: BoxShape.circle,
-                                ),
-                              ).animate(onPlay: (controller) => controller.repeat(reverse: true))
-                                  .scale(begin: const Offset(1, 1), end: const Offset(1.3, 1.3), duration: 600.ms),
-                              const SizedBox(width: 6),
-                              Text(
-                                'LIVE TRACK',
-                                style: UserAppTheme.label(
-                                  size: 10,
-                                  color: UserAppTheme.urgentRed,
-                                  weight: FontWeight.w900,
-                                ).copyWith(letterSpacing: 0.8),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      
-                      // User home pin
-                      const Positioned(
-                        bottom: 70,
-                        right: 110,
-                        child: Icon(Icons.home_filled, color: UserAppTheme.primaryBlue, size: 36),
-                      ),
-                      
-                      // Worker car/scooter pin (smooth transition)
-                      AnimatedPositioned(
-                        duration: const Duration(seconds: 2),
-                        curve: Curves.easeInOutCubic,
-                        top: isWorking ? 140 : 80,
-                        left: isWorking ? 220 : 100,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          clipBehavior: Clip.none,
-                          children: [
-                            // Concentric primary pulse wave 1
-                            Container(
-                              width: 50,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: UserAppTheme.primaryBlue.withValues(alpha: 0.12),
-                              ),
-                            )
-                            .animate(onPlay: (controller) => controller.repeat())
-                            .scale(begin: const Offset(0.5, 0.5), end: const Offset(2.0, 2.0), duration: 2.seconds, curve: Curves.easeOut)
-                            .fadeOut(duration: 2.seconds),
-                            
-                            // Concentric primary pulse wave 2
-                            Container(
-                              width: 50,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: UserAppTheme.primaryBlue.withValues(alpha: 0.08),
-                              ),
-                            )
-                            .animate(onPlay: (controller) => controller.repeat())
-                            .scale(begin: const Offset(0.5, 0.5), end: const Offset(2.0, 2.0), duration: 2.seconds, delay: 1.seconds, curve: Curves.easeOut)
-                            .fadeOut(duration: 2.seconds),
-
-                            // Concentric primary pulse wave 3 (Ultra-wide ambient radar)
-                            Container(
-                              width: 50,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: UserAppTheme.primaryBlue.withValues(alpha: 0.05),
-                              ),
-                            )
-                            .animate(onPlay: (controller) => controller.repeat())
-                            .scale(begin: const Offset(0.5, 0.5), end: const Offset(2.6, 2.6), duration: 2.5.seconds, delay: 1.5.seconds, curve: Curves.easeOut)
-                            .fadeOut(duration: 2.5.seconds),
-
-                            // Main Scooter Icon Badge with smoothed Kalman bearing
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: const BoxDecoration(
-                                color: UserAppTheme.successGreen,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black26,
-                                    blurRadius: 6,
-                                    offset: Offset(0, 2),
-                                  )
-                                ],
-                              ),
-                              child: Transform.rotate(
-                                angle: _currentSmoothPos.bearingRadians,
-                                child: const Icon(Icons.two_wheeler_rounded, color: Colors.white, size: 24),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  child: RealisticLiveRouteMap(
+                    isWorking: isWorking,
+                    statusLabel: isWorking ? 'Technician On Site' : '6 mins • 1.2 km away',
                   ),
                 ),
               ),

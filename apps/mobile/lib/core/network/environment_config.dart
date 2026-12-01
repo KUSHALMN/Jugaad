@@ -29,7 +29,9 @@ class EnvironmentConfig {
   static String get baseUrl {
     const fromEnv = String.fromEnvironment('API_BASE_URL');
     if (fromEnv.isNotEmpty) return fromEnv;
-    if (kIsWeb && kDebugMode) return _defaultDevWebUrl;
+    if (kIsWeb && (kDebugMode || Uri.base.host == 'localhost' || Uri.base.host == '127.0.0.1')) {
+      return _defaultDevWebUrl;
+    }
     return _defaultProdUrl;
   }
 

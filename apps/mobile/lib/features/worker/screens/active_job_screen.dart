@@ -185,7 +185,7 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
       'item_name': 'Finolex 2.5mm Flameguard Wire Coil (5m)',
       'amount': 420.0,
       'status': 'approved',
-      'receipt_photo_url': 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80',
+      'receipt_photo_url': '',
       'created_at': DateTime.now().subtract(const Duration(minutes: 20)).toIso8601String(),
     },
     {
@@ -193,7 +193,7 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
       'item_name': 'Supreme 1-inch Heavy PVC Ball Valve',
       'amount': 450.0,
       'status': 'approved',
-      'receipt_photo_url': 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80',
+      'receipt_photo_url': '',
       'created_at': DateTime.now().subtract(const Duration(minutes: 35)).toIso8601String(),
     },
     {
@@ -201,7 +201,7 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
       'item_name': 'Anchor Roma 16A Modular Socket & Switch Plate',
       'amount': 190.0,
       'status': 'approved',
-      'receipt_photo_url': 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80',
+      'receipt_photo_url': '',
       'created_at': DateTime.now().subtract(const Duration(minutes: 50)).toIso8601String(),
     },
   ];
@@ -1886,7 +1886,7 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
   void _showAddSparePartDialog() {
     final itemController = TextEditingController();
     final amountController = TextEditingController();
-    String receiptPhotoUrl = 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80';
+    String receiptPhotoUrl = '';
     bool hasSnappedReceipt = false;
     final formKey = GlobalKey<FormState>();
 
