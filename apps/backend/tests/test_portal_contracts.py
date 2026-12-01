@@ -322,3 +322,17 @@ def test_platform_config_exposes_all_admin_rules_and_enforces_maintenance(monkey
     with pytest.raises(HTTPException) as exc:
         jobs_router.create_job(req, BackgroundTasks(), uid="firebase-uid-1")
     assert exc.value.status_code == 503
+
+
+def test_workers_radius_reads_live_platform_config(monkeypatch):
+    from routers import workers as workers_router
+    from core import platform_rules
+
+    monkeypatch.setattr(
+        platform_rules,
+        "get_live_platform_config",
+        lambda: {"dispatch_radius_km": 8.5, "expanded_radius_km": 15.0},
+    )
+    default_km, expanded_km = workers_router._get_radius_config()
+    assert default_km == 8.5
+    assert expanded_km == 15.0
