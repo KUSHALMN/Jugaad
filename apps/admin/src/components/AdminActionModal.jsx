@@ -17,7 +17,8 @@ export default function AdminActionModal({
   const [inputValue, setInputValue] = useState(initialInputValue);
 
   useEffect(() => {
-    setInputValue(initialInputValue);
+    const id = requestAnimationFrame(() => setInputValue(initialInputValue));
+    return () => cancelAnimationFrame(id);
   }, [initialInputValue, isOpen]);
 
   if (!isOpen) return null;
