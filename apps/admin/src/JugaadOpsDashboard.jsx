@@ -25,7 +25,7 @@ import {
   Video
 } from 'lucide-react';
 import { supabase } from './supabaseClient';
-import { API_ENDPOINTS, BACKEND_API_URL } from './apiConfig';
+import { API_ENDPOINTS } from './apiConfig';
 import RadarMapModal from './components/RadarMapModal';
 import DisputesManager from './components/DisputesManager';
 import SurgeGeofencingHub from './components/SurgeGeofencingHub';
@@ -40,7 +40,6 @@ import {
   parseWorkerCategory, 
   parseWorkerSkills,
   getAadhaarUrl, 
-  getProfilePhoto, 
   getWorkerVerificationStatus, 
   FALLBACK_PENDING_WORKERS 
 } from './utils/workerUtils';
