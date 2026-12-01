@@ -85,8 +85,11 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
           }
         };
       });
-      setApplications(realApps);
-      setSelectedApp(realApps[0]);
+      const id = requestAnimationFrame(() => {
+        setApplications(realApps);
+        setSelectedApp(realApps[0]);
+      });
+      return () => cancelAnimationFrame(id);
     }
   }, [pendingWorkers]);
 
