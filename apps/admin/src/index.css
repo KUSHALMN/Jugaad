@@ -57,15 +57,15 @@
   transform-origin: center;
 }
 
-/* Custom Glassmorphic Leaflet Popups (Aligned with Orange & Green Glass Theme) */
+/* Custom Glassmorphic Leaflet Popups (Cobalt & Cool Slate Glass Theme) */
 .custom-leaflet-popup .leaflet-popup-content-wrapper {
-  background: rgba(255, 255, 255, 0.86) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(18px) !important;
   -webkit-backdrop-filter: blur(18px) !important;
   color: #09090b !important;
-  border: 1px solid rgba(254, 215, 170, 0.75) !important;
+  border: 1px solid rgba(191, 219, 254, 0.8) !important;
   border-radius: 16px !important;
-  box-shadow: 0 20px 35px -8px rgba(234, 88, 12, 0.12), 0 4px 10px -2px rgba(16, 185, 129, 0.08) !important;
+  box-shadow: 0 20px 35px -8px rgba(37, 99, 235, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06) !important;
   padding: 2px !important;
 }
 
@@ -100,16 +100,16 @@
 }
 
 .leaflet-control-zoom a {
-  background: rgba(255, 255, 255, 0.86) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
   color: #18181b !important;
-  border: 1px solid rgba(254, 215, 170, 0.6) !important;
+  border: 1px solid rgba(203, 213, 225, 0.7) !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #fff7ed !important;
-  color: #ea580c !important;
+  background-color: #eff6ff !important;
+  color: #2563eb !important;
 }
 
 .leaflet-control-attribution {
@@ -156,21 +156,21 @@
 }
 
 /* =========================================================================
-   Light Orange + Emerald Glassmorphism Theme
+   Modern SaaS Cool Slate & Cobalt Glassmorphism Theme
    ========================================================================= */
 body {
-  background: radial-gradient(circle at 8% 12%, rgba(255, 237, 213, 0.85) 0%, transparent 42%),
-              radial-gradient(circle at 92% 18%, rgba(209, 250, 229, 0.85) 0%, transparent 45%),
-              linear-gradient(135deg, #fffaf5 0%, #ffffff 52%, #f0fdf4 100%);
+  background: radial-gradient(circle at 10% 10%, rgba(219, 234, 254, 0.75) 0%, transparent 45%),
+              radial-gradient(circle at 90% 15%, rgba(224, 231, 255, 0.7) 0%, transparent 45%),
+              linear-gradient(135deg, #f8fafc 0%, #ffffff 50%, #f1f5f9 100%);
   background-attachment: fixed;
 }
 
 .jugaad-glass {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 8px 30px rgba(234, 88, 12, 0.06), 0 2px 8px rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(37, 99, 235, 0.04);
 }
 
 .no-scrollbar::-webkit-scrollbar {

@@ -236,7 +236,7 @@ export default function CustomersManager({ session }) {
     inputPlaceholder: '',
     initialInputValue: '',
     confirmText: 'Confirm',
-    onConfirm: () => {},
+    onConfirm: () => { },
   });
 
   const fetchUsers = useCallback(async () => {
@@ -293,10 +293,10 @@ export default function CustomersManager({ session }) {
               cancelRate > 25
                 ? 'High Cancel Risk • Review Needed'
                 : totalB >= 3
-                ? 'Frequent Repeat Booker'
-                : u.is_low_battery
-                ? 'Battery-Saver Express User'
-                : 'Steady Local User'
+                  ? 'Frequent Repeat Booker'
+                  : u.is_low_battery
+                    ? 'Battery-Saver Express User'
+                    : 'Steady Local User'
             );
             return {
               ...u,
@@ -442,7 +442,7 @@ export default function CustomersManager({ session }) {
         title: 'Action Error',
         message: 'Could not update customer status: ' + err.message,
         confirmText: 'Dismiss',
-        onConfirm: () => {},
+        onConfirm: () => { },
       });
     }
   };
@@ -675,11 +675,10 @@ export default function CustomersManager({ session }) {
                     <tr key={user.id} className="hover:bg-zinc-50/80 transition-colors group">
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs uppercase shadow-xs ${
-                            user.role === 'worker'
+                          <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs uppercase shadow-xs ${user.role === 'worker'
                               ? 'bg-emerald-100 text-emerald-700 border border-emerald-200/80'
                               : 'bg-purple-100 text-purple-700 border border-purple-200/80'
-                          }`}>
+                            }`}>
                             {(user.name || 'U').slice(0, 2)}
                           </div>
                           <div>
@@ -699,11 +698,10 @@ export default function CustomersManager({ session }) {
                             </div>
                             <div className="text-xs text-zinc-400 font-mono flex items-center gap-1.5">
                               <span>#{user.id.slice(0, 8)}</span>
-                              <span className={`px-1.5 py-0.5 rounded-md font-sans text-[10px] font-bold uppercase ${
-                                user.role === 'worker'
+                              <span className={`px-1.5 py-0.5 rounded-md font-sans text-[10px] font-bold uppercase ${user.role === 'worker'
                                   ? 'bg-blue-50 text-blue-700 border border-blue-200/60'
                                   : 'bg-sky-50 text-sky-700 border border-sky-200/60'
-                              }`}>
+                                }`}>
                                 {user.role === 'worker' ? 'Worker' : 'Customer'}
                               </span>
                             </div>
@@ -800,13 +798,12 @@ export default function CustomersManager({ session }) {
 
                       <td className="py-3.5 px-4 text-center">
                         <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            cancelRate > 25
+                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${cancelRate > 25
                               ? 'bg-red-50 text-red-700 border border-red-200'
                               : cancelRate > 10
-                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          }`}
+                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            }`}
                         >
                           {cancelRate}%
                         </span>
@@ -818,11 +815,10 @@ export default function CustomersManager({ session }) {
 
                       <td className="py-3.5 px-4 text-center">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                            isSusp
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${isSusp
                               ? 'bg-red-50 text-red-700 border border-red-200'
                               : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          }`}
+                            }`}
                         >
                           {isSusp ? (
                             <>
@@ -898,11 +894,10 @@ export default function CustomersManager({ session }) {
                 <p className="text-xs text-zinc-400 font-mono">User ID: {selectedUser.id}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <span
-                    className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                      selectedUser.is_suspended || selectedUser.status === 'suspended'
+                    className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${selectedUser.is_suspended || selectedUser.status === 'suspended'
                         ? 'bg-red-50 text-red-700 border border-red-200'
                         : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    }`}
+                      }`}
                   >
                     {selectedUser.is_suspended || selectedUser.status === 'suspended' ? 'Suspended Account' : 'Active Account'}
                   </span>
@@ -932,9 +927,8 @@ export default function CustomersManager({ session }) {
               <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-100">
                 <span className="text-xs text-zinc-400 block">Cancellation Rate</span>
                 <span
-                  className={`text-lg font-bold font-mono ${
-                    (selectedUser.cancellation_rate || 0) > 25 ? 'text-red-600' : 'text-zinc-900'
-                  }`}
+                  className={`text-lg font-bold font-mono ${(selectedUser.cancellation_rate || 0) > 25 ? 'text-red-600' : 'text-zinc-900'
+                    }`}
                 >
                   {selectedUser.cancellation_rate || 0}%
                 </span>
@@ -1011,14 +1005,14 @@ export default function CustomersManager({ session }) {
                 const cp = (selectedUser.cookie_profile && Object.keys(selectedUser.cookie_profile).length > 0)
                   ? selectedUser.cookie_profile
                   : {
-                      consent_status: 'accepted_essential',
-                      session_id: `jg_sess_${String(selectedUser.id || 'demo').slice(0, 8)}`,
-                      cookies_enabled: true,
-                      preferred_language: 'en',
-                      portal_mode: selectedUser.role === 'worker' ? 'worker' : 'user',
-                      stored_keys: ['jugaad_session_id', 'jugaad_preferences'],
-                      last_cookie_sync_at: selectedUser.last_active_at || selectedUser.created_at,
-                    };
+                    consent_status: 'accepted_essential',
+                    session_id: `jg_sess_${String(selectedUser.id || 'demo').slice(0, 8)}`,
+                    cookies_enabled: true,
+                    preferred_language: 'en',
+                    portal_mode: selectedUser.role === 'worker' ? 'worker' : 'user',
+                    stored_keys: ['jugaad_session_id', 'jugaad_preferences'],
+                    last_cookie_sync_at: selectedUser.last_active_at || selectedUser.created_at,
+                  };
                 return (
                   <div className="p-3 rounded-xl bg-orange-50/50 border border-orange-200/60 space-y-2">
                     <div className="flex items-center justify-between">
