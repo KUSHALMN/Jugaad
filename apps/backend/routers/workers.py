@@ -422,14 +422,14 @@ _FALLBACK_DEFAULT_RADIUS = 5.0
 _FALLBACK_EXPANDED_RADIUS = 10.0
 
 def _get_radius_config():
-    """Read dispatch radius from platform_config table. Returns (default_km, expanded_km)."""
+    """Read dispatch radius from unified live platform_rules cache. Returns (default_km, expanded_km)."""
+    from core.platform_rules import get_live_platform_config
     try:
-        result = supabase.table("platform_config").select("dispatch_radius_km, expanded_radius_km").eq("id", 1).maybe_single().execute()
-        if result and result.data:
-            return (
-                float(result.data.get("dispatch_radius_km", _FALLBACK_DEFAULT_RADIUS)),
-                float(result.data.get("expanded_radius_km", _FALLBACK_EXPANDED_RADIUS)),
-            )
+        rules = get_live_platform_config()
+        return (
+            float(rules.get("dispatch_radius_km", _FALLBACK_DEFAULT_RADIUS)),
+            float(rules.get("expanded_radius_km", _FALLBACK_EXPANDED_RADIUS)),
+        )
     except Exception as e:
         logger.warning(f"Could not read platform_config for radius (using defaults): {e}")
     return (_FALLBACK_DEFAULT_RADIUS, _FALLBACK_EXPANDED_RADIUS)
