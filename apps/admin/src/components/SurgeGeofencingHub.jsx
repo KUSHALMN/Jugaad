@@ -27,7 +27,6 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
   const [activePreset, setActivePreset] = useState('custom');
   const [broadcastSent, setBroadcastSent] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState(null);
-  const [isSyncing, setIsSyncing] = useState(false);
   const syncTimeoutRef = useRef(null);
   const feedbackTimeoutRef = useRef(null);
 
@@ -40,7 +39,6 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
 
   const syncSurgeToBackend = useCallback(async (newSurgeFee) => {
     try {
-      setIsSyncing(true);
       const adminId = session?.user?.id || 'admin-local';
       const token = session?.access_token || '';
 
@@ -76,8 +74,6 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
       }
     } catch (e) {
       console.warn('[SurgeHub] Backend config sync note:', e);
-    } finally {
-      setIsSyncing(false);
     }
   }, [session, onConfigUpdated]);
 
