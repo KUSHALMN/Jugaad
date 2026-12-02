@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:dio/dio.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 
 import '../../../../core/theme/user_app_theme.dart';
@@ -14,6 +15,7 @@ import '../../../../core/config/services_list.dart';
 import '../../../../core/providers/services_provider.dart';
 import '../../../../core/widgets/jugaad_step_header.dart';
 import '../../../shared/widgets/celebration_overlay.dart';
+import 'booking_summary_card.dart';
 import 'post_job_state.dart';
 
 class PostJobStep3Screen extends ConsumerStatefulWidget {
@@ -240,15 +242,17 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
         ? 'Schedule Booking'
         : (isEmergency ? '🚨 Broadcast Flash Radar SOS' : 'Find Workers Now');
 
+    final bool isWide = MediaQuery.of(context).size.width >= 900;
+
     return Scaffold(
-      backgroundColor: UserAppTheme.background,
+      backgroundColor: const Color(0xFFF8FAFC),
       body: Stack(
         children: [
           Column(
         children: [
           JugaadStepHeader(
             title: "Confirm your job",
-            currentStep: 3,
+            currentStep: 4,
             totalSteps: 4,
             onBack: () => context.pop(),
           ),
@@ -256,9 +260,17 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                   // 🚨 60-Second Flash Radar Broadcast for Home Emergencies Toggle Card
                   Container(
                     width: double.infinity,
@@ -544,15 +556,43 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                                   ),
                                 ),
                               ] else ...[
-                                Text(
-                                  jobState.address,
-                                  style: UserAppTheme.body(
-                                    size: 15,
-                                    weight: FontWeight.bold,
-                                    color: UserAppTheme.textPrimary,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        formatReadableLocality(jobState.address),
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: const Color(0xFF0F172A),
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    MouseRegion(
+                                      cursor: SystemMouseCursors.click,
+                                      child: GestureDetector(
+                                        onTap: () => context.pop(),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFF1F5F9),
+                                            borderRadius: BorderRadius.circular(999),
+                                          ),
+                                          child: Text(
+                                            'Change',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                              color: const Color(0xFF0F172A),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ],
@@ -684,36 +724,83 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                         ],
                       ),
                     ).animate().fadeIn(delay: 200.ms),
-                ],
+                          ],
+                        ),
+                      ),
+                      if (isWide) ...[
+                        const SizedBox(width: 24),
+                        Expanded(
+                          flex: 2,
+                          child: BookingSummaryCard(
+                            skill: jobState.skill,
+                            address: jobState.address,
+                            priceMin: service.priceMin,
+                            priceMax: service.priceMax,
+                            isEmergency: isEmergency,
+                            onChangeLocation: () => context.pop(),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
 
           // --- Pinned Bottom Action Button
           Container(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-            decoration: BoxDecoration(
+            padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
+            decoration: const BoxDecoration(
               color: Colors.white,
+              border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 20,
-                  offset: const Offset(0, -5),
+                  color: Color(0x0A0F172A),
+                  blurRadius: 16,
+                  offset: Offset(0, -4),
                 ),
               ],
-              border: Border.all(color: UserAppTheme.divider, width: 0.5),
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ConfirmScaleButton(
-                    onPressed: isLocationEmpty ? null : _postJob,
-                    text: btnText,
-                    disabled: isLocationEmpty,
-                    loading: _isPosting,
-                  ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Row(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          isEmergency ? 'Estimate (+₹150 SOS)' : 'Estimated Cost',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF64748B),
+                          ),
+                        ),
+                        Text(
+                          '₹${service.priceMin.toInt() + (isEmergency ? 150 : 0)} – ₹${service.priceMax.toInt() + (isEmergency ? 150 : 0)}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: ConfirmScaleButton(
+                        onPressed: isLocationEmpty ? null : _postJob,
+                        text: btnText,
+                        disabled: isLocationEmpty,
+                        loading: _isPosting,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ).animate().fadeIn(delay: 250.ms),
         ],
@@ -831,7 +918,9 @@ class _ConfirmScaleButtonState extends State<ConfirmScaleButton> with SingleTick
   @override
   Widget build(BuildContext context) {
     final bool isReallyDisabled = widget.disabled || widget.onPressed == null || widget.loading;
-    return GestureDetector(
+    return MouseRegion(
+      cursor: isReallyDisabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
+      child: GestureDetector(
       onTapDown: isReallyDisabled ? null : (_) => setState(() => _scale = 0.97),
       onTapUp: isReallyDisabled ? null : (_) => setState(() => _scale = 1.0),
       onTapCancel: isReallyDisabled ? null : () => setState(() => _scale = 1.0),
@@ -848,16 +937,15 @@ class _ConfirmScaleButtonState extends State<ConfirmScaleButton> with SingleTick
             height: UserAppTheme.buttonHeight,
             width: double.infinity,
             decoration: BoxDecoration(
-              gradient: isReallyDisabled ? null : UserAppTheme.primaryGradient,
-              color: isReallyDisabled ? const Color(0xFFE2E8F0) : null,
+              color: isReallyDisabled ? const Color(0xFFE2E8F0) : const Color(0xFF0F172A),
               borderRadius: UserAppTheme.buttonBorderRadius,
               boxShadow: isReallyDisabled
                   ? []
-                  : [
+                  : const [
                       BoxShadow(
-                        color: UserAppTheme.primaryBlue.withValues(alpha: 0.25),
-                        blurRadius: 15,
-                        offset: const Offset(0, 4),
+                        color: Color(0x260F172A),
+                        blurRadius: 14,
+                        offset: Offset(0, 4),
                       )
                     ],
             ),
@@ -915,6 +1003,7 @@ class _ConfirmScaleButtonState extends State<ConfirmScaleButton> with SingleTick
           ),
         ),
       ),
+    ),
     );
   }
 }
