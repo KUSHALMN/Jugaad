@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/foundation.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/user_app_theme.dart';
 import '../../../../core/widgets/jugaad_step_header.dart';
@@ -14,6 +15,7 @@ import '../../../../core/config/service_issue_prompts.dart';
 import '../../../../core/providers/services_provider.dart';
 import '../../../../shared/widgets/cached_image.dart';
 import '../../widgets/rate_card_calculator_sheet.dart';
+import 'booking_summary_card.dart';
 import 'post_job_state.dart';
 
 class PostJobStep2Screen extends ConsumerStatefulWidget {
@@ -260,9 +262,10 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
     final issuePrompt = getIssuePromptForSkill(jobState.skill);
 
     final bool isLocationEmpty = _address.trim().isEmpty;
+    final bool isWide = MediaQuery.of(context).size.width >= 900;
 
     return Scaffold(
-      backgroundColor: UserAppTheme.background,
+      backgroundColor: const Color(0xFFF8FAFC),
       body: Column(
         children: [
           JugaadStepHeader(
@@ -275,16 +278,24 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                   // --- SERVICE CHIP
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: UserAppTheme.primaryBlue.withValues(alpha: 0.15), width: 1),
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFFA7F3D0), width: 1),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -293,17 +304,17 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                           width: 8,
                           height: 8,
                           decoration: const BoxDecoration(
-                            color: UserAppTheme.primaryBlue,
+                            color: Color(0xFF059669),
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 8),
                         Text(
                           jobState.skill,
-                          style: UserAppTheme.body(
-                            color: UserAppTheme.primaryBlue,
-                            weight: FontWeight.bold,
-                            size: 13,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: const Color(0xFF0F172A),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
                           ),
                         ),
                       ],
@@ -767,35 +778,81 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                   ).animate().fadeIn(delay: 250.ms).slideY(begin: 0.05),
                   
                   const SizedBox(height: 32),
-                ],
+                          ],
+                        ),
+                      ),
+                      if (isWide) ...[
+                        const SizedBox(width: 24),
+                        Expanded(
+                          flex: 2,
+                          child: BookingSummaryCard(
+                            skill: jobState.skill,
+                            address: _address.isNotEmpty ? _address : jobState.address,
+                            priceMin: service.priceMin,
+                            priceMax: service.priceMax,
+                            onChangeLocation: _fetchLocation,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
 
           // --- Pinned Bottom Action Bar with CTA Button
           Container(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-            decoration: BoxDecoration(
+            padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
+            decoration: const BoxDecoration(
               color: Colors.white,
+              border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 20,
-                  offset: const Offset(0, -5),
+                  color: Color(0x0A0F172A),
+                  blurRadius: 16,
+                  offset: Offset(0, -4),
                 ),
               ],
-              border: Border.all(color: UserAppTheme.divider, width: 0.5),
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ScaleButton(
-                    onPressed: isLocationEmpty ? null : _next,
-                    text: isLocationEmpty ? "Provide location" : "Next: Confirm Job",
-                    disabled: isLocationEmpty,
-                  ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Row(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Estimated Fare',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF64748B),
+                          ),
+                        ),
+                        Text(
+                          '₹$priceMinStr – ₹$priceMaxStr',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: ScaleButton(
+                        onPressed: isLocationEmpty ? null : _next,
+                        text: isLocationEmpty ? "Provide location" : "Next: Confirm Job",
+                        disabled: isLocationEmpty,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ).animate().fadeIn(delay: 300.ms),
         ],
@@ -843,7 +900,9 @@ class _ScaleButtonState extends State<ScaleButton> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final bool isReallyDisabled = widget.disabled || widget.onPressed == null;
-    return GestureDetector(
+    return MouseRegion(
+      cursor: isReallyDisabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
+      child: GestureDetector(
       onTapDown: isReallyDisabled ? null : (_) {
         if (mounted) setState(() => _scale = 0.97);
       },
@@ -864,16 +923,15 @@ class _ScaleButtonState extends State<ScaleButton> with SingleTickerProviderStat
           height: UserAppTheme.buttonHeight,
           width: double.infinity,
           decoration: BoxDecoration(
-            gradient: isReallyDisabled ? null : UserAppTheme.primaryGradient,
-            color: isReallyDisabled ? const Color(0xFFE2E8F0) : null,
+            color: isReallyDisabled ? const Color(0xFFE2E8F0) : const Color(0xFF0F172A),
             borderRadius: UserAppTheme.buttonBorderRadius,
             boxShadow: isReallyDisabled
                 ? []
-                : [
+                : const [
                     BoxShadow(
-                      color: UserAppTheme.primaryBlue.withValues(alpha: 0.25),
-                      blurRadius: 15,
-                      offset: const Offset(0, 4),
+                      color: Color(0x260F172A),
+                      blurRadius: 14,
+                      offset: Offset(0, 4),
                     )
                   ],
           ),
@@ -908,11 +966,10 @@ class _ScaleButtonState extends State<ScaleButton> with SingleTickerProviderStat
           ),
         ),
       ),
+    ),
     );
   }
 }
-
-// Custom Painter for dashed border card
 class DashedRectPainter extends CustomPainter {
   final Color color;
   final double strokeWidth;
