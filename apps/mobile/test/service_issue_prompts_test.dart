@@ -20,5 +20,15 @@ void main() {
             reason: 'Too few suggestions for ${service.title}');
       }
     });
+
+    test('Each trade receives tailored suggestions and unknown falls back safely', () {
+      expect(getIssuePromptForSkill('Electrician').suggestions, contains('MCB tripping'));
+      expect(getIssuePromptForSkill('AC Service').suggestions, contains('AC not cooling'));
+      expect(getIssuePromptForSkill('Laptop Repair').suggestions, contains('Slow performance'));
+      expect(getIssuePromptForSkill('Phone Repair').suggestions, contains('Battery drains fast'));
+      expect(getIssuePromptForSkill('Carpenter').suggestions, contains('Door lock jammed'));
+      expect(getIssuePromptForSkill('Stove Repair').suggestions, contains('Low burner flame'));
+      expect(getIssuePromptForSkill('Other').suggestions, contains('Needs inspection'));
+    });
   });
 }
