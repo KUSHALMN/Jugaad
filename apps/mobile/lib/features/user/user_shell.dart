@@ -177,69 +177,70 @@ class _DesktopUserNavBar extends StatelessWidget {
               return Row(
                 children: [
                   // Left: Brand Logo + City (Adaptive)
-                  GestureDetector(
-                    onTap: () => onItemTapped(0),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF0D7844), Color(0xFF16A34A)],
-                            ),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.flash_on_rounded, color: Colors.white, size: 16),
-                              const SizedBox(width: 4),
-                              Text(
-                                'JUGAAD',
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 14,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (!isUltraCompact) ...[
-                          const SizedBox(width: 10),
+                  MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => onItemTapped(0),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
-                              borderRadius: BorderRadius.circular(8),
+                              color: const Color(0xFF0F172A),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Container(
-                                  width: 6,
-                                  height: 6,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF16A34A),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 5),
+                                const Icon(Icons.flash_on_rounded, color: Color(0xFF10B981), size: 16),
+                                const SizedBox(width: 4),
                                 Text(
-                                  isCompact ? 'Bengaluru' : 'Bengaluru & Mysuru',
+                                  'JUGAAD',
                                   style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF475569),
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                    letterSpacing: 0.4,
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                          if (!isUltraCompact) ...[
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF059669),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    isCompact ? 'Bengaluru' : 'Bengaluru & Mysuru',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF475569),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
 
@@ -269,7 +270,7 @@ class _DesktopUserNavBar extends StatelessWidget {
                                   vertical: 8,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xFFF0FDF4) : Colors.transparent,
+                                  color: isSelected ? const Color(0xFF0F172A) : Colors.transparent,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
@@ -278,15 +279,15 @@ class _DesktopUserNavBar extends StatelessWidget {
                                     Icon(
                                       isSelected ? item.$1 : item.$2,
                                       size: 18,
-                                      color: isSelected ? const Color(0xFF0D7844) : const Color(0xFF64748B),
+                                      color: isSelected ? Colors.white : const Color(0xFF64748B),
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
                                       item.$3,
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 13,
-                                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                        color: isSelected ? const Color(0xFF0D7844) : const Color(0xFF475569),
+                                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                        color: isSelected ? Colors.white : const Color(0xFF475569),
                                       ),
                                     ),
                                   ],
@@ -309,13 +310,13 @@ class _DesktopUserNavBar extends StatelessWidget {
                           HapticFeedback.mediumImpact();
                           context.go('/worker/home');
                         },
-                        icon: const Icon(Icons.engineering_rounded, size: 16, color: Color(0xFF16A34A)),
+                        icon: const Icon(Icons.engineering_rounded, size: 16, color: Color(0xFF0F172A)),
                         label: Text(
                           isCompact ? 'Worker' : 'Worker Portal',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF16A34A),
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
