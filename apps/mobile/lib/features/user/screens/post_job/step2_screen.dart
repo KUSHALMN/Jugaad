@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/theme/user_app_theme.dart';
 import '../../../../core/widgets/jugaad_step_header.dart';
 import '../../../../core/config/services_list.dart';
+import '../../../../core/config/service_issue_prompts.dart';
 import '../../../../core/providers/services_provider.dart';
 import '../../../../shared/widgets/cached_image.dart';
 import '../../widgets/rate_card_calculator_sheet.dart';
@@ -256,6 +257,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
     );
     final priceMinStr = service.priceMin.toStringAsFixed(0);
     final priceMaxStr = service.priceMax.toStringAsFixed(0);
+    final issuePrompt = getIssuePromptForSkill(jobState.skill);
 
     final bool isLocationEmpty = _address.trim().isEmpty;
 
@@ -390,7 +392,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                             color: UserAppTheme.textPrimary,
                           ),
                           decoration: InputDecoration(
-                            hintText: "e.g. Switchboard sparking in kitchen...",
+                            hintText: issuePrompt.hint,
                             hintStyle: UserAppTheme.body(
                               size: 14,
                               color: UserAppTheme.textSecondary,
@@ -432,12 +434,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                         scrollDirection: Axis.horizontal,
                         physics: const BouncingScrollPhysics(),
                         child: Row(
-                          children: [
-                            'Screen flickering',
-                            'Battery drains fast',
-                            "Won't turn on",
-                            'Charging issue',
-                          ].map((suggestion) {
+                          children: issuePrompt.suggestions.map((suggestion) {
                             return Padding(
                               padding: const EdgeInsets.only(right: 8.0),
                               child: ActionChip(
@@ -459,7 +456,10 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                                 ),
                                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                                 onPressed: () {
-                                  final currentText = _descController.text;
+                                  final currentText = _descController.text.trim();
+                                  if (currentText.toLowerCase().contains(suggestion.toLowerCase())) {
+                                    return;
+                                  }
                                   if (currentText.isEmpty) {
                                     _descController.text = suggestion;
                                   } else {
