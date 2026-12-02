@@ -520,46 +520,120 @@ class _ActiveJobCard extends StatelessWidget {
       badgeColor = UserAppTheme.primaryBlue;
     }
 
+    final int currentStep;
+    switch (status) {
+      case 'in_progress':
+        currentStep = 4;
+        break;
+      case 'accepted':
+        currentStep = 3;
+        break;
+      case 'matched':
+        currentStep = 2;
+        break;
+      default:
+        currentStep = 1;
+    }
+
+    const stepLabels = ['Requested', 'Matched', 'Arriving', 'In Progress'];
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: JugaadCard(
-        index: index,
-        borderRadius: UserAppTheme.cardRadius,
-        color: UserAppTheme.surface,
-        padding: const EdgeInsets.all(16),
-        onTap: onTap,
-        child: Row(
-          children: [
-            // Status icon container
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: UserAppTheme.primaryBlue.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.build_circle_rounded,
-                color: UserAppTheme.primaryBlue,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: JugaadCard(
+          index: index,
+          borderRadius: UserAppTheme.cardRadius,
+          color: UserAppTheme.surface,
+          padding: const EdgeInsets.all(16),
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Text(title,
-                      style:
-                          UserAppTheme.heading(size: 16, color: UserAppTheme.textPrimary, weight: FontWeight.w700)),
-                  const SizedBox(height: 6),
-                  StatusBadge(status: badgeStatus, color: badgeColor),
+                  // Status icon container
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.build_circle_rounded,
+                      color: Color(0xFF059669),
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 16,
+                            color: const Color(0xFF0F172A),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        StatusBadge(status: badgeStatus, color: badgeColor),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded,
+                      color: Color(0xFF64748B)),
                 ],
               ),
-            ),
-            const Icon(Icons.chevron_right_rounded,
-                color: UserAppTheme.textSecondary),
-          ],
+              const SizedBox(height: 14),
+              // 4-Step Live Status Bar
+              Row(
+                children: List.generate(stepLabels.length, (i) {
+                  final reached = i < currentStep;
+                  final isCurrent = i == currentStep - 1;
+                  final isLast = i == stepLabels.length - 1;
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: isLast ? 0 : 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: reached
+                                  ? (isCurrent
+                                      ? const Color(0xFF0F172A)
+                                      : const Color(0xFF059669))
+                                  : const Color(0xFFE2E8F0),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            stepLabels[i],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              fontSize: 10,
+                              fontWeight:
+                                  reached ? FontWeight.w700 : FontWeight.w500,
+                              color: reached
+                                  ? const Color(0xFF0F172A)
+                                  : const Color(0xFF94A3B8),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ],
+          ),
         ),
       ),
     );

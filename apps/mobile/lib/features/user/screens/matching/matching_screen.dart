@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:jugaad_mvp/core/services/api_service.dart';
 import 'package:jugaad_mvp/core/services/supabase_service.dart';
 import 'package:jugaad_mvp/shared/widgets/animated_counter.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:jugaad_mvp/core/utils/jugaad_haptics.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1497,13 +1498,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
 
                       // Workers List
                       if (_isLoadingTopRated) ...[
-                        const SizedBox(height: 60),
-                        const Center(
-                          child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF059669)),
-                          ),
-                        ),
-                        const SizedBox(height: 60),
+                        const ShimmerList(itemCount: 3),
                       ] else if (_topRatedWorkers.isEmpty) ...[
                         Container(
                           width: double.infinity,
