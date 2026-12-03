@@ -291,37 +291,36 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                  // --- SERVICE CHIP
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: const Color(0xFFA7F3D0), width: 1),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF059669),
-                            shape: BoxShape.circle,
-                          ),
+                  // --- SERVICE CHIP (receives Hero transition from Services Grid)
+                  Hero(
+                    tag: 'grid_service_badge_${service.id}',
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: const Color(0xFFA7F3D0), width: 1),
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          jobState.skill,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: const Color(0xFF0F172A),
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(service.icon, size: 16, color: const Color(0xFF059669)),
+                            const SizedBox(width: 8),
+                            Text(
+                              jobState.skill,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: const Color(0xFF0F172A),
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.1),
+                  ).animate().fadeIn(duration: 350.ms),
                   
                   const SizedBox(height: 24),
 

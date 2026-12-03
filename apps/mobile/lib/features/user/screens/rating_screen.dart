@@ -22,6 +22,8 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
 
   int _selectedRating = 0;
   bool _isSubmitted = false;
+  final Set<String> _selectedCompliments = {};
+  int? _selectedTip;
 
   @override
   void initState() {
@@ -143,22 +145,44 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
 
                       const SizedBox(height: 16),
 
-                      // Interactive Star Selection Logic
+                      // Interactive Star Selection with Elastic Spring Physics
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(5, (index) {
+                          final isFilled = index < _selectedRating;
                           return MouseRegion(
                             cursor: SystemMouseCursors.click,
                             child: GestureDetector(
                               onTap: () => _onStarTapped(index + 1),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                                child: Icon(
-                                  index < _selectedRating ? Icons.star_rounded : Icons.star_outline_rounded,
-                                  size: 46,
-                                  color: index < _selectedRating
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
+                                child: AnimatedScale(
+                                  scale: isFilled ? 1.16 : 1.0,
+                                  duration: Duration(milliseconds: 260 + (index * 35)),
+                                  curve: Curves.elasticOut,
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 220),
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      boxShadow: isFilled
+                                          ? [
+                                              BoxShadow(
+                                                color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                                                blurRadius: 14,
+                                                spreadRadius: 1,
+                                              ),
+                                            ]
+                                          : const [],
+                                    ),
+                                    child: Icon(
+                                      isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
+                                      size: 46,
+                                      color: isFilled
+                                          ? const Color(0xFFF59E0B)
+                                          : const Color(0xFFCBD5E1),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -166,28 +190,135 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
                         }),
                       ),
 
-                      const SizedBox(height: 24),
+                      if (_selectedRating > 0) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _selectedRating == 5
+                              ? 'Outstanding Service! ✨'
+                              : _selectedRating >= 4
+                                  ? 'Great Experience 👍'
+                                  : 'Thanks for the honest feedback',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF059669),
+                          ),
+                        ).animate(key: ValueKey(_selectedRating)).fadeIn(duration: 200.ms).scale(begin: const Offset(0.92, 0.92)),
+                      ],
+
+                      const SizedBox(height: 20),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         alignment: WrapAlignment.center,
                         children: ['On Time', 'Clean Work', 'Fair Pricing', 'Polite Pro']
-                            .map((tag) => Chip(
-                                  label: Text(
-                                    tag,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF0F172A),
+                            .asMap()
+                            .entries
+                            .map((entry) {
+                              final idx = entry.key;
+                              final tag = entry.value;
+                              final isSelected = _selectedCompliments.contains(tag);
+                              return MouseRegion(
+                                cursor: SystemMouseCursors.click,
+                                child: GestureDetector(
+                                  onTap: _isSubmitted
+                                      ? null
+                                      : () {
+                                          JugaadHaptics.selection();
+                                          setState(() {
+                                            if (isSelected) {
+                                              _selectedCompliments.remove(tag);
+                                            } else {
+                                              _selectedCompliments.add(tag);
+                                            }
+                                          });
+                                        },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    curve: Curves.easeOutCubic,
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? const Color(0xFF0F172A)
+                                          : const Color(0xFFF8FAFC),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? const Color(0xFF0F172A)
+                                            : const Color(0xFFE2E8F0),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      tag,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : const Color(0xFF0F172A),
+                                      ),
                                     ),
                                   ),
-                                  backgroundColor: const Color(0xFFF8FAFC),
-                                  side: const BorderSide(color: Color(0xFFE2E8F0)),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                ))
+                                )
+                                    .animate(delay: (idx * 50).ms)
+                                    .fadeIn(duration: 240.ms)
+                                    .slideY(begin: 0.12, end: 0),
+                              );
+                            })
                             .toList(),
+                      ),
+
+                      const SizedBox(height: 18),
+                      // Optional Appreciation Tip Chips
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [20, 50, 100].map((amt) {
+                          final isSelected = _selectedTip == amt;
+                          return MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: GestureDetector(
+                              onTap: _isSubmitted
+                                  ? null
+                                  : () {
+                                      JugaadHaptics.selection();
+                                      setState(() => _selectedTip = isSelected ? null : amt);
+                                    },
+                              child: AnimatedScale(
+                                scale: isSelected ? 1.06 : 1.0,
+                                duration: const Duration(milliseconds: 180),
+                                curve: Curves.easeOutBack,
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 180),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? const Color(0xFFECFDF5)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? const Color(0xFF059669)
+                                          : const Color(0xFFE2E8F0),
+                                      width: isSelected ? 1.4 : 1.0,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '+ ₹$amt Tip',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: isSelected
+                                          ? const Color(0xFF059669)
+                                          : const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ),
 
                       const SizedBox(height: 32),

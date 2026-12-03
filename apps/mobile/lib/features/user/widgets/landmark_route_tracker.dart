@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/haptic_feedback_utils.dart';
 
@@ -87,18 +88,26 @@ class _LandmarkRouteTrackerState extends State<LandmarkRouteTracker> {
                               ),
                             ),
                             const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFDCFCE7),
-                                borderRadius: BorderRadius.circular(6),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 280),
+                              transitionBuilder: (child, anim) => FadeTransition(
+                                opacity: anim,
+                                child: ScaleTransition(scale: anim, child: child),
                               ),
-                              child: Text(
-                                'ETA ${widget.etaMinutes}m',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF166534),
+                              child: Container(
+                                key: ValueKey(widget.etaMinutes),
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFDCFCE7),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  'ETA ${widget.etaMinutes}m',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFF166534),
+                                  ),
                                 ),
                               ),
                             ),
@@ -117,16 +126,29 @@ class _LandmarkRouteTrackerState extends State<LandmarkRouteTracker> {
                       ],
                     ),
                   ),
-                  Icon(
-                    _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                    color: const Color(0xFF94A3B8),
+                  AnimatedRotation(
+                    turns: _isExpanded ? 0.5 : 0.0,
+                    duration: const Duration(milliseconds: 240),
+                    curve: Curves.easeOutCubic,
+                    child: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: Color(0xFF94A3B8),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
 
-          if (_isExpanded) ...[
+          AnimatedCrossFade(
+            duration: const Duration(milliseconds: 280),
+            sizeCurve: Curves.easeOutCubic,
+            crossFadeState:
+                _isExpanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+            secondChild: const SizedBox(width: double.infinity),
+            firstChild: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
             const Divider(height: 1, color: Color(0xFFF1F5F9)),
             // Vehicle Info Pill
             Padding(
@@ -206,7 +228,9 @@ class _LandmarkRouteTrackerState extends State<LandmarkRouteTracker> {
                 ],
               ),
             ),
-          ],
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -233,29 +257,44 @@ class _LandmarkRouteTrackerState extends State<LandmarkRouteTracker> {
           // Step dot & connecting vertical line
           Column(
             children: [
-              Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: dotColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                  boxShadow: isActive
-                      ? [
-                          BoxShadow(
-                            color: dotColor.withValues(alpha: 0.4),
-                            blurRadius: 6,
-                          )
-                        ]
+              () {
+                final dot = AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                    boxShadow: isActive
+                        ? [
+                            BoxShadow(
+                              color: dotColor.withValues(alpha: 0.45),
+                              blurRadius: 8,
+                            )
+                          ]
+                        : null,
+                  ),
+                  child: isDone
+                      ? const Icon(Icons.check, size: 8, color: Colors.white)
                       : null,
-                ),
-                child: isDone
-                    ? const Icon(Icons.check, size: 8, color: Colors.white)
-                    : null,
-              ),
+                );
+                if (isActive && !isDone) {
+                  return dot
+                      .animate(onPlay: (c) => c.repeat(reverse: true))
+                      .scale(
+                        begin: const Offset(1.0, 1.0),
+                        end: const Offset(1.22, 1.22),
+                        duration: 750.ms,
+                        curve: Curves.easeInOut,
+                      );
+                }
+                return dot;
+              }(),
               if (!isLast)
                 Expanded(
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 350),
                     width: 2,
                     color: isDone ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
                   ),

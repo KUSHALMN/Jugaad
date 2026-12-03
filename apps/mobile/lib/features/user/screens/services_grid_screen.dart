@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -564,7 +565,10 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
               context.push('/user/post-job/step2');
             },
           ),
-        );
+        )
+            .animate(delay: Duration(milliseconds: (index.clamp(0, 8) * 35)))
+            .fadeIn(duration: 280.ms, curve: Curves.easeOutCubic)
+            .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic);
       },
     );
   }
@@ -688,29 +692,32 @@ class _ServiceCardItemState extends State<_ServiceCardItem> {
                             ),
                           ),
                         ),
-                        // Top-Left: Trade Icon Tile
+                        // Top-Left: Trade Icon Tile (Hero morph to Step 2)
                         Positioned(
                           top: 10,
                           left: 10,
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.94),
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x1A000000),
-                                  blurRadius: 6,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              service.icon,
-                              color: accentColor,
-                              size: 17,
+                          child: Hero(
+                            tag: 'grid_service_badge_${service.id}',
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.94),
+                                borderRadius: BorderRadius.circular(10),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x1A000000),
+                                    blurRadius: 6,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              alignment: Alignment.center,
+                              child: Icon(
+                                service.icon,
+                                color: accentColor,
+                                size: 17,
+                              ),
                             ),
                           ),
                         ),

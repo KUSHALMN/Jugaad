@@ -717,12 +717,17 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                                       children: [
                                         const Icon(Icons.lock_outline_rounded, color: Colors.white, size: 18),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          'Pay ₹${displayTotal.toStringAsFixed(2)} Securely',
-                                          style: UserAppTheme.body(
-                                            color: Colors.white,
-                                            weight: FontWeight.bold,
-                                            size: 15,
+                                        TweenAnimationBuilder<double>(
+                                          tween: Tween<double>(end: displayTotal),
+                                          duration: const Duration(milliseconds: 350),
+                                          curve: Curves.easeOutCubic,
+                                          builder: (context, animatedTotal, _) => Text(
+                                            'Pay ₹${animatedTotal.toStringAsFixed(2)} Securely',
+                                            style: UserAppTheme.body(
+                                              color: Colors.white,
+                                              weight: FontWeight.bold,
+                                              size: 15,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -1008,26 +1013,29 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: upiApps.map((app) {
               return Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    JugaadHaptics.light();
-                    _startPayment();
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    decoration: BoxDecoration(
-                      color: UserAppTheme.surface,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: UserAppTheme.divider, width: 1.0),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.02),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        )
-                      ],
-                    ),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () {
+                      JugaadHaptics.light();
+                      _startPayment();
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: UserAppTheme.surface,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: UserAppTheme.divider, width: 1.0),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.02),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          )
+                        ],
+                      ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1061,6 +1069,7 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                       ],
                     ),
                   ),
+                ),
                 ),
               );
             }).toList(),

@@ -55,23 +55,29 @@ class _RealisticLiveRouteMapState extends State<RealisticLiveRouteMap>
               child: CustomPaint(
                 painter: _LiveRouteMapPainter(
                   progress: progress,
-                  dashPhase: t * 48.0,
+                  dashPhase: -t * 60.0, // exact multiple of dash+gap (15px) for seamless forward flow
                   pulsePhase: (t * 2) % 1.0,
                   isWorking: widget.isWorking,
                 ),
               ),
             ),
 
-            // Top-left Origin Landmark Pill
+            // Top-left Origin Landmark Pill with smooth AnimatedSwitcher morph
             Positioned(
               top: 14,
               left: 14,
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.94),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(
+                    color: widget.isWorking
+                        ? const Color(0xFFA7F3D0)
+                        : const Color(0xFFE2E8F0),
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.05),
@@ -80,20 +86,34 @@ class _RealisticLiveRouteMapState extends State<RealisticLiveRouteMap>
                     ),
                   ],
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.bolt_rounded, size: 14, color: Color(0xFF0D7844)),
-                    const SizedBox(width: 5),
-                    Text(
-                      widget.isWorking ? 'Technician On Site' : widget.statusLabel,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0F172A),
-                      ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  transitionBuilder: (child, anim) => FadeTransition(
+                    opacity: anim,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.2),
+                        end: Offset.zero,
+                      ).animate(anim),
+                      child: child,
                     ),
-                  ],
+                  ),
+                  child: Row(
+                    key: ValueKey('${widget.isWorking}_${widget.statusLabel}'),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.bolt_rounded, size: 14, color: Color(0xFF0D7844)),
+                      const SizedBox(width: 5),
+                      Text(
+                        widget.isWorking ? 'Technician On Site' : widget.statusLabel,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -257,6 +277,15 @@ class _LiveRouteMapPainter extends CustomPainter {
     final currentLen = totalLen * progress;
 
     final completedPath = metric.extractPath(0, currentLen);
+    // Soft emerald glow under active completed route
+    canvas.drawPath(
+      completedPath,
+      Paint()
+        ..color = const Color(0xFF10B981).withValues(alpha: 0.22)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..strokeCap = StrokeCap.round,
+    );
     canvas.drawPath(
       completedPath,
       Paint()

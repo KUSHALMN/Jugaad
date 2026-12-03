@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/core/services/auth_service.dart';
 import 'package:jugaad_mvp/core/services/supabase_service.dart';
@@ -25,6 +26,8 @@ class _EarningsScreenState extends State<EarningsScreen> {
 
   String _selectedFilter = 'Today'; // 'Today', 'This Week', 'This Month', 'Custom'
   DateTimeRange? _customDateRange;
+  int _touchedBarIndex = -1;
+  bool _showTrendLine = false;
 
   final _fs = SupabaseService();
 
@@ -792,7 +795,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
     );
   }
 
-  /// Weekly Earnings Analytics Sparkline Bar Chart
+  /// Weekly Earnings Analytics Interactive fl_chart (Bars + Trend Sparkline toggle)
   Widget _buildWeeklyEarningsChart() {
     final List<Map<String, dynamic>> weekData = [
       {'day': 'Mon', 'amount': 1850.0, 'jobs': 4},
@@ -803,7 +806,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
       {'day': 'Sat', 'amount': 3200.0, 'jobs': 7, 'isPeak': true},
       {'day': 'Sun', 'amount': 2800.0, 'jobs': 6},
     ];
-    const double maxAmt = 3500.0;
+    const double maxAmt = 3600.0;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -839,7 +842,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '₹16,200 total earned this week • Sat was peak',
+                      '₹16,200 total earned this week • Hover/tap any day',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         color: const Color(0xFF64748B),
@@ -848,84 +851,321 @@ class _EarningsScreenState extends State<EarningsScreen> {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFA7F3D0)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.trending_up_rounded, color: Color(0xFF059669), size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      '+18% vs last week',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF059669),
-                      ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                  ],
-                ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        InkWell(
+                          onTap: () => setState(() => _showTrendLine = false),
+                          borderRadius: BorderRadius.circular(7),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: !_showTrendLine ? const Color(0xFF0F172A) : Colors.transparent,
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            child: Icon(
+                              Icons.bar_chart_rounded,
+                              size: 15,
+                              color: !_showTrendLine ? Colors.white : const Color(0xFF64748B),
+                            ),
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () => setState(() => _showTrendLine = true),
+                          borderRadius: BorderRadius.circular(7),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: _showTrendLine ? const Color(0xFF0F172A) : Colors.transparent,
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            child: Icon(
+                              Icons.show_chart_rounded,
+                              size: 15,
+                              color: _showTrendLine ? Colors.white : const Color(0xFF64748B),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.trending_up_rounded, color: Color(0xFF059669), size: 14),
+                        const SizedBox(width: 4),
+                        Text(
+                          '+18%',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF059669),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           SizedBox(
-            height: 120,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: weekData.map((d) {
-                final double amt = d['amount'] as double;
-                final bool isPeak = d['isPeak'] == true;
-                final double heightFactor = (amt / maxAmt).clamp(0.15, 1.0);
-
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      '₹${(amt / 1000).toStringAsFixed(1)}k',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 10,
-                        fontWeight: isPeak ? FontWeight.w800 : FontWeight.w600,
-                        color: isPeak ? const Color(0xFF059669) : const Color(0xFF94A3B8),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: 28,
-                      height: 80 * heightFactor,
-                      decoration: BoxDecoration(
-                        gradient: isPeak
-                            ? const LinearGradient(
-                                colors: [Color(0xFF059669), Color(0xFF34D399)],
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                              )
-                            : const LinearGradient(
-                                colors: [Color(0xFFE2E8F0), Color(0xFFCBD5E1)],
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
+            height: 170,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: _showTrendLine
+                  ? LineChart(
+                      key: const ValueKey('earnings-line'),
+                      duration: const Duration(milliseconds: 600),
+                      curve: Curves.easeOutCubic,
+                      LineChartData(
+                        minY: 0,
+                        maxY: maxAmt,
+                        gridData: FlGridData(
+                          show: true,
+                          drawVerticalLine: false,
+                          horizontalInterval: 1000,
+                          getDrawingHorizontalLine: (_) => FlLine(
+                            color: const Color(0xFFE2E8F0),
+                            strokeWidth: 1,
+                            dashArray: [4, 4],
+                          ),
+                        ),
+                        borderData: FlBorderData(show: false),
+                        titlesData: FlTitlesData(
+                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          leftTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 40,
+                              interval: 1000,
+                              getTitlesWidget: (v, _) => Text(
+                                v == 0 ? '₹0' : '₹${(v / 1000).toStringAsFixed(0)}k',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF94A3B8),
+                                ),
                               ),
-                        borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              getTitlesWidget: (v, _) {
+                                final idx = v.toInt();
+                                if (idx < 0 || idx >= weekData.length) return const SizedBox.shrink();
+                                final isPeak = weekData[idx]['isPeak'] == true;
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: Text(
+                                    weekData[idx]['day'] as String,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: isPeak ? FontWeight.w800 : FontWeight.w600,
+                                      color: isPeak ? const Color(0xFF059669) : const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        lineTouchData: LineTouchData(
+                          touchTooltipData: LineTouchTooltipData(
+                            getTooltipColor: (_) => const Color(0xFF0F172A),
+                            getTooltipItems: (spots) => spots.map((s) {
+                              final item = weekData[s.x.toInt()];
+                              return LineTooltipItem(
+                                '${item['day']}: ₹${(item['amount'] as double).toInt()}\n${item['jobs']} jobs',
+                                GoogleFonts.plusJakartaSans(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        lineBarsData: [
+                          LineChartBarData(
+                            isCurved: true,
+                            curveSmoothness: 0.35,
+                            color: const Color(0xFF059669),
+                            barWidth: 3.5,
+                            isStrokeCapRound: true,
+                            dotData: FlDotData(
+                              show: true,
+                              getDotPainter: (spot, _, _, idx) => FlDotCirclePainter(
+                                radius: weekData[idx]['isPeak'] == true ? 5 : 3.5,
+                                color: weekData[idx]['isPeak'] == true
+                                    ? const Color(0xFF0F172A)
+                                    : const Color(0xFF059669),
+                                strokeWidth: 2,
+                                strokeColor: Colors.white,
+                              ),
+                            ),
+                            belowBarData: BarAreaData(
+                              show: true,
+                              gradient: LinearGradient(
+                                colors: [
+                                  const Color(0xFF059669).withValues(alpha: 0.24),
+                                  const Color(0xFF059669).withValues(alpha: 0.0),
+                                ],
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                              ),
+                            ),
+                            spots: List.generate(
+                              weekData.length,
+                              (i) => FlSpot(i.toDouble(), weekData[i]['amount'] as double),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : BarChart(
+                      key: const ValueKey('earnings-bar'),
+                      swapAnimationDuration: const Duration(milliseconds: 650),
+                      swapAnimationCurve: Curves.easeOutCubic,
+                      BarChartData(
+                        maxY: maxAmt,
+                        alignment: BarChartAlignment.spaceAround,
+                        gridData: FlGridData(
+                          show: true,
+                          drawVerticalLine: false,
+                          horizontalInterval: 1000,
+                          getDrawingHorizontalLine: (_) => FlLine(
+                            color: const Color(0xFFE2E8F0),
+                            strokeWidth: 1,
+                            dashArray: [4, 4],
+                          ),
+                        ),
+                        borderData: FlBorderData(show: false),
+                        barTouchData: BarTouchData(
+                          touchTooltipData: BarTouchTooltipData(
+                            getTooltipColor: (_) => const Color(0xFF0F172A),
+                            tooltipRoundedRadius: 10,
+                            getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                              final item = weekData[group.x];
+                              return BarTooltipItem(
+                                '${item['day']} • ₹${(item['amount'] as double).toInt()}\n${item['jobs']} completed jobs',
+                                GoogleFonts.plusJakartaSans(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              );
+                            },
+                          ),
+                          touchCallback: (event, response) {
+                            setState(() {
+                              if (!event.isInterestedForInteractions ||
+                                  response == null ||
+                                  response.spot == null) {
+                                _touchedBarIndex = -1;
+                                return;
+                              }
+                              _touchedBarIndex = response.spot!.touchedBarGroupIndex;
+                            });
+                          },
+                        ),
+                        titlesData: FlTitlesData(
+                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          leftTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 38,
+                              interval: 1000,
+                              getTitlesWidget: (v, _) => Text(
+                                v == 0 ? '₹0' : '₹${(v / 1000).toStringAsFixed(0)}k',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF94A3B8),
+                                ),
+                              ),
+                            ),
+                          ),
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              getTitlesWidget: (v, _) {
+                                final idx = v.toInt();
+                                if (idx < 0 || idx >= weekData.length) return const SizedBox.shrink();
+                                final isHighlighted =
+                                    idx == _touchedBarIndex || weekData[idx]['isPeak'] == true;
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: Text(
+                                    weekData[idx]['day'] as String,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: isHighlighted ? FontWeight.w800 : FontWeight.w600,
+                                      color: isHighlighted
+                                          ? const Color(0xFF0F172A)
+                                          : const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        barGroups: List.generate(weekData.length, (i) {
+                          final d = weekData[i];
+                          final amt = d['amount'] as double;
+                          final isPeak = d['isPeak'] == true;
+                          final isTouched = i == _touchedBarIndex;
+                          return BarChartGroupData(
+                            x: i,
+                            barRods: [
+                              BarChartRodData(
+                                toY: amt,
+                                width: isTouched ? 28 : 24,
+                                borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                                gradient: LinearGradient(
+                                  colors: isTouched
+                                      ? [const Color(0xFF0F172A), const Color(0xFF334155)]
+                                      : isPeak
+                                          ? [const Color(0xFF059669), const Color(0xFF34D399)]
+                                          : [const Color(0xFFCBD5E1), const Color(0xFF94A3B8)],
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                ),
+                                backDrawRodData: BackgroundBarChartRodData(
+                                  show: true,
+                                  toY: maxAmt,
+                                  color: const Color(0xFFF8FAFC),
+                                ),
+                              ),
+                            ],
+                          );
+                        }),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      d['day'] as String,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: isPeak ? FontWeight.w800 : FontWeight.w600,
-                        color: isPeak ? const Color(0xFF0F172A) : const Color(0xFF64748B),
-                      ),
-                    ),
-                  ],
-                );
-              }).toList(),
             ),
           ),
         ],
@@ -933,104 +1173,111 @@ class _EarningsScreenState extends State<EarningsScreen> {
     );
   }
 
-  /// 1. Main Earnings Card with Half-Circle Arc Gauge
+  /// 1. Main Earnings Card with Animated Half-Circle Arc Gauge & Count-Up Ticker
   Widget _buildMainEarningsGaugeCard(double displayEarnings, {bool isMobile = false}) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(isMobile ? 18 : 26, isMobile ? 18 : 24, isMobile ? 18 : 26, isMobile ? 18 : 24),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0FDF4),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFDCFCE7), width: 1.5),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Left: Label + ₹0 + Status
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _selectedFilter == 'Today'
-                      ? "TODAY'S EARNINGS"
-                      : "${_selectedFilter.toUpperCase()} EARNINGS",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: isMobile ? 11 : 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
-                    color: const Color(0xFF059669),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '₹${displayEarnings.toInt()}',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: isMobile ? 32 : 40,
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFF0F172A),
-                    letterSpacing: -1.0,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: displayEarnings),
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.easeOutCubic,
+      builder: (context, animatedEarnings, _) {
+        return Container(
+          padding: EdgeInsets.fromLTRB(isMobile ? 18 : 26, isMobile ? 18 : 24, isMobile ? 18 : 26, isMobile ? 18 : 24),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF0FDF4),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0xFFDCFCE7), width: 1.5),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Left: Label + ₹0 + Status
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.access_time_rounded, size: 13, color: Color(0xFF64748B)),
-                    const SizedBox(width: 4),
                     Text(
-                      displayEarnings == 0 ? 'No earnings yet' : '+14% vs yesterday',
+                      _selectedFilter == 'Today'
+                          ? "TODAY'S EARNINGS"
+                          : "${_selectedFilter.toUpperCase()} EARNINGS",
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: isMobile ? 11 : 12,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF64748B),
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                        color: const Color(0xFF059669),
                       ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '₹${animatedEarnings.toInt()}',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: isMobile ? 32 : 40,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFF0F172A),
+                        letterSpacing: -1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(Icons.access_time_rounded, size: 13, color: Color(0xFF64748B)),
+                        const SizedBox(width: 4),
+                        Text(
+                          displayEarnings == 0 ? 'No earnings yet' : '+14% vs yesterday',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: isMobile ? 11 : 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-
-          // Center / Right: Half-circle Arc Gauge
-          SizedBox(
-            width: isMobile ? 135 : 170,
-            height: isMobile ? 80 : 95,
-            child: CustomPaint(
-              painter: _DailyTargetArcPainter(
-                current: displayEarnings,
-                target: _dailyTarget,
               ),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 4.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '₹${displayEarnings.toInt()} / ₹${_dailyTarget.toInt()}',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: isMobile ? 12 : 14.5,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF0F172A),
-                        ),
+
+              // Center / Right: Animated Half-circle Arc Gauge
+              SizedBox(
+                width: isMobile ? 135 : 170,
+                height: isMobile ? 80 : 95,
+                child: CustomPaint(
+                  painter: _DailyTargetArcPainter(
+                    current: animatedEarnings,
+                    target: _dailyTarget,
+                  ),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 4.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '₹${animatedEarnings.toInt()} / ₹${_dailyTarget.toInt()}',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: isMobile ? 12 : 14.5,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                          Text(
+                            'Daily target',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        'Daily target',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF64748B),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 

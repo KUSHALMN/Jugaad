@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -236,7 +237,10 @@ class _ServicesGridState extends ConsumerState<ServicesGrid> {
                     context.push('/user/post-job/step2');
                   },
                 ),
-              );
+              )
+                  .animate(delay: Duration(milliseconds: (index.clamp(0, 6) * 45)))
+                  .fadeIn(duration: 280.ms, curve: Curves.easeOutCubic)
+                  .slideX(begin: 0.06, end: 0, curve: Curves.easeOutCubic);
             },
           ),
         ),
