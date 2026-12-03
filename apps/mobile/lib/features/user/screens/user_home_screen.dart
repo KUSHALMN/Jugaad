@@ -16,7 +16,7 @@ import '../../../core/config/supabase_config.dart';
 import 'user_notification_settings_screen.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/locale_provider.dart';
-import '../../../core/theme/user_app_theme.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import '../widgets/voice_search_overlay.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/services_grid.dart';
@@ -579,10 +579,9 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                             stream: SupabaseService().notificationsStream(uid),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
-                                return Center(
-                                  child: CircularProgressIndicator(
-                                    valueColor: AlwaysStoppedAnimation<Color>(UserAppTheme.primaryBlue),
-                                  ),
+                                return const Padding(
+                                  padding: EdgeInsets.all(16),
+                                  child: ShimmerList(itemCount: 3),
                                 );
                               }
                               final list = snapshot.data ?? [];
@@ -1467,7 +1466,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                         alignment: Alignment.center,
                         child: const Icon(
                           Icons.refresh_rounded,
-                          color: UserAppTheme.primaryBlue,
+                          color: Color(0xFF0F172A),
                           size: 26.0,
                         )
                         .animate(onPlay: (c) {
