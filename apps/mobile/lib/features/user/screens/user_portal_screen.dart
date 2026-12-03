@@ -432,10 +432,11 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                                 ),
                                                 child: const Icon(Icons.event_note_rounded, color: Color(0xFF16A34A), size: 18),
                                               ),
-                                              const SizedBox(width: 12),
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
                                                   StreamBuilder<List<Map<String, dynamic>>>(
                                                     stream: _safeJobsStream(uid),
                                                     builder: (context, bookingsSnap) {
@@ -450,15 +451,17 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                                       );
                                                     },
                                                   ),
-                                                  Text(
-                                                    'Total Bookings',
-                                                    style: GoogleFonts.plusJakartaSans(
-                                                      fontSize: 11.5,
-                                                      fontWeight: FontWeight.w600,
-                                                      color: const Color(0xFF475569),
+                                                    Text(
+                                                      'Total Bookings',
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: GoogleFonts.plusJakartaSans(
+                                                        fontSize: 11.5,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: const Color(0xFF475569),
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
+                                                  ],
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -484,10 +487,11 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                                 ),
                                                 child: const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 20),
                                               ),
-                                              const SizedBox(width: 12),
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
                                                   Text(
                                                     ratingStr,
                                                     style: GoogleFonts.plusJakartaSans(
@@ -498,6 +502,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                                   ),
                                                   Text(
                                                     'Your Rating',
+                                                    overflow: TextOverflow.ellipsis,
                                                     style: GoogleFonts.plusJakartaSans(
                                                       fontSize: 11.5,
                                                       fontWeight: FontWeight.w600,
@@ -505,6 +510,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                                     ),
                                                   ),
                                                 ],
+                                              ),
                                               ),
                                             ],
                                           ),
@@ -515,7 +521,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                 ],
                               );
 
-                              if (isWide) {
+                              if (constraints.maxWidth >= 560) {
                                 return Row(
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
@@ -576,25 +582,28 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                               child: const Icon(Icons.layers_rounded, color: Color(0xFF16A34A), size: 20),
                             ),
                             const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Portal Selector',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF0F172A),
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Portal Selector',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF0F172A),
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  'Choose how you want to use Jugaad',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11.5,
-                                    color: const Color(0xFF64748B),
+                                  Text(
+                                    'Choose how you want to use Jugaad',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11.5,
+                                      color: const Color(0xFF64748B),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         );

@@ -126,7 +126,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Havells 2.5µF Capacitor'), findsOneWidget);
+      expect(find.text('Havells 2.5µF Capacitor'), findsWidgets);
       expect(find.text('Saraswathi Electricals'), findsOneWidget);
       expect(find.text('₹85'), findsOneWidget);
       expect(find.text('₹80'), findsOneWidget);

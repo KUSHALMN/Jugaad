@@ -312,10 +312,11 @@ class MrpReceiptViewerDialog extends StatelessWidget {
           BoxShadow(color: Colors.black38, blurRadius: 18, offset: Offset(0, 6)),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Center(
             child: Text(
               'SRI LAKSHMI ELECTRICALS & HARDWARE',
@@ -350,7 +351,14 @@ class MrpReceiptViewerDialog extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Bill No: #INV-MYS-$invNo', style: GoogleFonts.sourceCodePro(fontSize: 9.5, color: const Color(0xFF334155))),
+              Flexible(
+                child: Text(
+                  'Bill No: #INV-MYS-$invNo',
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.sourceCodePro(fontSize: 9.5, color: const Color(0xFF334155)),
+                ),
+              ),
+              const SizedBox(width: 6),
               Text('Mode: UPI Paid', style: GoogleFonts.sourceCodePro(fontSize: 9.5, fontWeight: FontWeight.w700, color: const Color(0xFF0D7844))),
             ],
           ),
@@ -405,6 +413,7 @@ class MrpReceiptViewerDialog extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../localization/app_locale.dart';
 import '../localization/locale_provider.dart';
 import '../utils/jugaad_haptics.dart';
 
@@ -102,7 +101,11 @@ class LanguageSelectorSheet extends ConsumerWidget {
                 },
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 title: Text(
-                  lang.nativeName,
+                  lang == AppLanguage.kannada
+                      ? 'ಕನ್ನಡ'
+                      : lang == AppLanguage.hindi
+                          ? 'हिन्दी'
+                          : 'English',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
                     fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
@@ -110,7 +113,11 @@ class LanguageSelectorSheet extends ConsumerWidget {
                   ),
                 ),
                 subtitle: Text(
-                  lang.englishName,
+                  lang == AppLanguage.kannada
+                      ? 'Kannada'
+                      : lang == AppLanguage.hindi
+                          ? 'Hindi'
+                          : 'English',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     color: const Color(0xFF64748B),

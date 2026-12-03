@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/haptic_feedback_utils.dart';
 
@@ -25,8 +24,29 @@ class LandmarkRouteTracker extends StatefulWidget {
   State<LandmarkRouteTracker> createState() => _LandmarkRouteTrackerState();
 }
 
-class _LandmarkRouteTrackerState extends State<LandmarkRouteTracker> {
+class _LandmarkRouteTrackerState extends State<LandmarkRouteTracker>
+    with SingleTickerProviderStateMixin {
   bool _isExpanded = true;
+  late final AnimationController _pulseController;
+  late final Animation<double> _pulseScale;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 750),
+    )..repeat(reverse: true);
+    _pulseScale = Tween<double>(begin: 1.0, end: 1.22).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -280,14 +300,10 @@ class _LandmarkRouteTrackerState extends State<LandmarkRouteTracker> {
                       : null,
                 );
                 if (isActive && !isDone) {
-                  return dot
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .scale(
-                        begin: const Offset(1.0, 1.0),
-                        end: const Offset(1.22, 1.22),
-                        duration: 750.ms,
-                        curve: Curves.easeInOut,
-                      );
+                  return ScaleTransition(
+                    scale: _pulseScale,
+                    child: dot,
+                  );
                 }
                 return dot;
               }(),
