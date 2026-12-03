@@ -295,7 +295,17 @@ class AppRouter {
           path: '/user/chat/:jobId',
           pageBuilder: (context, state) {
             final jobId = state.pathParameters['jobId'] ?? '';
-            return _fadeTransition(context, state, ChatScreen(jobId: jobId));
+            final workerName = state.uri.queryParameters['name'];
+            final service = state.uri.queryParameters['service'];
+            return _fadeTransition(
+              context,
+              state,
+              ChatScreen(
+                jobId: jobId,
+                initialWorkerName: workerName,
+                initialService: service,
+              ),
+            );
           },
         ),
         GoRoute(

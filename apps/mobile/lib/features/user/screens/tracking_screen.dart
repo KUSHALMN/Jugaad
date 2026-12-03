@@ -2373,7 +2373,19 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: ElevatedButton.icon(
-                                    onPressed: () => context.push('/user/chat/${widget.jobId}'),
+                                    onPressed: () {
+                                      final skill = (_jobData?['skill_required'] as String?) ??
+                                          (_jobData?['title'] as String?) ??
+                                          'Service';
+                                      final chatUri = Uri(
+                                        path: '/user/chat/${widget.jobId}',
+                                        queryParameters: {
+                                          'name': workerName,
+                                          'service': skill,
+                                        },
+                                      );
+                                      context.push(chatUri.toString());
+                                    },
                                     icon: const Icon(Icons.chat_bubble_rounded, size: 18),
                                     label: const Text('Chat Now'),
                                     style: ElevatedButton.styleFrom(

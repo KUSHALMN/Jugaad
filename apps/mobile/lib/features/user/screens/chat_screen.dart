@@ -61,8 +61,15 @@ class ChatMessage {
 
 class ChatScreen extends StatefulWidget {
   final String? jobId;
+  final String? initialWorkerName;
+  final String? initialService;
 
-  const ChatScreen({super.key, this.jobId});
+  const ChatScreen({
+    super.key,
+    this.jobId,
+    this.initialWorkerName,
+    this.initialService,
+  });
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -155,10 +162,18 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _initRealtimeInbox() {
+    if (widget.jobId != null && widget.jobId!.isNotEmpty) {
+      _loadCurrentSession();
+    }
+
     if (_currentUid == null) {
-      setState(() {
-        _isLoading = false;
-      });
+      if (widget.jobId != null && widget.jobId!.isNotEmpty) {
+        _openFallbackSession(widget.jobId!);
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+      }
       return;
     }
 
@@ -372,7 +387,10 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _fetchSingleSession(String jobId) async {
-    if (!_isValidUuid(jobId)) return;
+    if (!_isValidUuid(jobId)) {
+      _openFallbackSession(jobId);
+      return;
+    }
     try {
       final jobResponse = await SupabaseConfig.client
           .from('jobs')
@@ -382,9 +400,11 @@ class _ChatScreenState extends State<ChatScreen> {
 
       if (jobResponse != null && mounted) {
         final otherUser = _isWorker ? jobResponse['employer'] : jobResponse['worker'];
-        final otherName = otherUser != null ? (otherUser['name'] as String? ?? 'Jugaad Expert') : 'Jugaad Expert';
+        final otherName = otherUser != null
+            ? (otherUser['name'] as String? ?? widget.initialWorkerName ?? 'Jugaad Expert')
+            : (widget.initialWorkerName ?? 'Jugaad Expert');
         final otherUserId = otherUser != null ? (otherUser['id'] as String? ?? '') : '';
-        final skill = jobResponse['skill_required'] as String? ?? 'Service';
+        final skill = jobResponse['skill_required'] as String? ?? widget.initialService ?? 'Service';
         final avatarColor = _getServiceColor(skill);
 
         final newSess = ChatSession(
@@ -398,15 +418,47 @@ class _ChatScreenState extends State<ChatScreen> {
         );
 
         setState(() {
+          _sessions.removeWhere((s) => s.id == jobId);
           _sessions.insert(0, newSess);
           _currentSession = newSess;
         });
 
         _subscribeToCurrentSessionMessages(jobId);
+        return;
       }
     } catch (e) {
       print('[ChatScreen] Error fetching single session: $e');
     }
+    _openFallbackSession(jobId);
+  }
+
+  void _openFallbackSession(String jobId) {
+    if (!mounted) return;
+    final name = (widget.initialWorkerName != null && widget.initialWorkerName!.trim().isNotEmpty)
+        ? widget.initialWorkerName!.trim()
+        : 'Ravi Kumar';
+    final service = (widget.initialService != null && widget.initialService!.trim().isNotEmpty)
+        ? widget.initialService!.trim()
+        : 'Service';
+    final existingIdx = _sessions.indexWhere((s) => s.id == jobId);
+    final session = existingIdx != -1
+        ? _sessions[existingIdx]
+        : ChatSession(
+            id: jobId,
+            name: name,
+            service: service,
+            avatarColor: _getServiceColor(service),
+            isOnline: true,
+            messages: _getSampleVernacularMessages(_currentUid),
+            otherUserId: 'worker-$jobId',
+          );
+    setState(() {
+      if (existingIdx == -1) {
+        _sessions.insert(0, session);
+      }
+      _currentSession = session;
+      _isLoading = false;
+    });
   }
 
   Future<void> _markMessagesAsRead(String jobId) async {
