@@ -818,168 +818,463 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         'Service';
     final urgency = _jobData['urgency'] as String? ?? 'now';
     final isEmergency = _jobData['job_type'] == 'emergency';
-    final radarColor = isEmergency ? Colors.redAccent : UserAppTheme.primaryBlue;
+    final radarColor = isEmergency ? Colors.redAccent : const Color(0xFF10B981);
 
     final radiusText = isEmergency
         ? (isExpanding ? 'Within 20 km (Progressive)' : 'Within 10 km')
         : (isExpanding ? 'Within 5 km' : 'Within 2.5 km');
-        
-    final etaText = isEmergency ? '18 mins' : '10 mins';
 
-    return Stack(
-      children: [
-        Column(
-          children: [
-            // Beautiful Transparent Top Status Bar
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Colors.transparent,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isEmergency
-                              ? (isExpanding ? '🚨 EXPANDING EMERGENCY RADIS...' : '🚨 FINDING EMERGENCY RESPONDERS...')
-                              : (isExpanding ? 'Expanding Search...' : 'Finding Helpers...'),
-                          style: UserAppTheme.heading(
-                            size: 16,
-                            weight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          isEmergency
-                              ? 'Locating verified responder within 30 mins'
-                              : 'Connecting to nearby experts in Mysuru',
-                          style: UserAppTheme.body(
-                            size: 12,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
+    final etaText = isEmergency ? '18 mins' : '10 mins';
+    final isWide = MediaQuery.of(context).size.width >= 880;
+
+    final int dispatchStage = isExpanding
+        ? 3
+        : (_fallbackSecondsLeft <= 15 ? 3 : (_fallbackSecondsLeft <= 30 ? 2 : 1));
+
+    Widget buildHeaderBar() {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        width: double.infinity,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1040),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: (isEmergency ? Colors.redAccent : const Color(0xFF10B981))
+                        .withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(
+                      color: (isEmergency ? Colors.redAccent : const Color(0xFF10B981))
+                          .withValues(alpha: 0.45),
                     ),
                   ),
-                  OutlinedButton(
+                  child: Icon(
+                    isEmergency ? Icons.emergency_rounded : Icons.radar_rounded,
+                    color: isEmergency ? Colors.redAccent : const Color(0xFF10B981),
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isEmergency
+                            ? (isExpanding
+                                ? 'Expanding Emergency Radius...'
+                                : 'Finding Emergency Responders...')
+                            : (isExpanding ? 'Expanding Search Radius...' : 'Finding Verified Pros...'),
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        isEmergency
+                            ? 'Priority dispatch • Locating nearest certified responder'
+                            : 'Live broadcast to nearby background-verified specialists',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: OutlinedButton.icon(
                     onPressed: _cancelJob,
+                    icon: const Icon(Icons.close_rounded, size: 15, color: Colors.white),
+                    label: Text(
+                      'Cancel',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.5,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.white30, width: 1.0),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: Text(
-                      'Cancel',
-                      style: UserAppTheme.label(
-                        size: 12,
-                        color: Colors.white,
-                        weight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget buildDispatchTimeline() {
+      const stages = ['Broadcasting', 'Pinging Pros', 'Comparing ETAs', 'Locking Match'];
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        ),
+        child: Row(
+          children: List.generate(stages.length, (i) {
+            final reached = i < dispatchStage;
+            final isCurrent = i == dispatchStage - 1;
+            final isLast = i == stages.length - 1;
+            return Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(right: isLast ? 0 : 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: reached
+                            ? (isEmergency ? Colors.redAccent : const Color(0xFF10B981))
+                            : Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(999),
                       ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      stages[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        fontSize: 10.5,
+                        fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
+                        color: reached ? Colors.white : Colors.white54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ),
+      );
+    }
+
+    Widget buildRadarStage() {
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          PulsingRadar(
+            color: radarColor,
+            serviceType: skill,
+          ),
+          const SizedBox(height: 20),
+          TypewriterStatusText(
+            serviceType: skill,
+          ),
+          const SizedBox(height: 10),
+          AnimatedBuilder(
+            animation: _counterController,
+            builder: (context, child) {
+              final workerCount = _jobData['nearby_workers'] as int? ?? 42;
+              final displayCount = (workerCount * _counterController.value).round();
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: isEmergency ? Colors.redAccent : const Color(0xFF10B981),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '$displayCount pros online nearby',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 20),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: buildDispatchTimeline(),
+          ),
+          if (isExpanding) ...[
+            const SizedBox(height: 20),
+            _buildScheduleCard().animate().fadeIn(delay: 100.ms).slideY(begin: 0.05),
+            const SizedBox(height: 12),
+            _buildCallbackCard().animate().fadeIn(delay: 200.ms).slideY(begin: 0.05),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () {
+                setState(() => _matchingState = MatchingState.expanding);
+                _startFallbackTimer();
+              },
+              child: Text(
+                'Keep scanning in Mysuru',
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white70,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+          ],
+          if (!isExpanding) ...[
+            const SizedBox(height: 14),
+            Text(
+              isEmergency
+                  ? 'Broadening emergency search radius in ${_fallbackSecondsLeft}s...'
+                  : 'Auto-expanding search radius in ${_fallbackSecondsLeft}s...',
+              style: GoogleFonts.inter(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: Colors.white70,
+              ),
+            ).animate().fadeIn(delay: 300.ms),
+          ],
+        ],
+      );
+    }
+
+    Widget buildOverviewCard({EdgeInsetsGeometry? margin}) {
+      return Container(
+        margin: margin ?? EdgeInsets.zero,
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isEmergency
+                ? Colors.redAccent.withValues(alpha: 0.5)
+                : const Color(0xFFE2E8F0),
+            width: isEmergency ? 1.8 : 1,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1F0F172A),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  isEmergency ? '🚨 Emergency Dispatch' : 'Booking Overview',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: isEmergency ? const Color(0xFFDC2626) : const Color(0xFF0F172A),
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isEmergency
+                        ? const Color(0xFFFEF2F2)
+                        : (urgency == 'now'
+                            ? const Color(0xFFECFDF5)
+                            : const Color(0xFFF1F5F9)),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: isEmergency
+                          ? const Color(0xFFFECACA)
+                          : (urgency == 'now'
+                              ? const Color(0xFFA7F3D0)
+                              : const Color(0xFFE2E8F0)),
+                    ),
+                  ),
+                  child: Text(
+                    isEmergency ? 'EMERGENCY' : (urgency == 'now' ? 'Instant Match' : 'Scheduled'),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      color: isEmergency
+                          ? const Color(0xFFDC2626)
+                          : (urgency == 'now'
+                              ? const Color(0xFF059669)
+                              : const Color(0xFF0F172A)),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _jobSummaryRow(Icons.build_circle_outlined, 'Service Required', skill),
+            const SizedBox(height: 12),
+            _jobSummaryRow(Icons.radar_rounded, 'Search Radius', radiusText),
+            const SizedBox(height: 12),
+            _jobSummaryRow(
+              Icons.hourglass_bottom_rounded,
+              'Expiry Timer',
+              'Expires in ${_fallbackSecondsLeft}s',
+              isUrgent: true,
+            ),
+            const SizedBox(height: 12),
+            _jobSummaryRow(Icons.speed_rounded, 'Estimated Arrival', etaText),
+            const SizedBox(height: 14),
+            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            const SizedBox(height: 14),
+            if (isEmergency) ...[
+              _jobSummaryRow(Icons.currency_rupee_rounded, 'Base Job Price',
+                  '₹${_jobData['amount'] ?? '350'}'),
+              const SizedBox(height: 8),
+              _jobSummaryRow(Icons.bolt_rounded, 'Emergency Surcharge',
+                  '₹${_jobData['surcharge_amount'] ?? '150'}',
+                  isUrgent: true),
+              const SizedBox(height: 10),
+              const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Icon(Icons.verified_rounded, color: Color(0xFF059669), size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Total Estimate',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13.5,
+                      color: const Color(0xFF059669),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '₹${(double.tryParse(_jobData['amount']?.toString() ?? '350') ?? 350) + (double.tryParse(_jobData['surcharge_amount']?.toString() ?? '150') ?? 150)}',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF059669),
                     ),
                   ),
                 ],
               ),
-            ),
-
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 280),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 32),
-                    // Custom Pulsing Radar Animation instead of Lottie
-                    PulsingRadar(
-                      color: radarColor,
-                      serviceType: skill,
+            ] else ...[
+              _jobSummaryRow(Icons.currency_rupee_rounded, 'Est. Cost',
+                  '₹${_jobData['amount'] ?? '350'}'),
+            ],
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: OutlinedButton(
+                  onPressed: _cancelJob,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFDC2626),
+                    side: const BorderSide(color: Color(0xFFFECACA)),
+                    backgroundColor: const Color(0xFFFEF2F2),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: Text(
+                    'Cancel Request',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                     ),
-                    const SizedBox(height: 24),
-                    // Typewriter cycling status text
-                    TypewriterStatusText(
-                      serviceType: skill,
-                    ),
-                    const SizedBox(height: 10),
-                    // Worker count
-                    AnimatedBuilder(
-                      animation: _counterController,
-                      builder: (context, child) {
-                        final workerCount = _jobData['nearby_workers'] as int? ?? 42;
-                        final displayCount = (workerCount * _counterController.value).round();
-                        return RichText(
-                           text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '$displayCount',
-                                style: UserAppTheme.heading(
-                                  size: 42,
-                                  weight: FontWeight.w800,
-                                  color: isEmergency ? Colors.redAccent : UserAppTheme.skyAccent,
-                                ),
-                              ),
-                              TextSpan(
-                                text: ' workers online',
-                                style: UserAppTheme.body(
-                                  size: 15,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Fallback cards (STATE A2/Expanding only)
-                    if (isExpanding) ...[
-                      const SizedBox(height: 24),
-                      _buildScheduleCard().animate().fadeIn(delay: 100.ms).slideY(begin: 0.05),
-                      const SizedBox(height: 12),
-                      _buildCallbackCard().animate().fadeIn(delay: 200.ms).slideY(begin: 0.05),
-                      const SizedBox(height: 20),
-                      TextButton(
-                        onPressed: () {
-                          setState(() => _matchingState = MatchingState.expanding);
-                          _startFallbackTimer();
-                        },
-                        child: Text(
-                          'Keep scanning in Mysuru',
-                          style: UserAppTheme.body(
-                            size: 13,
-                            weight: FontWeight.bold,
-                            color: Colors.white70,
-                          ).copyWith(decoration: TextDecoration.underline),
-                        ),
-                      ),
-                    ],
-
-                    const SizedBox(height: 24),
-
-                    if (!isExpanding)
-                      Text(
-                        isEmergency 
-                            ? 'Broadening emergency search radius in ${_fallbackSecondsLeft}s...'
-                            : 'Broadening search radius in ${_fallbackSecondsLeft}s...',
-                        style: UserAppTheme.body(
-                          size: 12,
-                          weight: FontWeight.w600,
-                          color: Colors.white70,
-                        ),
-                      ).animate().fadeIn(delay: 300.ms),
-                  ],
+                  ),
                 ),
               ),
             ),
           ],
         ),
-        // Bottom Slide-Up Job Card
+      );
+    }
+
+    if (isWide) {
+      return Column(
+        children: [
+          buildHeaderBar(),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1040),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 28),
+                          child: buildRadarStage(),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: AnimatedBuilder(
+                          animation: CurvedAnimation(
+                            parent: _cardController,
+                            curve: Curves.easeOutCubic,
+                          ),
+                          builder: (context, child) {
+                            final slideVal = CurvedAnimation(
+                              parent: _cardController,
+                              curve: Curves.easeOutCubic,
+                            ).value;
+                            return Transform.translate(
+                              offset: Offset(0, (1 - slideVal) * 40),
+                              child: Opacity(opacity: slideVal, child: child),
+                            );
+                          },
+                          child: buildOverviewCard(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Stack(
+      children: [
+        Column(
+          children: [
+            buildHeaderBar(),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 320),
+                child: buildRadarStage(),
+              ),
+            ),
+          ],
+        ),
         Positioned(
           bottom: 0,
           left: 0,
@@ -987,124 +1282,14 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
           child: AnimatedBuilder(
             animation: CurvedAnimation(parent: _cardController, curve: Curves.easeOutCubic),
             builder: (context, child) {
-              final slideVal = CurvedAnimation(parent: _cardController, curve: Curves.easeOutCubic).value;
+              final slideVal =
+                  CurvedAnimation(parent: _cardController, curve: Curves.easeOutCubic).value;
               return Transform.translate(
                 offset: Offset(0, (1 - slideVal) * 200),
-                child: Opacity(
-                  opacity: slideVal,
-                  child: child,
-                ),
+                child: Opacity(opacity: slideVal, child: child),
               );
             },
-            child: Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: UserAppTheme.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isEmergency ? Colors.redAccent.withValues(alpha: 0.5) : UserAppTheme.divider,
-                  width: isEmergency ? 2 : 1,
-                ),
-                boxShadow: UserAppTheme.cardShadow,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        isEmergency ? '🚨 Emergency Request' : 'Booking Overview',
-                        style: UserAppTheme.heading(
-                          size: 15,
-                          weight: FontWeight.bold,
-                          color: isEmergency ? const Color(0xFFDC2626) : UserAppTheme.textPrimary,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isEmergency 
-                              ? Colors.red.withValues(alpha: 0.1)
-                              : (urgency == 'now' 
-                                  ? UserAppTheme.urgentRed.withValues(alpha: 0.1) 
-                                  : UserAppTheme.primaryBlue.withValues(alpha: 0.1)),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          isEmergency ? 'EMERGENCY' : (urgency == 'now' ? 'Urgent (Now)' : 'Scheduled'),
-                          style: UserAppTheme.label(
-                            size: 11,
-                            color: isEmergency ? Colors.red : (urgency == 'now' ? UserAppTheme.urgentRed : UserAppTheme.primaryBlue),
-                            weight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _jobSummaryRow(Icons.build_circle_outlined, 'Service Required', skill),
-                  const SizedBox(height: 12),
-                  _jobSummaryRow(Icons.radar_rounded, 'Search Radius', radiusText),
-                  const SizedBox(height: 12),
-                  _jobSummaryRow(Icons.hourglass_bottom_rounded, 'Expiry Timer', 'Expires in ${_fallbackSecondsLeft}s', isUrgent: true),
-                  const SizedBox(height: 12),
-                  _jobSummaryRow(Icons.speed_rounded, 'Estimated Arrival', etaText),
-                  const SizedBox(height: 12),
-                  const Divider(height: 1, color: UserAppTheme.divider),
-                  const SizedBox(height: 12),
-                  if (isEmergency) ...[
-                    _jobSummaryRow(Icons.currency_rupee_rounded, 'Base Job Price', '₹${_jobData['amount'] ?? '350'}'),
-                    const SizedBox(height: 8),
-                    _jobSummaryRow(Icons.bolt_rounded, 'Emergency Surcharge', '₹${_jobData['surcharge_amount'] ?? '150'}', isUrgent: true),
-                    const SizedBox(height: 8),
-                    const Divider(height: 1, color: UserAppTheme.divider),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.add_shopping_cart_rounded, color: UserAppTheme.successGreen, size: 18),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Total Amount',
-                          style: UserAppTheme.body(
-                            size: 13,
-                            color: UserAppTheme.successGreen,
-                            weight: FontWeight.bold,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '₹${(double.tryParse(_jobData['amount']?.toString() ?? '350') ?? 350) + (double.tryParse(_jobData['surcharge_amount']?.toString() ?? '150') ?? 150)}',
-                          style: UserAppTheme.body(
-                            size: 15,
-                            weight: FontWeight.bold,
-                            color: UserAppTheme.successGreen,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ] else ...[
-                    _jobSummaryRow(Icons.currency_rupee_rounded, 'Est. Cost', '₹${_jobData['amount'] ?? '350'}'),
-                  ],
-                  const SizedBox(height: 16),
-                  Center(
-                    child: TextButton(
-                      onPressed: _cancelJob,
-                      child: Text(
-                        'Cancel Request',
-                        style: UserAppTheme.body(
-                          size: 13,
-                          color: UserAppTheme.urgentRed,
-                          weight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            child: buildOverviewCard(margin: const EdgeInsets.all(16)),
           ),
         ),
       ],
