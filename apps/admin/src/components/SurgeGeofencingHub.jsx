@@ -1,6 +1,8 @@
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
+import L from 'leaflet';
 import { supabase } from '../supabaseClient';
 import { API_ENDPOINTS } from '../apiConfig';
+import { MYSURU_CENTER, MYSURU_MUNICIPAL_ZONES, TILE_PROVIDERS } from '../utils/mapRoutingUtils';
 import { 
   Zap, 
   CloudRain, 
@@ -9,7 +11,8 @@ import {
   RotateCcw, 
   BellRing, 
   CheckCircle2, 
-  MapPin
+  MapPin,
+  Activity
 } from 'lucide-react';
 
 const INITIAL_MYSURU_ZONES = [
@@ -27,8 +30,12 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
   const [activePreset, setActivePreset] = useState('custom');
   const [broadcastSent, setBroadcastSent] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState(null);
+  const [selectedZoneId, setSelectedZoneId] = useState(null);
   const syncTimeoutRef = useRef(null);
   const feedbackTimeoutRef = useRef(null);
+  const mapContainerRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const heatmapLayerRef = useRef(null);
 
   useEffect(() => {
     return () => {
@@ -176,6 +183,72 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
     return (zones.reduce((sum, z) => sum + z.multiplier, 0) / zones.length).toFixed(2);
   }, [zones]);
 
+  const supplySummary = useMemo(() => {
+    const totalWorkers = zones.reduce((s, z) => s + z.activeWorkers, 0);
+    const totalRequests = zones.reduce((s, z) => s + z.unfulfilledSearches, 0);
+    const pressurePct = Math.min(100, Math.round((totalRequests / Math.max(1, totalWorkers * 2)) * 100));
+    return { totalWorkers, totalRequests, pressurePct };
+  }, [zones]);
+
+  // Initialize Leaflet Surge Heatmap once
+  useEffect(() => {
+    if (!mapContainerRef.current || mapInstanceRef.current) return;
+    const map = L.map(mapContainerRef.current, {
+      center: MYSURU_CENTER,
+      zoom: 12,
+      zoomControl: false,
+      attributionControl: false,
+    });
+    L.tileLayer(TILE_PROVIDERS.streets.url, {
+      subdomains: TILE_PROVIDERS.streets.subdomains,
+      maxZoom: 18,
+    }).addTo(map);
+    const layer = L.layerGroup().addTo(map);
+    mapInstanceRef.current = map;
+    heatmapLayerRef.current = layer;
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+      heatmapLayerRef.current = null;
+    };
+  }, []);
+
+  // Re-render dynamic surge heatmap circles whenever zone multipliers change
+  useEffect(() => {
+    if (!heatmapLayerRef.current) return;
+    heatmapLayerRef.current.clearLayers();
+
+    zones.forEach((z) => {
+      const geo = MYSURU_MUNICIPAL_ZONES.find((m) => m.id === z.id);
+      if (!geo) return;
+
+      const isCritical = z.multiplier >= 1.5;
+      const isElevated = z.multiplier >= 1.25;
+      const color = isCritical ? '#EF4444' : isElevated ? '#F59E0B' : '#10B981';
+      const isSelected = selectedZoneId === z.id;
+      const radius = (geo.radiusMeters || 1100) * (0.82 + (z.multiplier - 1.0) * 0.45);
+
+      const circle = L.circle([geo.lat, geo.lng], {
+        color,
+        fillColor: color,
+        fillOpacity: isSelected ? 0.36 : isCritical ? 0.28 : 0.18,
+        weight: isSelected ? 2.5 : 1.5,
+        radius,
+      });
+
+      circle.bindTooltip(
+        `<div class="text-[11px] font-semibold">
+          <div>${z.name}</div>
+          <div class="font-mono text-emerald-300">${z.multiplier.toFixed(1)}x Surge • ₹${z.baseEmergencyFee}</div>
+        </div>`,
+        { className: 'custom-leaflet-tooltip', direction: 'top' }
+      );
+      circle.on('click', () => setSelectedZoneId((prev) => (prev === z.id ? null : z.id)));
+      circle.addTo(heatmapLayerRef.current);
+    });
+  }, [zones, selectedZoneId]);
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Top Banner */}
@@ -266,6 +339,77 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
         </button>
       </div>
 
+      {/* Interactive Surge Heatmap + Live Supply vs Demand Gauge */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-8 jugaad-glass rounded-2xl p-4 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-zinc-900">Live Mysuru Surge Geofence Heatmap</h3>
+              <p className="text-[11px] text-zinc-500">Radius & heat intensity scale dynamically as you adjust ward multipliers</p>
+            </div>
+            <div className="flex items-center gap-3 text-[10px] font-semibold">
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Normal</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Elevated</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-red-500" /> Peak Surge</span>
+            </div>
+          </div>
+          <div ref={mapContainerRef} className="w-full h-60 rounded-xl overflow-hidden border border-zinc-200/80 z-0" />
+        </div>
+
+        <div className="lg:col-span-4 jugaad-glass rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-zinc-900">City Demand Pressure</h3>
+              <p className="text-[11px] text-zinc-500">Real-time fleet vs. unfulfilled searches</p>
+            </div>
+            <span className="p-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200">
+              <Activity className="w-4 h-4" />
+            </span>
+          </div>
+
+          <div className="flex items-center gap-5">
+            <div className="relative w-24 h-24 shrink-0">
+              <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#F4F4F5" strokeWidth="10" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="38"
+                  fill="none"
+                  stroke={supplySummary.pressurePct >= 75 ? '#EF4444' : supplySummary.pressurePct >= 50 ? '#F59E0B' : '#10B981'}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(supplySummary.pressurePct / 100) * (2 * Math.PI * 38)} ${2 * Math.PI * 38}`}
+                  className="transition-all duration-500"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-base font-extrabold font-mono text-zinc-950">{supplySummary.pressurePct}%</span>
+                <span className="text-[9px] font-semibold text-zinc-400 uppercase">Load</span>
+              </div>
+            </div>
+            <div className="space-y-2 text-xs flex-1">
+              <div className="flex justify-between">
+                <span className="text-zinc-500">Active Fleet</span>
+                <span className="font-mono font-bold text-emerald-700">{supplySummary.totalWorkers} pros</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-500">Pending Demand</span>
+                <span className="font-mono font-bold text-amber-600">{supplySummary.totalRequests} reqs</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-500">City Avg Surge</span>
+                <span className="font-mono font-bold text-zinc-900">{avgMultiplier}x</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2.5 rounded-xl bg-zinc-50 border border-zinc-100 text-[11px] text-zinc-600">
+            Click any map zone circle or drag a slider below to rebalance hyperlocal incentives.
+          </div>
+        </div>
+      </div>
+
       {/* Ward Multipliers Table */}
       <div className="jugaad-glass rounded-2xl overflow-hidden shadow-xs">
         <div className="p-4 border-b border-zinc-100 flex items-center justify-between text-xs font-bold text-zinc-400 uppercase tracking-wider">
@@ -277,7 +421,13 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
 
         <div className="divide-y divide-zinc-100">
           {zones.map(z => (
-            <div key={z.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-zinc-50/60 transition-colors">
+            <div
+              key={z.id}
+              onClick={() => setSelectedZoneId(z.id)}
+              className={`p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors cursor-pointer ${
+                selectedZoneId === z.id ? 'bg-amber-50/50' : 'hover:bg-zinc-50/60'
+              }`}
+            >
               {/* Zone Name */}
               <div className="md:w-1/3">
                 <div className="flex items-center space-x-2">
@@ -296,7 +446,9 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
                 </div>
                 <div className="w-32 h-1.5 bg-zinc-100 rounded-full mt-1.5 overflow-hidden">
                   <div 
-                    className="h-full bg-amber-500 rounded-full" 
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      z.multiplier >= 1.5 ? 'bg-red-500' : z.multiplier >= 1.25 ? 'bg-amber-500' : 'bg-emerald-500'
+                    }`}
                     style={{ width: `${Math.min(100, (z.unfulfilledSearches / (z.activeWorkers * 2)) * 100)}%` }} 
                   />
                 </div>

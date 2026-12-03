@@ -302,11 +302,33 @@ export default function RadarMapModal({ liveWorkers = [], liveJobs = [] }) {
 
     if (!showRoutes) return;
 
+    const buildDispatchArc = (origin, dest, steps = 24) => {
+      const [lat1, lng1] = origin;
+      const [lat2, lng2] = dest;
+      const dLat = lat2 - lat1;
+      const dLng = lng2 - lng1;
+      const midLat = (lat1 + lat2) / 2 - dLng * 0.22;
+      const midLng = (lng1 + lng2) / 2 + dLat * 0.22;
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const omt = 1 - t;
+        pts.push([
+          omt * omt * lat1 + 2 * omt * t * midLat + t * t * lat2,
+          omt * omt * lng1 + 2 * omt * t * midLng + t * t * lng2,
+        ]);
+      }
+      return pts;
+    };
+
     activeRoutes.forEach((route) => {
-      const coords = route.roadCoordinates || [
-        [route.originLat, route.originLng],
-        [route.customerLat, route.customerLng],
-      ];
+      const coords =
+        route.roadCoordinates && route.roadCoordinates.length > 2
+          ? route.roadCoordinates
+          : buildDispatchArc(
+              [route.originLat, route.originLng],
+              [route.customerLat, route.customerLng]
+            );
 
       // Outer glow line
       const glowPoly = L.polyline(coords, {

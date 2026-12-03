@@ -399,7 +399,7 @@ export default function DisputesManager({ liveJobs = [] }) {
         {/* Detailed Inspection Drawer */}
         <div className="lg:col-span-5 space-y-4">
           {selectedDispute ? (
-            <div className="jugaad-glass rounded-2xl p-5 shadow-xs space-y-4 animate-fade-in">
+            <div className="jugaad-glass rounded-2xl p-5 shadow-xs space-y-4 animate-drawer-slide">
               <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
                 <div>
                   <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Case File</span>

@@ -21,6 +21,15 @@ export default function AdminActionModal({
     return () => cancelAnimationFrame(id);
   }, [initialInputValue, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || !onClose) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const isPrompt = type === 'prompt';
@@ -34,9 +43,12 @@ export default function AdminActionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div 
-        className="bg-white border border-zinc-200 rounded-[24px] max-w-md w-full p-6 shadow-[0_20px_60px_rgba(0,0,0,0.15)] relative space-y-5 animate-in zoom-in-95 duration-200"
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-sm animate-fade-in"
+    >
+      <div
+        className="bg-white border border-zinc-200 rounded-[24px] max-w-md w-full p-6 shadow-[0_20px_60px_rgba(0,0,0,0.15)] relative space-y-5 animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
         <button

@@ -492,7 +492,7 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
         {/* Inspection Lightbox (8 cols) */}
         <div className="lg:col-span-8">
           {selectedApp ? (
-            <div className="jugaad-glass rounded-2xl p-5 shadow-xs space-y-5 animate-fade-in">
+            <div className="jugaad-glass rounded-2xl p-5 shadow-xs space-y-5 animate-drawer-slide">
               {/* Top Details & Controls Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-100">
                 <div>

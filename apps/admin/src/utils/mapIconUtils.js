@@ -11,15 +11,19 @@ export function createWorkerVehicleIcon(worker, isSelected = false) {
     worker.status === 'in_progress' ? '#f59e0b' : '#3b82f6';
 
   const isEnRoute = worker.status === 'en_route';
+  const isInProgress = worker.status === 'in_progress';
   const heading = worker.heading || 0;
   const initial = (worker.trade && worker.trade[0]) ? worker.trade[0].toUpperCase() : 'W';
 
   const html = `
     <div class="relative flex items-center justify-center cursor-pointer select-none" style="width: 44px; height: 44px;">
-      ${isEnRoute ? `
-        <!-- Animated Radar Aura Ring for moving vehicle -->
-        <div class="absolute inset-0 rounded-full vehicle-aura-pulse" style="background: ${statusColor}; opacity: 0.28;"></div>
-      ` : ''}
+      ${(isEnRoute || isInProgress) ? `
+        <!-- Expanding concentric radar pulse + glow aura -->
+        <div class="absolute inset-0 rounded-full radar-beacon-ring" style="border: 1.5px solid ${statusColor}; background: ${statusColor}1A;"></div>
+        <div class="absolute inset-1 rounded-full vehicle-aura-pulse" style="background: ${statusColor}; opacity: 0.26;"></div>
+      ` : `
+        <div class="absolute inset-1.5 rounded-full" style="background: ${statusColor}18;"></div>
+      `}
 
       ${isSelected ? `
         <!-- High-visibility selection halo -->
