@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/config/services_list.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/services_provider.dart';
 import 'post_job/post_job_state.dart';
 
@@ -141,6 +142,7 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tr = ref.watch(translationsProvider);
     final servicesAsync = ref.watch(servicesProvider);
     final baseList = _getCoreServices(servicesAsync);
 
@@ -209,7 +211,7 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
                                 Row(
                                   children: [
                                     Text(
-                                      'All Services',
+                                      tr.allServices,
                                       style: GoogleFonts.plusJakartaSans(
                                         fontWeight: FontWeight.w800,
                                         color: const Color(0xFF0F172A),
@@ -325,7 +327,7 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
-                                            category,
+                                            tr.translateCategory(category),
                                             style: GoogleFonts.plusJakartaSans(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700,

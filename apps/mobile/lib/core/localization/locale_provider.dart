@@ -1,42 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'app_locale.dart';
+import '../providers/locale_provider.dart';
+import 'app_locale.dart' as loc;
 import 'app_translations.dart';
 
-const String _kLanguagePrefKey = 'jugaad_selected_language_code';
+export '../providers/locale_provider.dart';
 
-/// Riverpod Notifier to manage and persist user language across app restarts.
-class LocaleNotifier extends Notifier<AppLanguage> {
-  @override
-  AppLanguage build() {
-    _loadFromStorage();
-    return AppLanguage.english;
-  }
-
-  Future<void> _loadFromStorage() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final code = prefs.getString(_kLanguagePrefKey);
-      if (code != null) {
-        state = AppLanguage.fromCode(code);
-      }
-    } catch (_) {}
-  }
-
-  Future<void> setLanguage(AppLanguage language) async {
-    state = language;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kLanguagePrefKey, language.code);
-    } catch (_) {}
-  }
-}
-
-/// Global provider for application language state.
-final localeProvider = NotifierProvider<LocaleNotifier, AppLanguage>(LocaleNotifier.new);
-
-/// Reactive translation lookup provider.
+/// Reactive string-key translation lookup provider backed by the unified
+/// [localeProvider] from `core/providers/locale_provider.dart`.
 final translationProvider = Provider.family<String, String>((ref, key) {
   final lang = ref.watch(localeProvider);
-  return AppTranslations.get(key, language: lang);
+  return AppTranslations.get(
+    key,
+    language: loc.AppLanguage.fromCode(lang.code),
+  );
 });

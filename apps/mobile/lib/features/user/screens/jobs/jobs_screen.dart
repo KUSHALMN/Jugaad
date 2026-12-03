@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'dart:async';
+import 'package:jugaad_mvp/core/localization/app_localizations.dart';
 import 'package:jugaad_mvp/core/services/auth_service.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:jugaad_mvp/core/theme/user_app_theme.dart';
@@ -12,14 +14,14 @@ import 'package:jugaad_mvp/shared/widgets/empty_state.dart';
 import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class JobsScreen extends StatefulWidget {
+class JobsScreen extends ConsumerStatefulWidget {
   const JobsScreen({super.key});
 
   @override
-  State<JobsScreen> createState() => _JobsScreenState();
+  ConsumerState<JobsScreen> createState() => _JobsScreenState();
 }
 
-class _JobsScreenState extends State<JobsScreen>
+class _JobsScreenState extends ConsumerState<JobsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<Map<String, dynamic>>? _activeJobs;
@@ -135,6 +137,7 @@ class _JobsScreenState extends State<JobsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final tr = ref.watch(translationsProvider);
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       body: SafeArea(
@@ -300,9 +303,9 @@ class _JobsScreenState extends State<JobsScreen>
                   color: const Color(0xFF64748B),
                   fontWeight: FontWeight.w700,
                 ),
-                tabs: const [
-                  Tab(text: 'Active'),
-                  Tab(text: 'Scheduled'),
+                tabs: [
+                  Tab(text: tr.active),
+                  Tab(text: tr.scheduled),
                 ],
               ),
             ).animate().fadeIn(duration: 300.ms, delay: 80.ms),

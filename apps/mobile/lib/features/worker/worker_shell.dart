@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/theme/portal_mode.dart';
 import '../../core/widgets/jugaad_bottom_nav.dart';
@@ -120,7 +122,7 @@ class _WorkerShellState extends State<WorkerShell> {
 // DESKTOP TOP NAVIGATION BAR (Matching Mockup)
 // ══════════════════════════════════════════════════════════════════════════════
 
-class _DesktopWorkerNavBar extends StatelessWidget {
+class _DesktopWorkerNavBar extends ConsumerWidget {
   final int selectedIndex;
   final String selectedCity;
   final String userName;
@@ -138,12 +140,13 @@ class _DesktopWorkerNavBar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = ref.watch(translationsProvider);
     final navItems = [
-      (Icons.dashboard_rounded, 'Dashboard'),
-      (Icons.assignment_rounded, 'Jobs'),
-      (Icons.account_balance_wallet_rounded, 'Earnings'),
-      (Icons.person_rounded, 'Profile'),
+      (Icons.dashboard_rounded, tr.home),
+      (Icons.assignment_rounded, tr.jobs),
+      (Icons.account_balance_wallet_rounded, tr.earnings),
+      (Icons.person_rounded, tr.profile),
     ];
 
     return Container(

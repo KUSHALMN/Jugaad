@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class SymptomCardData {
   final String id;
@@ -31,7 +33,7 @@ class SymptomCardData {
 
 /// Urban Company-grade Symptom-First Discovery Carousel.
 /// Anchors users around specific trade repair problems with crisp editorial cards.
-class SymptomDiscoveryCarousel extends StatelessWidget {
+class SymptomDiscoveryCarousel extends ConsumerWidget {
   final Function(SymptomCardData symptom)? onSymptomTap;
 
   const SymptomDiscoveryCarousel({
@@ -121,7 +123,8 @@ class SymptomDiscoveryCarousel extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = ref.watch(translationsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -134,7 +137,7 @@ class SymptomDiscoveryCarousel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'What needs fixing?',
+                    tr.whatNeedsFixing,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -144,7 +147,7 @@ class SymptomDiscoveryCarousel extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Instant diagnosis & upfront pricing',
+                    tr.instantDiagnosisPricing,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -166,7 +169,7 @@ class SymptomDiscoveryCarousel extends StatelessWidget {
                     const Icon(Icons.bolt_rounded, color: Color(0xFF0D7844), size: 13),
                     const SizedBox(width: 4),
                     Text(
-                      '15-Min Arrival',
+                      tr.arrival15Min,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,

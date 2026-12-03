@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/services/platform_config_service.dart';
 import '../../core/theme/portal_mode.dart';
 import '../../core/widgets/jugaad_bottom_nav.dart';
@@ -127,7 +129,7 @@ class UserShell extends StatelessWidget {
   }
 }
 
-class _DesktopUserNavBar extends StatelessWidget {
+class _DesktopUserNavBar extends ConsumerWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemTapped;
 
@@ -137,13 +139,14 @@ class _DesktopUserNavBar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = ref.watch(translationsProvider);
     final navItems = [
-      (Icons.home_rounded, Icons.home_outlined, 'Home'),
-      (Icons.assignment_rounded, Icons.assignment_outlined, 'Jobs'),
-      (Icons.chat_bubble_rounded, Icons.chat_bubble_outline_rounded, 'Chat'),
-      (Icons.people_rounded, Icons.people_outline_rounded, 'Workers'),
-      (Icons.person_rounded, Icons.person_outline_rounded, 'Profile'),
+      (Icons.home_rounded, Icons.home_outlined, tr.home),
+      (Icons.assignment_rounded, Icons.assignment_outlined, tr.jobs),
+      (Icons.chat_bubble_rounded, Icons.chat_bubble_outline_rounded, tr.chat),
+      (Icons.people_rounded, Icons.people_outline_rounded, tr.workers),
+      (Icons.person_rounded, Icons.person_outline_rounded, tr.profile),
     ];
 
     final double screenWidth = MediaQuery.of(context).size.width;
@@ -312,7 +315,7 @@ class _DesktopUserNavBar extends StatelessWidget {
                         },
                         icon: const Icon(Icons.engineering_rounded, size: 16, color: Color(0xFF0F172A)),
                         label: Text(
-                          isCompact ? 'Worker' : 'Worker Portal',
+                          isCompact ? tr.workers : tr.workerPortal,
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,

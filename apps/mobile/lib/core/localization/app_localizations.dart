@@ -18,6 +18,11 @@ class AppTranslations {
   String get appTitle => 'Jugaad';
   String get home => isKannada ? 'ಮುಖಪುಟ' : (isHindi ? 'होम' : 'Home');
   String get bookings => isKannada ? 'ಬುಕಿಂಗ್‌ಗಳು' : (isHindi ? 'बुकिंग्स' : 'Bookings');
+  String get jobs => isKannada ? 'ಕೆಲಸಗಳು' : (isHindi ? 'काम' : 'Jobs');
+  String get chat => isKannada ? 'ಚಾಟ್' : (isHindi ? 'चैट' : 'Chat');
+  String get workers => isKannada ? 'ಕಾರ್ಮಿಕರು' : (isHindi ? 'कारीगर' : 'Workers');
+  String get workerPortal => isKannada ? 'ಕಾರ್ಮಿಕ ಪೋರ್ಟಲ್' : (isHindi ? 'वर्कर पोर्टल' : 'Worker Portal');
+  String get customerPortal => isKannada ? 'ಗ್ರಾಹಕ ಪೋರ್ಟಲ್' : (isHindi ? 'ग्राहक पोर्टल' : 'Customer Portal');
   String get earnings => isKannada ? 'ಸಂಪಾದನೆ' : (isHindi ? 'कमाई' : 'Earnings');
   String get profile => isKannada ? 'ಪ್ರೊಫೈಲ್' : (isHindi ? 'प्रोफ़ाइल' : 'Profile');
   String get search => isKannada ? 'ಹುಡುಕಿ' : (isHindi ? 'खोजें' : 'Search');
@@ -25,6 +30,48 @@ class AppTranslations {
   String get confirm => isKannada ? 'ಖಚಿತಪಡಿಸಿ' : (isHindi ? 'पुष्टि करें' : 'Confirm');
   String get close => isKannada ? 'ಮುಚ್ಚಿ' : (isHindi ? 'बंद करें' : 'Close');
   String get viewAll => isKannada ? 'ಎಲ್ಲವನ್ನೂ ವೀಕ್ಷಿಸಿ' : (isHindi ? 'सभी देखें' : 'View All');
+  String get allServices => isKannada ? 'ಎಲ್ಲಾ ಸೇವೆಗಳು' : (isHindi ? 'सभी सेवाएं' : 'All Services');
+  String get allCategory => isKannada ? 'ಎಲ್ಲಾ' : (isHindi ? 'सभी' : 'All');
+  String get homeCategory => isKannada ? 'ಮನೆ' : (isHindi ? 'घर' : 'Home');
+  String get techCategory => isKannada ? 'ಟೆಕ್' : (isHindi ? 'टेक' : 'Tech');
+  String get whatNeedsFixing => isKannada ? 'ಏನು ಸರಿಪಡಿಸಬೇಕು?' : (isHindi ? 'क्या ठीक करवाना है?' : 'What needs fixing?');
+  String get instantDiagnosisPricing => isKannada ? 'ತಕ್ಷಣದ ತಪಾಸಣೆ ಮತ್ತು ಮುಂಗಡ ದರ' : (isHindi ? 'तुरंत जांच और स्पष्ट कीमत' : 'Instant diagnosis & upfront pricing');
+  String get arrival15Min => isKannada ? '15-ನಿಮಿಷ ಆಗಮನ' : (isHindi ? '15-मिनट में आगमन' : '15-Min Arrival');
+  String get startsAt => isKannada ? 'ಆರಂಭ' : (isHindi ? 'शुरुआत' : 'Starts at');
+  String get book => isKannada ? 'ಬುಕ್' : (isHindi ? 'बुक' : 'Book');
+  String get bookNow => isKannada ? 'ಈಗ ಬುಕ್ ಮಾಡಿ' : (isHindi ? 'अभी बुक करें' : 'Book Now');
+  String get myBookings => isKannada ? 'ನನ್ನ ಬುಕಿಂಗ್‌ಗಳು' : (isHindi ? 'मेरी बुकिंग्स' : 'My Bookings');
+  String get active => isKannada ? 'ಸಕ್ರಿಯ' : (isHindi ? 'सक्रिय' : 'Active');
+  String get scheduled => isKannada ? 'ನಿಗದಿತ' : (isHindi ? 'नियोजित' : 'Scheduled');
+  String get history => isKannada ? 'ಇತಿಹಾಸ' : (isHindi ? 'इतिहास' : 'History');
+
+  String translateServiceTitle(String title) {
+    final t = title.toLowerCase();
+    if (t.contains('electric')) return electrician;
+    if (t.contains('plumb')) return plumber;
+    if (t.contains('carpent')) return carpenter;
+    if (t.contains('paint')) return painter;
+    if (t.contains('ac')) return acService;
+    if (t.contains('clean')) return cleaning;
+    if (t.contains('laptop')) return laptopRepair;
+    if (t.contains('phone')) return phoneRepair;
+    if (t.contains('water') || t.contains('ro')) return waterPurifier;
+    if (t.contains('stove') || t.contains('gas')) return gasStove;
+    return title;
+  }
+
+  String translateCategory(String category) {
+    switch (category.toLowerCase()) {
+      case 'all':
+        return allCategory;
+      case 'home':
+        return homeCategory;
+      case 'tech':
+        return techCategory;
+      default:
+        return category;
+    }
+  }
 
   // ── USER HOME & DISCOVERY ──
   String get serviceLocation => isKannada ? 'ನಿಮ್ಮ ಸೇವಾ ಸ್ಥಳ' : (isHindi ? 'आपका सेवा स्थान' : 'Your Service Location');

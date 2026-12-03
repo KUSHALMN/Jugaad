@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../localization/app_localizations.dart';
 import '../theme/portal_mode.dart';
 
 /// Premium pill-shaped animated bottom navigation bar.
 /// Active tab: orange/green pill with white icon + label.
 /// Inactive: grey icon only, no label.
-class JugaadBottomNav extends StatefulWidget {
+class JugaadBottomNav extends ConsumerStatefulWidget {
   final PortalMode mode;
   final int currentIndex;
   final Function(int) onTap;
@@ -18,10 +20,10 @@ class JugaadBottomNav extends StatefulWidget {
   });
 
   @override
-  State<JugaadBottomNav> createState() => _JugaadBottomNavState();
+  ConsumerState<JugaadBottomNav> createState() => _JugaadBottomNavState();
 }
 
-class _JugaadBottomNavState extends State<JugaadBottomNav>
+class _JugaadBottomNavState extends ConsumerState<JugaadBottomNav>
     with SingleTickerProviderStateMixin {
   late AnimationController _animController;
 
@@ -50,23 +52,24 @@ class _JugaadBottomNavState extends State<JugaadBottomNav>
 
   @override
   Widget build(BuildContext context) {
+    final tr = ref.watch(translationsProvider);
     final isUser = widget.mode == PortalMode.user;
-    final activeColor = const Color(0xFF0D7844); // Signature Jugaad Green
+    final activeColor = const Color(0xFF0F172A);
     final inactiveColor = isUser ? const Color(0xFF94A3B8) : const Color(0xFF9CA3AF);
 
     final List<_NavItem> items = isUser
-        ? const [
-            _NavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
-            _NavItem(icon: Icons.assignment_outlined, activeIcon: Icons.assignment_rounded, label: 'Jobs'),
-            _NavItem(icon: Icons.chat_bubble_outline_rounded, activeIcon: Icons.chat_bubble_rounded, label: 'Chat'),
-            _NavItem(icon: Icons.people_outline_rounded, activeIcon: Icons.people_rounded, label: 'Workers'),
-            _NavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
+        ? [
+            _NavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: tr.home),
+            _NavItem(icon: Icons.assignment_outlined, activeIcon: Icons.assignment_rounded, label: tr.jobs),
+            _NavItem(icon: Icons.chat_bubble_outline_rounded, activeIcon: Icons.chat_bubble_rounded, label: tr.chat),
+            _NavItem(icon: Icons.people_outline_rounded, activeIcon: Icons.people_rounded, label: tr.workers),
+            _NavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: tr.profile),
           ]
-        : const [
-            _NavItem(icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded, label: 'Home'),
-            _NavItem(icon: Icons.assignment_outlined, activeIcon: Icons.assignment_rounded, label: 'Jobs'),
-            _NavItem(icon: Icons.account_balance_wallet_outlined, activeIcon: Icons.account_balance_wallet_rounded, label: 'Earnings'),
-            _NavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
+        : [
+            _NavItem(icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded, label: tr.home),
+            _NavItem(icon: Icons.assignment_outlined, activeIcon: Icons.assignment_rounded, label: tr.jobs),
+            _NavItem(icon: Icons.account_balance_wallet_outlined, activeIcon: Icons.account_balance_wallet_rounded, label: tr.earnings),
+            _NavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: tr.profile),
           ];
 
     return Container(
