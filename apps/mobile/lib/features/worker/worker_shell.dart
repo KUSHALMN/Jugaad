@@ -179,15 +179,11 @@ class _DesktopWorkerNavBar extends StatelessWidget {
                       width: 36,
                       height: 36,
                       decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Color(0xFF059669), Color(0xFF10B981)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: Color(0xFF0F172A),
                         shape: BoxShape.circle,
                       ),
                       child: const Center(
-                        child: Icon(Icons.lightbulb_rounded, color: Colors.white, size: 20),
+                        child: Icon(Icons.flash_on_rounded, color: Color(0xFF10B981), size: 20),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -292,8 +288,8 @@ class _DesktopWorkerNavBar extends StatelessWidget {
                           duration: const Duration(milliseconds: 180),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFFE8F8F0) : Colors.transparent,
-                            borderRadius: BorderRadius.circular(24),
+                            color: isSelected ? const Color(0xFF0F172A) : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -301,15 +297,15 @@ class _DesktopWorkerNavBar extends StatelessWidget {
                               Icon(
                                 item.$1,
                                 size: 18,
-                                color: isSelected ? const Color(0xFF059669) : const Color(0xFF64748B),
+                                color: isSelected ? Colors.white : const Color(0xFF64748B),
                               ),
                               const SizedBox(width: 7),
                               Text(
                                 item.$2,
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13.5,
-                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                  color: isSelected ? const Color(0xFF059669) : const Color(0xFF475569),
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                  color: isSelected ? Colors.white : const Color(0xFF475569),
                                 ),
                               ),
                               if (hasJobBadge) ...[

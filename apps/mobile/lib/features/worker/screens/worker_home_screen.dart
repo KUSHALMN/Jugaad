@@ -15,6 +15,7 @@ import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:jugaad_mvp/core/services/location_service.dart';
 import 'package:jugaad_mvp/core/services/platform_config_service.dart';
 import 'package:jugaad_mvp/core/services/sound_service.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../widgets/worker_dashboard_sheets.dart';
@@ -2920,12 +2921,7 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen>
           const SizedBox(height: 28),
 
           if (_recentLoading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: CircularProgressIndicator(color: Color(0xFF059669)),
-              ),
-            )
+            const ShimmerList(itemCount: 3)
           else if (_recentBookings.isEmpty)
             Center(
               child: Padding(
