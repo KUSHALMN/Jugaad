@@ -440,51 +440,47 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      // AI Suggestion Chips
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        child: Row(
-                          children: issuePrompt.suggestions.map((suggestion) {
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8.0),
-                              child: ActionChip(
-                                label: Text(
-                                  suggestion,
-                                  style: UserAppTheme.label(
-                                    size: 12,
-                                    color: UserAppTheme.primaryBlue,
-                                    weight: FontWeight.w600,
-                                  ),
-                                ),
-                                backgroundColor: UserAppTheme.primaryBlue.withValues(alpha: 0.05),
-                                side: BorderSide(
-                                  color: UserAppTheme.primaryBlue.withValues(alpha: 0.1),
-                                  width: 1,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                onPressed: () {
-                                  final currentText = _descController.text.trim();
-                                  if (currentText.toLowerCase().contains(suggestion.toLowerCase())) {
-                                    return;
-                                  }
-                                  if (currentText.isEmpty) {
-                                    _descController.text = suggestion;
-                                  } else {
-                                    _descController.text = '$currentText, $suggestion';
-                                  }
-                                  // Move cursor to the end
-                                  _descController.selection = TextSelection.fromPosition(
-                                    TextPosition(offset: _descController.text.length),
-                                  );
-                                },
+                      // AI Suggestion Chips (Wrap cleanly without horizontal clipping)
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: issuePrompt.suggestions.map((suggestion) {
+                          return ActionChip(
+                            mouseCursor: SystemMouseCursors.click,
+                            label: Text(
+                              suggestion,
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                color: const Color(0xFF0F172A),
+                                fontWeight: FontWeight.w600,
                               ),
-                            );
-                          }).toList(),
-                        ),
+                            ),
+                            backgroundColor: const Color(0xFFF8FAFC),
+                            side: const BorderSide(
+                              color: Color(0xFFE2E8F0),
+                              width: 1,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            onPressed: () {
+                              final currentText = _descController.text.trim();
+                              if (currentText.toLowerCase().contains(suggestion.toLowerCase())) {
+                                return;
+                              }
+                              if (currentText.isEmpty) {
+                                _descController.text = suggestion;
+                              } else {
+                                _descController.text = '$currentText, $suggestion';
+                              }
+                              // Move cursor to the end
+                              _descController.selection = TextSelection.fromPosition(
+                                TextPosition(offset: _descController.text.length),
+                              );
+                            },
+                          );
+                        }).toList(),
                       ),
                     ],
                   ).animate().fadeIn(delay: 100.ms, duration: 400.ms).slideY(begin: 0.05),
@@ -803,7 +799,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
 
           // --- Pinned Bottom Action Bar with CTA Button
           Container(
-            padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
@@ -815,42 +811,45 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                 ),
               ],
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: Row(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Estimated Fare',
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF64748B),
+            child: SafeArea(
+              top: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: Row(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Estimated Fare',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF64748B),
+                            ),
                           ),
-                        ),
-                        Text(
-                          '₹$priceMinStr – ₹$priceMaxStr',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF0F172A),
+                          Text(
+                            '₹$priceMinStr – ₹$priceMaxStr',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF0F172A),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      child: ScaleButton(
-                        onPressed: isLocationEmpty ? null : _next,
-                        text: isLocationEmpty ? "Provide location" : "Next: Confirm Job",
-                        disabled: isLocationEmpty,
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 20),
+                      Expanded(
+                        child: ScaleButton(
+                          onPressed: isLocationEmpty ? null : _next,
+                          text: isLocationEmpty ? "Provide location" : "Next: Confirm Job",
+                          disabled: isLocationEmpty,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
