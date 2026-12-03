@@ -99,110 +99,162 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
       ),
       body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SizedBox(height: 40),
-                Text(
-                  'How was your job with ${widget.workerName}?',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.heading2(color: AppColors.textPrimary),
-                ),
-                const SizedBox(height: 40),
-
-                // PHASE 2 — LOTTIE Star Rating 
-                SizedBox(
-                  width: 200,
-                  height: 50,
-                  child: Lottie.asset(
-                    'assets/lottie/stars_rating.json',
-                    controller: _ratingLottieController,
-                    repeat: false,
-                    frameRate: FrameRate(60),
+          Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x0A0F172A),
+                        blurRadius: 20,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
                   ),
-                ),
-                
-                const SizedBox(height: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'How was your job with ${widget.workerName}?',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.heading2(color: const Color(0xFF0F172A)),
+                      ),
+                      const SizedBox(height: 28),
 
-                // Interactive Star Selection Logic
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(5, (index) {
-                    return GestureDetector(
-                      onTap: () => _onStarTapped(index + 1),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Icon(
-                          index < _selectedRating ? Icons.star_rounded : Icons.star_outline_rounded,
-                          size: 48,
-                          color: index < _selectedRating ? AppColors.warning : AppColors.textSecondary.withValues(alpha: 0.3),
+                      // PHASE 2 — LOTTIE Star Rating 
+                      SizedBox(
+                        width: 200,
+                        height: 50,
+                        child: Lottie.asset(
+                          'assets/lottie/stars_rating.json',
+                          controller: _ratingLottieController,
+                          repeat: false,
+                          frameRate: FrameRate(60),
                         ),
                       ),
-                    );
-                  }),
-                ),
 
-                const SizedBox(height: 60),
+                      const SizedBox(height: 16),
 
-                AnimatedSwitcher(
-                  duration: 400.ms,
-                  transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
-                  child: _isSubmitted
-                      ? Container(
-                          key: const ValueKey('done'),
-                          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF00FF88), Color(0xFF00CC6A)],
-                            ),
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.success.withValues(alpha: 0.4),
-                                blurRadius: 20, spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.star, color: Colors.black, size: 18),
-                              SizedBox(width: 8),
-                              Text('Rating Submitted!',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                )),
-                            ],
-                          ),
-                        )
-                      : SizedBox(
-                          key: const ValueKey('submit'),
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: _selectedRating > 0 ? _submitRating : null,
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              backgroundColor: AppColors.primary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                      // Interactive Star Selection Logic
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(5, (index) {
+                          return MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: GestureDetector(
+                              onTap: () => _onStarTapped(index + 1),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                                child: Icon(
+                                  index < _selectedRating ? Icons.star_rounded : Icons.star_outline_rounded,
+                                  size: 46,
+                                  color: index < _selectedRating
+                                      ? const Color(0xFFF59E0B)
+                                      : const Color(0xFFCBD5E1),
+                                ),
                               ),
                             ),
-                            child: const Text(
-                              'Submit Review',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                          );
+                        }),
+                      ),
+
+                      const SizedBox(height: 24),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: ['On Time', 'Clean Work', 'Fair Pricing', 'Polite Pro']
+                            .map((tag) => Chip(
+                                  label: Text(
+                                    tag,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF0F172A),
+                                    ),
+                                  ),
+                                  backgroundColor: const Color(0xFFF8FAFC),
+                                  side: const BorderSide(color: Color(0xFFE2E8F0)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                ))
+                            .toList(),
+                      ),
+
+                      const SizedBox(height: 32),
+
+                      AnimatedSwitcher(
+                        duration: 400.ms,
+                        transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                        child: _isSubmitted
+                            ? Container(
+                                key: const ValueKey('done'),
+                                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF059669),
+                                  borderRadius: BorderRadius.circular(14),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF059669).withValues(alpha: 0.35),
+                                      blurRadius: 18,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.star_rounded, color: Colors.white, size: 18),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Rating Submitted!',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : SizedBox(
+                                key: const ValueKey('submit'),
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: _selectedRating > 0 ? _submitRating : null,
+                                  style: ElevatedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(vertical: 16),
+                                    backgroundColor: const Color(0xFF0F172A),
+                                    disabledBackgroundColor: const Color(0xFFE2E8F0),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    elevation: 0,
+                                  ),
+                                  child: const Text(
+                                    'Submit Review',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
           

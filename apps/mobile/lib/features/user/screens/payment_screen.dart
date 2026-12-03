@@ -340,11 +340,17 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
 
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (_paymentFailed) _buildPaymentFailedState(),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: Builder(
+                        builder: (context) {
+                          final isWide = MediaQuery.of(context).size.width >= 860;
+                          final leftBillColumn = Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (_paymentFailed) _buildPaymentFailedState(),
 
                       // Total Amount Card
                       Center(
@@ -559,30 +565,61 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                         ),
                       ),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+                            ],
+                          );
 
-                      // Payment methods header
-                      Text(
-                        'Select Payment Method',
-                        style: UserAppTheme.heading(
-                          size: 15,
-                          weight: FontWeight.bold,
-                          color: UserAppTheme.textPrimary,
-                        ),
+                          final rightPaymentColumn = Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Select Payment Method',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF0F172A),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              _buildPaymentMethodTile('UPI (GPay / PhonePe / Paytm)', Icons.account_balance_rounded, 'upi'),
+                              if (_paymentMethod == 'upi') _buildUpiAppsRow(),
+                              const SizedBox(height: 12),
+                              _buildPaymentMethodTile('Credit/Debit Card', Icons.credit_card_rounded, 'card'),
+                              const SizedBox(height: 12),
+                              _buildPaymentMethodTile('Net Banking / Wallet', Icons.account_balance_wallet_rounded, 'wallet'),
+                              const SizedBox(height: 12),
+                              _buildPaymentMethodTile('Cash After Service', Icons.money_rounded, 'cash'),
+                              const SizedBox(height: 24),
+                            ],
+                          );
+
+                          if (isWide) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 90),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(flex: 5, child: leftBillColumn),
+                                  const SizedBox(width: 28),
+                                  Expanded(flex: 5, child: rightPaymentColumn),
+                                ],
+                              ),
+                            );
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 90),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                leftBillColumn,
+                                const SizedBox(height: 8),
+                                rightPaymentColumn,
+                              ],
+                            ),
+                          );
+                        },
                       ),
-                      const SizedBox(height: 14),
-
-                      _buildPaymentMethodTile('UPI (GPay / PhonePe / Paytm)', Icons.account_balance_rounded, 'upi'),
-                      if (_paymentMethod == 'upi') _buildUpiAppsRow(),
-                      const SizedBox(height: 12),
-                      _buildPaymentMethodTile('Credit/Debit Card', Icons.credit_card_rounded, 'card'),
-                      const SizedBox(height: 12),
-                      _buildPaymentMethodTile('Net Banking / Wallet', Icons.account_balance_wallet_rounded, 'wallet'),
-                      const SizedBox(height: 12),
-                      _buildPaymentMethodTile('Cash After Service', Icons.money_rounded, 'cash'),
-
-                      const SizedBox(height: 24),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -606,58 +643,60 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                   )
                 ],
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    child: _paymentSuccessful
-                        ? Container(
-                            key: const ValueKey('success'),
-                            height: UserAppTheme.buttonHeight,
-                            decoration: BoxDecoration(
-                              gradient: UserAppTheme.successGradient,
-                              borderRadius: UserAppTheme.buttonBorderRadius,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: UserAppTheme.successGreen.withValues(alpha: 0.2),
-                                  blurRadius: 15,
-                                  offset: const Offset(0, 4),
-                                )
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 20),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Payment Done!',
-                                  style: UserAppTheme.body(
-                                    color: Colors.white,
-                                    weight: FontWeight.bold,
-                                    size: 15,
-                                  ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        child: _paymentSuccessful
+                            ? Container(
+                                key: const ValueKey('success'),
+                                height: UserAppTheme.buttonHeight,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF059669),
+                                  borderRadius: UserAppTheme.buttonBorderRadius,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF059669).withValues(alpha: 0.25),
+                                      blurRadius: 15,
+                                      offset: const Offset(0, 4),
+                                    )
+                                  ],
                                 ),
-                              ],
-                            ),
-                          )
-                        : Container(
-                            height: UserAppTheme.buttonHeight,
-                            decoration: BoxDecoration(
-                              gradient: _isProcessing ? null : UserAppTheme.primaryGradient,
-                              color: _isProcessing ? UserAppTheme.divider : null,
-                              borderRadius: UserAppTheme.buttonBorderRadius,
-                              boxShadow: _isProcessing
-                                  ? []
-                                  : [
-                                      BoxShadow(
-                                        color: UserAppTheme.primaryBlue.withValues(alpha: 0.2),
-                                        blurRadius: 15,
-                                        offset: const Offset(0, 4),
-                                      )
-                                    ],
-                            ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 20),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Payment Done!',
+                                      style: UserAppTheme.body(
+                                        color: Colors.white,
+                                        weight: FontWeight.bold,
+                                        size: 15,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : Container(
+                                height: UserAppTheme.buttonHeight,
+                                decoration: BoxDecoration(
+                                  color: _isProcessing ? UserAppTheme.divider : const Color(0xFF0F172A),
+                                  borderRadius: UserAppTheme.buttonBorderRadius,
+                                  boxShadow: _isProcessing
+                                      ? []
+                                      : const [
+                                          BoxShadow(
+                                            color: Color(0x260F172A),
+                                            blurRadius: 15,
+                                            offset: Offset(0, 4),
+                                          )
+                                        ],
+                                ),
                             child: ElevatedButton(
                               key: const ValueKey('pay_btn'),
                               onPressed: _isProcessing ? null : _startPayment,
@@ -708,6 +747,8 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                   ),
                 ],
               ),
+            ),
+            ),
             ),
           ),
           
@@ -871,7 +912,9 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
 
   Widget _buildPaymentMethodTile(String title, IconData icon, String value) {
     final isSelected = _paymentMethod == value;
-    return GestureDetector(
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
       onTap: () {
         JugaadHaptics.light();
         setState(() => _paymentMethod = value);
@@ -879,18 +922,18 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: isSelected ? UserAppTheme.primaryBlue.withValues(alpha: 0.04) : UserAppTheme.surface,
+          color: isSelected ? const Color(0xFFF8FAFC) : UserAppTheme.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected ? UserAppTheme.primaryBlue : UserAppTheme.divider,
+            color: isSelected ? const Color(0xFF0F172A) : UserAppTheme.divider,
             width: isSelected ? 1.5 : 1.0,
           ),
           boxShadow: isSelected
-              ? [
+              ? const [
                   BoxShadow(
-                    color: UserAppTheme.primaryBlue.withValues(alpha: 0.05),
+                    color: Color(0x0D0F172A),
                     blurRadius: 8,
-                    offset: const Offset(0, 2),
+                    offset: Offset(0, 2),
                   )
                 ]
               : null,
@@ -901,13 +944,13 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? UserAppTheme.primaryBlue.withValues(alpha: 0.1)
+                    ? const Color(0xFF0F172A)
                     : UserAppTheme.background,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 icon,
-                color: isSelected ? UserAppTheme.primaryBlue : UserAppTheme.textSecondary,
+                color: isSelected ? Colors.white : UserAppTheme.textSecondary,
                 size: 20,
               ),
             ),
@@ -918,17 +961,18 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                 style: UserAppTheme.body(
                   size: 14,
                   weight: isSelected ? FontWeight.bold : FontWeight.w600,
-                  color: isSelected ? UserAppTheme.primaryBlue : UserAppTheme.textPrimary,
+                  color: isSelected ? const Color(0xFF0F172A) : UserAppTheme.textPrimary,
                 ),
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check_circle_rounded, color: UserAppTheme.primaryBlue, size: 22)
+              const Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 22)
             else
               Icon(Icons.radio_button_off_rounded, color: UserAppTheme.textSecondary.withValues(alpha: 0.5), size: 22),
           ],
         ),
       ),
+    ),
     );
   }
 
