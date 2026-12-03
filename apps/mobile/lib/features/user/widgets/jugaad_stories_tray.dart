@@ -927,130 +927,23 @@ class _FullScreenVideoDiagnosisPlayerState extends State<_FullScreenVideoDiagnos
                       : null,
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(isWide ? 28 : 0),
-                  child: Stack(
-                    fit: StackFit.expand,
+                  borderRadius: BorderRadius.circular(isWide ? 24 : 0),
+                  child: Column(
                     children: [
-                      // Video Canvas (fills frame edge-to-edge cleanly)
-                      if (_hasError)
-                        GestureDetector(
-                          onTap: _initVideo,
-                          behavior: HitTestBehavior.opaque,
-                          child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.play_circle_outline_rounded, color: item.gradientStart, size: 56),
-                                const SizedBox(height: 12),
-                                Text(
-                                  item.title,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Tap to retry video',
-                                  style: GoogleFonts.inter(
-                                    color: Colors.white.withValues(alpha: 0.65),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      else if (!_isInitialized || _controller == null)
-                        Center(
-                          child: CircularProgressIndicator(
-                            strokeWidth: 3,
-                            color: item.gradientStart,
-                          ),
-                        )
-                      else
-                        GestureDetector(
-                          onTap: _togglePlayPause,
-                          child: FittedBox(
-                            fit: BoxFit.cover,
-                            clipBehavior: Clip.hardEdge,
-                            child: SizedBox(
-                              width: _controller!.value.size.width > 0
-                                  ? _controller!.value.size.width
-                                  : 1080,
-                              height: _controller!.value.size.height > 0
-                                  ? _controller!.value.size.height
-                                  : 1920,
-                              child: VideoPlayer(_controller!),
-                            ),
+                      // 1. Clean Top Header Bar (never overlaps video captions)
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF0F172A),
+                          border: Border(
+                            bottom: BorderSide(color: Color(0x1FFFFFFF)),
                           ),
                         ),
-
-                      // Top & Bottom Gradient Scrims for Contrast
-                      IgnorePointer(
-                        child: Column(
-                          children: [
-                            Container(
-                              height: 120,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.black.withValues(alpha: 0.72),
-                                    Colors.transparent,
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const Spacer(),
-                            Container(
-                              height: 170,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                  colors: [
-                                    Colors.black.withValues(alpha: 0.85),
-                                    Colors.transparent,
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Center Pause Play Button Overlay
-                      if (_isInitialized && _controller != null && !_controller!.value.isPlaying)
-                        Center(
-                          child: GestureDetector(
-                            onTap: _togglePlayPause,
-                            child: Container(
-                              width: 72,
-                              height: 72,
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.55),
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
-                              ),
-                              child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 42),
-                            ),
-                          ),
-                        ),
-
-                      // Floating Glassmorphic Top Bar
-                      Positioned(
-                        top: 14,
-                        left: 14,
-                        right: 14,
                         child: Row(
                           children: [
                             Container(
-                              width: 40,
-                              height: 40,
+                              width: 38,
+                              height: 38,
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [item.gradientStart, item.gradientEnd],
@@ -1058,7 +951,7 @@ class _FullScreenVideoDiagnosisPlayerState extends State<_FullScreenVideoDiagnos
                                 shape: BoxShape.circle,
                               ),
                               alignment: Alignment.center,
-                              child: Icon(item.icon, color: Colors.white, size: 20),
+                              child: Icon(item.icon, color: Colors.white, size: 19),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -1083,7 +976,7 @@ class _FullScreenVideoDiagnosisPlayerState extends State<_FullScreenVideoDiagnos
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.18),
+                                          color: Colors.white.withValues(alpha: 0.16),
                                           borderRadius: BorderRadius.circular(6),
                                         ),
                                         child: Text(
@@ -1101,7 +994,7 @@ class _FullScreenVideoDiagnosisPlayerState extends State<_FullScreenVideoDiagnos
                                     item.category,
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 11.5,
-                                      color: Colors.white.withValues(alpha: 0.8),
+                                      color: Colors.white.withValues(alpha: 0.78),
                                       fontWeight: FontWeight.w600,
                                     ),
                                     maxLines: 1,
@@ -1111,55 +1004,154 @@ class _FullScreenVideoDiagnosisPlayerState extends State<_FullScreenVideoDiagnos
                               ),
                             ),
                             const SizedBox(width: 8),
-                            GestureDetector(
-                              onTap: _toggleMute,
-                              child: Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.45),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-                                ),
-                                child: Icon(
-                                  _isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                                  color: Colors.white,
-                                  size: 18,
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: _toggleMute,
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.10),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                                  ),
+                                  child: Icon(
+                                    _isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
-                            GestureDetector(
-                              onTap: () {
-                                HapticFeedback.lightImpact();
-                                Navigator.pop(context);
-                              },
-                              child: Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.45),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  HapticFeedback.lightImpact();
+                                  Navigator.pop(context);
+                                },
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.10),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                                  ),
+                                  child: const Icon(Icons.close_rounded, color: Colors.white, size: 19),
                                 ),
-                                child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
                               ),
                             ),
                           ],
                         ),
                       ),
 
-                      // Floating Bottom Scrubber + Book Verified Technician CTA
-                      Positioned(
-                        left: 16,
-                        right: 16,
-                        bottom: 18,
+                      // 2. Uncropped Video Stage (exact aspect ratio, zero clipping)
+                      Expanded(
+                        child: Container(
+                          color: Colors.black,
+                          width: double.infinity,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              if (_hasError)
+                                GestureDetector(
+                                  onTap: _initVideo,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.play_circle_outline_rounded, color: item.gradientStart, size: 56),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          item.title,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            color: Colors.white,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Tap to retry video',
+                                          style: GoogleFonts.inter(
+                                            color: Colors.white.withValues(alpha: 0.65),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              else if (!_isInitialized || _controller == null)
+                                Center(
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 3,
+                                    color: item.gradientStart,
+                                  ),
+                                )
+                              else
+                                MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: GestureDetector(
+                                    onTap: _togglePlayPause,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Center(
+                                      child: AspectRatio(
+                                        aspectRatio: _controller!.value.aspectRatio > 0
+                                            ? _controller!.value.aspectRatio
+                                            : 9 / 16,
+                                        child: VideoPlayer(_controller!),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                              if (_isInitialized && _controller != null && !_controller!.value.isPlaying)
+                                Center(
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: GestureDetector(
+                                      onTap: _togglePlayPause,
+                                      child: Container(
+                                        width: 68,
+                                        height: 68,
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withValues(alpha: 0.60),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                              color: Colors.white.withValues(alpha: 0.35), width: 1.5),
+                                        ),
+                                        child: const Icon(Icons.play_arrow_rounded,
+                                            color: Colors.white, size: 40),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      // 3. Clean Bottom Scrubber + CTA Footer (never covers video subtitles)
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF0F172A),
+                          border: Border(
+                            top: BorderSide(color: Color(0x1FFFFFFF)),
+                          ),
+                        ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (_isInitialized && _controller != null)
                               Padding(
-                                padding: const EdgeInsets.only(bottom: 14),
+                                padding: const EdgeInsets.only(bottom: 12),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(4),
                                   child: VideoProgressIndicator(
@@ -1176,7 +1168,7 @@ class _FullScreenVideoDiagnosisPlayerState extends State<_FullScreenVideoDiagnos
                               ),
                             SizedBox(
                               width: double.infinity,
-                              height: 50,
+                              height: 48,
                               child: ElevatedButton.icon(
                                 onPressed: () {
                                   HapticFeedback.mediumImpact();
@@ -1194,9 +1186,8 @@ class _FullScreenVideoDiagnosisPlayerState extends State<_FullScreenVideoDiagnos
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: item.gradientStart,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                  elevation: 4,
-                                  shadowColor: item.gradientStart.withValues(alpha: 0.5),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                  elevation: 0,
                                 ),
                               ),
                             ),
