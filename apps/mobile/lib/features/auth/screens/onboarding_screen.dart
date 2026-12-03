@@ -72,10 +72,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isWide = MediaQuery.of(context).size.width >= 800;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF8FAFC),
       body: SafeArea(
-        child: Column(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: isWide ? 820 : double.infinity),
+            child: Container(
+              margin: isWide ? const EdgeInsets.symmetric(horizontal: 24, vertical: 32) : EdgeInsets.zero,
+              decoration: isWide
+                  ? BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x0A0F172A),
+                          blurRadius: 24,
+                          offset: Offset(0, 10),
+                        ),
+                      ],
+                    )
+                  : null,
+              child: Column(
           children: [
             // Top branding
             Padding(
@@ -83,17 +104,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  RichText(
-                    text: const TextSpan(
-                      style: TextStyle(
-                        fontFamily: 'Nunito',
-                        fontWeight: FontWeight.w900,
-                        fontSize: 22,
-                        letterSpacing: 0.5,
-                      ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F172A),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        TextSpan(text: 'JUG', style: TextStyle(color: AppColors.primary)),
-                        TextSpan(text: 'AAD', style: TextStyle(color: Color(0xFFF25C05))),
+                        Icon(Icons.flash_on_rounded, color: Color(0xFF10B981), size: 16),
+                        SizedBox(width: 4),
+                        Text(
+                          'JUGAAD',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -106,7 +136,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: Text(
                         'Skip',
                         style: AppTextStyles.bodyMedium(
-                          color: AppColors.textSecondary,
+                          color: const Color(0xFF64748B),
                           weight: FontWeight.bold,
                         ),
                       ),
@@ -168,6 +198,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
           ],
+        ),
+            ),
+          ),
         ),
       ),
     );
