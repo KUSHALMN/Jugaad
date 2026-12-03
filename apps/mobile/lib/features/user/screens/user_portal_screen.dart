@@ -228,9 +228,13 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
           ),
           body: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
-                const SizedBox(height: 12),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Builder(
+                  builder: (context) {
+                    final isWide = MediaQuery.of(context).size.width >= 880;
+                    final leftCards = <Widget>[
 
                 // Redesigned Profile Hero Card
                 Padding(
@@ -723,8 +727,8 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 20),
+                    ];
+                    final rightCards = <Widget>[
 
                 // My Bookings Section
                 Padding(
@@ -1028,8 +1032,33 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 48),
-              ],
+                const SizedBox(height: 24),
+                    ];
+                    if (isWide) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 5, child: Column(children: leftCards)),
+                            const SizedBox(width: 12),
+                            Expanded(flex: 6, child: Column(children: rightCards)),
+                          ],
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: [
+                        const SizedBox(height: 12),
+                        ...leftCards,
+                        const SizedBox(height: 20),
+                        ...rightCards,
+                        const SizedBox(height: 48),
+                      ],
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         );
