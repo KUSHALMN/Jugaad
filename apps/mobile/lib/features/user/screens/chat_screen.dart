@@ -125,7 +125,11 @@ class _ChatScreenState extends State<ChatScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         final path = GoRouterState.of(context).uri.path;
-        if (path.contains('/worker/')) {
+        if (path.startsWith('/user/')) {
+          setState(() {
+            _isWorker = false;
+          });
+        } else if (path.startsWith('/worker/')) {
           setState(() {
             _isWorker = true;
           });
@@ -1301,7 +1305,12 @@ class _ChatScreenState extends State<ChatScreen> {
                 icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF0F172A)),
                 onPressed: () {
                   HapticFeedback.lightImpact();
-                  if (_isWorker) {
+                  final path = GoRouterState.of(context).uri.path;
+                  final isWorkerRoute =
+                      path.startsWith('/worker/') || (_isWorker && !path.startsWith('/user/'));
+                  if (context.canPop()) {
+                    context.pop();
+                  } else if (isWorkerRoute) {
                     context.go('/worker/active?job_id=${session.id}');
                   } else {
                     context.go('/user/chat');

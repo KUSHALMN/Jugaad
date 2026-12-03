@@ -1421,210 +1421,13 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
     );
   }
 
-  void _openProofLightbox(String title, String imageUrl, String badgeText, Color badgeColor) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: const Color(0xFF0F172A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        clipBehavior: Clip.antiAlias,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 10, 14),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: badgeColor,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        badgeText,
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      icon: const Icon(Icons.close_rounded, color: Colors.white70),
-                    ),
-                  ],
-                ),
-              ),
-              AspectRatio(
-                aspectRatio: 16 / 10,
-                child: _buildProofImage(imageUrl),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    const Icon(Icons.verified_user_rounded, color: Color(0xFF10B981), size: 16),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Jugaad Anti-Dispute Shield • GPS & Timestamp Watermarked',
-                        style: GoogleFonts.inter(color: Colors.white70, fontSize: 12),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProofImage(String pathOrUrl) {
-    Widget fallback() => Container(
-          color: const Color(0xFFF1F5F9),
-          alignment: Alignment.center,
-          child: const Icon(Icons.image_outlined, color: Color(0xFF94A3B8), size: 32),
-        );
-    if (pathOrUrl.startsWith('assets/')) {
-      return Image.asset(pathOrUrl, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback());
-    }
-    return Image.network(pathOrUrl, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback());
-  }
-
   Widget _buildProofOfWorkCard() {
     final actualBefore = _jobData?['before_photo_url'] as String?;
     final actualAfter = _jobData?['after_photo_url'] as String?;
     final isDemo = actualBefore == null && actualAfter == null;
 
-    final beforeUrl = actualBefore ?? 'assets/images/shop_electrician.jpg';
-    final afterUrl = actualAfter ?? 'assets/images/service_electrician.jpg';
     final rawId = (_jobData?['id']?.toString() ?? 'JGD8492').replaceAll('-', '');
     final certCode = rawId.length >= 6 ? rawId.substring(0, 6).toUpperCase() : rawId.toUpperCase();
-    final isWide = MediaQuery.of(context).size.width >= 720;
-
-    final checklist = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFA7F3D0)),
-              ),
-              child: const Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 18),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Anti-Dispute Shield',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF0F172A),
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  Text(
-                    'CERT #$certCode • Tamper-proof audit',
-                    style: GoogleFonts.inter(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF64748B),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: const Color(0xFFA7F3D0)),
-              ),
-              child: Text(
-                isDemo ? 'SAMPLE AUDIT' : '7-DAY COVER',
-                style: GoogleFonts.plusJakartaSans(
-                  color: const Color(0xFF059669),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.3,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        const _ProofChecklistRow(text: 'Before & After work photos locked'),
-        const SizedBox(height: 8),
-        const _ProofChecklistRow(text: 'GPS coordinates & timestamp stamped'),
-        const SizedBox(height: 8),
-        const _ProofChecklistRow(text: 'Backed by 7-day Jugaad service warranty'),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: OutlinedButton.icon(
-                onPressed: () => _openProofLightbox(
-                  'Completed Work Proof',
-                  afterUrl,
-                  'AFTER • VERIFIED',
-                  const Color(0xFF059669),
-                ),
-                icon: const Icon(Icons.zoom_out_map_rounded, size: 15),
-                label: Text(
-                  'Inspect Fullscreen',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF0F172A),
-                  side: const BorderSide(color: Color(0xFFE2E8F0)),
-                  backgroundColor: const Color(0xFFF8FAFC),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-
-    final compareBox = _BeforeAfterCompareBox(
-      beforeWidget: _buildProofImage(beforeUrl),
-      afterWidget: _buildProofImage(afterUrl),
-      onInspectAfter: () => _openProofLightbox(
-        'Completed Work Proof',
-        afterUrl,
-        'AFTER • VERIFIED',
-        const Color(0xFF059669),
-      ),
-    );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -1641,23 +1444,92 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
           ),
         ],
       ),
-      child: isWide
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(flex: 5, child: compareBox),
-                const SizedBox(width: 22),
-                Expanded(flex: 5, child: checklist),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                checklist,
-                const SizedBox(height: 14),
-                compareBox,
-              ],
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                ),
+                child: const Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Anti-Dispute Shield',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF0F172A),
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    Text(
+                      'CERT #$certCode • Tamper-proof digital audit',
+                      style: GoogleFonts.inter(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                ),
+                child: Text(
+                  isDemo ? '7-DAY COVER' : 'VERIFIED SEAL',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: const Color(0xFF059669),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const _ProofChecklistRow(text: 'Job milestones & completion digitally verified'),
+          const SizedBox(height: 8),
+          const _ProofChecklistRow(text: 'GPS coordinates & timestamp watermarked'),
+          const SizedBox(height: 8),
+          const _ProofChecklistRow(text: 'Backed by 7-day Jugaad service warranty'),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const Icon(Icons.lock_outline_rounded, size: 14, color: Color(0xFF059669)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Issued by Jugaad Trust & Safety • Tamper-proof record',
+                  style: GoogleFonts.inter(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
