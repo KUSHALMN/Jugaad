@@ -103,6 +103,22 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
   late AnimationController _assignedBgController;  // 600ms, forward on init
 
   bool _isActioning = false;
+  String? _selectedCity;
+
+  String get _activeCity {
+    if (_selectedCity != null && _selectedCity!.trim().isNotEmpty) {
+      return _selectedCity!;
+    }
+    final rawCity = (_jobData['city'] as String? ?? '').trim();
+    if (rawCity.isNotEmpty) return rawCity;
+    final addr = (_jobData['address'] as String? ?? '').toLowerCase();
+    if (addr.contains('bengalur') || addr.contains('bangalor')) return 'Bengaluru';
+    if (addr.contains('mandya')) return 'Mandya';
+    if (addr.contains('hassan')) return 'Hassan';
+    if (addr.contains('mangalur')) return 'Mangaluru';
+    if (addr.contains('hubballi') || addr.contains('hubli')) return 'Hubballi';
+    return 'Mysuru';
+  }
   DateTime? _lastBackgroundTime;
 
   @override
@@ -297,16 +313,22 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         '';
 
     setState(() => _isLoadingTopRated = true);
+    final activeCity = _activeCity;
     try {
       final workers = await SupabaseService().fetchTopRatedWorkersByCategory(
         category: skill,
+        city: activeCity,
         limit: 8,
       );
       if (mounted) {
         setState(() {
           _topRatedWorkers = workers.isNotEmpty
               ? workers
-              : SupabaseService.getMysoreFallbackWorkers(category: skill, limit: 8);
+              : SupabaseService.getFallbackWorkersByCity(
+                  city: activeCity,
+                  category: skill,
+                  limit: 8,
+                );
           _isLoadingTopRated = false;
         });
       }
@@ -314,7 +336,11 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
       print('[MATCHING] Error fetching top rated fallback workers: $e');
       if (mounted) {
         setState(() {
-          _topRatedWorkers = SupabaseService.getMysoreFallbackWorkers(category: skill, limit: 8);
+          _topRatedWorkers = SupabaseService.getFallbackWorkersByCity(
+            city: activeCity,
+            category: skill,
+            limit: 8,
+          );
           _isLoadingTopRated = false;
         });
       }
@@ -1423,7 +1449,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         _jobData['title'] as String? ??
         'Service';
 
-    final jobCity = _jobData['city'] as String? ?? 'Mysuru';
+    final jobCity = _activeCity;
 
     return Container(
       color: const Color(0xFFF8FAFC), // Crisp light page background matching mockup
@@ -1497,37 +1523,57 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                       ),
                     ),
 
-                    // Location Pill (Mysuru ∨)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
+                    // Interactive Location Pill (Mysuru / Bengaluru / etc.)
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: PopupMenuButton<String>(
+                        onSelected: (city) {
+                          if (city == _activeCity) return;
+                          HapticFeedback.lightImpact();
+                          setState(() => _selectedCity = city);
+                          _fetchTopRatedFallbackWorkers();
+                        },
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(value: 'Mysuru', child: Text('Mysuru')),
+                          PopupMenuItem(value: 'Bengaluru', child: Text('Bengaluru')),
+                          PopupMenuItem(value: 'Mandya', child: Text('Mandya')),
+                          PopupMenuItem(value: 'Hassan', child: Text('Hassan')),
+                          PopupMenuItem(value: 'Mangaluru', child: Text('Mangaluru')),
+                          PopupMenuItem(value: 'Hubballi', child: Text('Hubballi')),
                         ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.location_on_rounded, color: Color(0xFF059669), size: 16),
-                          const SizedBox(width: 5),
-                          Text(
-                            jobCity,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF0F172A),
-                            ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.03),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 3),
-                          const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B), size: 18),
-                        ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.location_on_rounded, color: Color(0xFF059669), size: 16),
+                              const SizedBox(width: 5),
+                              Text(
+                                jobCity,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF0F172A),
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B), size: 18),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ],
