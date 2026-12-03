@@ -81,8 +81,8 @@ class CategoryMetadata {
         resolvedTitle = 'Pest Control Services';
       } else if (raw.contains('salon') || raw.contains('beauty') || raw.contains('hair')) {
         resolvedTitle = 'Salon & Grooming';
-      } else if (raw.contains('appliance') || raw.contains('fridge') || raw.contains('washing')) {
-        resolvedTitle = 'Appliance Repair';
+      } else if (raw.contains('refrigerator') || raw.contains('appliance') || raw.contains('fridge') || raw.contains('washing')) {
+        resolvedTitle = 'Refrigerator & Appliance Service';
       } else if (raw.contains('cctv') || raw.contains('security')) {
         resolvedTitle = 'CCTV & Security Systems';
       } else if (raw.contains('solar')) {
@@ -103,8 +103,10 @@ class CategoryMetadata {
 
     final resolvedServiceKey = '• $resolvedTitle Specialist';
 
-    // 2. Dynamic Image Resolution
-    if (customImageUrl != null && customImageUrl.trim().isNotEmpty && customImageUrl.startsWith('http')) {
+    // 2. Dynamic Image Resolution (prefer real local shop/trade photos over stock)
+    if (customImageUrl != null &&
+        customImageUrl.trim().isNotEmpty &&
+        (customImageUrl.startsWith('http') || customImageUrl.startsWith('assets/'))) {
       return CategoryMetadata(
         title: resolvedTitle,
         serviceKey: resolvedServiceKey,
@@ -112,18 +114,26 @@ class CategoryMetadata {
       );
     }
 
-    String resolvedImage = 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&auto=format&fit=crop&q=80';
+    String resolvedImage = 'assets/images/banner_tools_apple.jpg';
 
     if (raw.contains('ro') || raw.contains('water') || raw.contains('purifier')) {
-      resolvedImage = 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&auto=format&fit=crop&q=80';
+      resolvedImage = 'assets/images/shop_san_tech.jpg';
     } else if (raw.contains('electric')) {
-      resolvedImage = 'https://images.unsplash.com/photo-1621905251918-48416bd8575a?w=600&auto=format&fit=crop&q=80';
+      resolvedImage = 'assets/images/shop_electrician.jpg';
     } else if (raw.contains('plumb')) {
-      resolvedImage = 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=600&auto=format&fit=crop&q=80';
+      resolvedImage = 'assets/images/service_plumber.jpg';
     } else if (raw.contains('ac') || raw.contains('air_cond') || raw.contains('cool')) {
-      resolvedImage = 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=600&auto=format&fit=crop&q=80';
+      resolvedImage = 'assets/images/shop_ac_service.jpg';
+    } else if (raw.contains('refrigerator') || raw.contains('appliance') || raw.contains('fridge') || raw.contains('washing')) {
+      resolvedImage = 'assets/images/shop_fridge_repair.jpg';
+    } else if (raw.contains('laptop')) {
+      resolvedImage = 'assets/images/service_laptop.jpg';
+    } else if (raw.contains('phone') || raw.contains('mobile')) {
+      resolvedImage = 'assets/images/banner_tech_apple.jpg';
+    } else if (raw.contains('stove') || raw.contains('gas')) {
+      resolvedImage = 'assets/images/banner_stove_apple.jpg';
     } else if (raw.contains('carpent')) {
-      resolvedImage = 'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=600&auto=format&fit=crop&q=80';
+      resolvedImage = 'assets/images/banner_tools_apple.jpg';
     } else if (raw.contains('clean')) {
       resolvedImage = 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&auto=format&fit=crop&q=80';
     } else if (raw.contains('paint')) {
@@ -132,8 +142,6 @@ class CategoryMetadata {
       resolvedImage = 'https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=600&auto=format&fit=crop&q=80';
     } else if (raw.contains('salon') || raw.contains('beauty') || raw.contains('hair')) {
       resolvedImage = 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&auto=format&fit=crop&q=80';
-    } else if (raw.contains('appliance') || raw.contains('fridge') || raw.contains('washing')) {
-      resolvedImage = 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80';
     } else if (raw.contains('cctv') || raw.contains('security')) {
       resolvedImage = 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=600&auto=format&fit=crop&q=80';
     } else if (raw.contains('solar')) {

@@ -1856,8 +1856,8 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                       meta: categoryMeta,
                       iconData: iconData,
                       iconBg: iconBg,
-                      width: 150,
-                      height: 100,
+                      width: 168,
+                      height: 114,
                     ),
                     const SizedBox(width: 16),
 
@@ -2107,75 +2107,81 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            GestureDetector(
-                              onTap: _isActioning ? null : () => _directAssignWorker(worker),
-                              child: Container(
-                                height: 40,
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                decoration: BoxDecoration(
-                                  color: _isActioning ? const Color(0xFF94A3B8) : const Color(0xFF059669),
-                                  borderRadius: BorderRadius.circular(12),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF059669).withValues(alpha: 0.25),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                alignment: Alignment.center,
-                                child: _isActioning
-                                    ? const SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                                      )
-                                    : Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            'Book This Pro',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 15),
-                                        ],
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: _isActioning ? null : () => _directAssignWorker(worker),
+                                child: Container(
+                                  height: 40,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  decoration: BoxDecoration(
+                                    color: _isActioning ? const Color(0xFF94A3B8) : const Color(0xFF0F172A),
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x220F172A),
+                                        blurRadius: 8,
+                                        offset: Offset(0, 3),
                                       ),
+                                    ],
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: _isActioning
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                        )
+                                      : Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              'Book This Pro',
+                                              style: GoogleFonts.plusJakartaSans(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 15),
+                                          ],
+                                        ),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
 
                             // Heart button
-                            GestureDetector(
-                              onTap: () {
-                                HapticFeedback.lightImpact();
-                                setState(() {
-                                  if (isFav) {
-                                    _favoriteWorkerIds.remove(workerId);
-                                  } else {
-                                    _favoriteWorkerIds.add(workerId);
-                                  }
-                                });
-                              },
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                                ),
-                                alignment: Alignment.center,
-                                child: Icon(
-                                  isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                  color: isFav ? const Color(0xFFEF4444) : const Color(0xFF64748B),
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  HapticFeedback.lightImpact();
+                                  setState(() {
+                                    if (isFav) {
+                                      _favoriteWorkerIds.remove(workerId);
+                                    } else {
+                                      _favoriteWorkerIds.add(workerId);
+                                    }
+                                  });
+                                },
+                                child: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                    color: isFav ? const Color(0xFFEF4444) : const Color(0xFF64748B),
                                   size: 18,
                                 ),
                               ),
+                            ),
                             ),
                           ],
                         ),
@@ -2445,15 +2451,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.network(
-              meta.imageUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(
-                color: const Color(0xFFF1F5F9),
-                alignment: Alignment.center,
-                child: const Icon(Icons.build_circle_rounded, color: Color(0xFF94A3B8), size: 32),
-              ),
-            ),
+            _buildResolvedShopImage(meta.imageUrl),
             // Bottom-left circular floating category badge
             Positioned(
               bottom: 6,
@@ -3317,6 +3315,26 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
   }
 
   // ── CATEGORY SHOWCASE IMAGE ─────────────────────────────────
+  Widget _buildResolvedShopImage(String pathOrUrl) {
+    Widget fallback() => Container(
+          color: const Color(0xFFF1F5F9),
+          alignment: Alignment.center,
+          child: const Icon(Icons.build_circle_rounded, color: Color(0xFF94A3B8), size: 34),
+        );
+    if (pathOrUrl.startsWith('assets/')) {
+      return Image.asset(
+        pathOrUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback(),
+      );
+    }
+    return Image.network(
+      pathOrUrl,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => fallback(),
+    );
+  }
+
   Widget _buildCategoryShowcaseImage(CategoryMetadata meta) {
     return Container(
       height: 108,
@@ -3333,15 +3351,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(13),
-        child: Image.network(
-          meta.imageUrl,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => Container(
-            color: const Color(0xFFF1F5F9),
-            alignment: Alignment.center,
-            child: const Icon(Icons.build_circle_rounded, color: Color(0xFF94A3B8), size: 36),
-          ),
-        ),
+        child: _buildResolvedShopImage(meta.imageUrl),
       ),
     );
   }
