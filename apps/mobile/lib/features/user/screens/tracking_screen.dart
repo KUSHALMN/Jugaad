@@ -1472,13 +1472,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
               ),
               AspectRatio(
                 aspectRatio: 16 / 10,
-                child: Image.network(
-                  imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => const Center(
-                    child: Icon(Icons.broken_image_rounded, color: Colors.white38, size: 48),
-                  ),
-                ),
+                child: _buildProofImage(imageUrl),
               ),
               Padding(
                 padding: const EdgeInsets.all(14),
@@ -1502,273 +1496,168 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
     );
   }
 
+  Widget _buildProofImage(String pathOrUrl) {
+    Widget fallback() => Container(
+          color: const Color(0xFFF1F5F9),
+          alignment: Alignment.center,
+          child: const Icon(Icons.image_outlined, color: Color(0xFF94A3B8), size: 32),
+        );
+    if (pathOrUrl.startsWith('assets/')) {
+      return Image.asset(pathOrUrl, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback());
+    }
+    return Image.network(pathOrUrl, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback());
+  }
+
   Widget _buildProofOfWorkCard() {
     final actualBefore = _jobData?['before_photo_url'] as String?;
     final actualAfter = _jobData?['after_photo_url'] as String?;
     final isDemo = actualBefore == null && actualAfter == null;
 
-    final beforeUrl = actualBefore ??
-        'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=900&auto=format&fit=crop&q=80';
-    final afterUrl = actualAfter ??
-        'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=900&auto=format&fit=crop&q=80';
+    final beforeUrl = actualBefore ?? 'assets/images/shop_electrician.jpg';
+    final afterUrl = actualAfter ?? 'assets/images/service_electrician.jpg';
     final rawId = (_jobData?['id']?.toString() ?? 'JGD8492').replaceAll('-', '');
     final certCode = rawId.length >= 6 ? rawId.substring(0, 6).toUpperCase() : rawId.toUpperCase();
+    final isWide = MediaQuery.of(context).size.width >= 720;
+
+    final checklist = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: const Color(0xFFECFDF5),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFA7F3D0)),
+              ),
+              child: const Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 18),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Anti-Dispute Shield',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF0F172A),
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  Text(
+                    'CERT #$certCode • Tamper-proof audit',
+                    style: GoogleFonts.inter(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFECFDF5),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: const Color(0xFFA7F3D0)),
+              ),
+              child: Text(
+                isDemo ? 'SAMPLE AUDIT' : '7-DAY COVER',
+                style: GoogleFonts.plusJakartaSans(
+                  color: const Color(0xFF059669),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        const _ProofChecklistRow(text: 'Before & After work photos locked'),
+        const SizedBox(height: 8),
+        const _ProofChecklistRow(text: 'GPS coordinates & timestamp stamped'),
+        const SizedBox(height: 8),
+        const _ProofChecklistRow(text: 'Backed by 7-day Jugaad service warranty'),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: OutlinedButton.icon(
+                onPressed: () => _openProofLightbox(
+                  'Completed Work Proof',
+                  afterUrl,
+                  'AFTER • VERIFIED',
+                  const Color(0xFF059669),
+                ),
+                icon: const Icon(Icons.zoom_out_map_rounded, size: 15),
+                label: Text(
+                  'Inspect Fullscreen',
+                  style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF0F172A),
+                  side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  backgroundColor: const Color(0xFFF8FAFC),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final compareBox = _BeforeAfterCompareBox(
+      beforeWidget: _buildProofImage(beforeUrl),
+      afterWidget: _buildProofImage(afterUrl),
+      onInspectAfter: () => _openProofLightbox(
+        'Completed Work Proof',
+        afterUrl,
+        'AFTER • VERIFIED',
+        const Color(0xFF059669),
+      ),
+    );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0A0F172A),
-            blurRadius: 18,
+            color: Color(0x080F172A),
+            blurRadius: 16,
             offset: Offset(0, 6),
           ),
         ],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Top Certificate Banner
-          Container(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-            child: Row(
+      child: isWide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.45)),
-                  ),
-                  child: const Icon(Icons.verified_user_rounded, color: Color(0xFF10B981), size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Anti-Dispute Shield Certificate',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Tamper-proof Before & After work audit • CERT #$certCode',
-                        style: GoogleFonts.inter(
-                          fontSize: 11.5,
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF059669),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.verified_rounded, color: Colors.white, size: 13),
-                      const SizedBox(width: 4),
-                      Text(
-                        isDemo ? 'SAMPLE CERT' : 'VERIFIED SEAL',
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                Expanded(flex: 5, child: compareBox),
+                const SizedBox(width: 22),
+                Expanded(flex: 5, child: checklist),
               ],
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
+            )
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Metadata Trust Chips
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: const [
-                    _ProofMetaChip(icon: Icons.gps_fixed_rounded, label: 'GPS Stamped'),
-                    _ProofMetaChip(icon: Icons.schedule_rounded, label: 'Timestamp Locked'),
-                    _ProofMetaChip(icon: Icons.shield_outlined, label: '7-Day Dispute Cover'),
-                  ],
-                ),
+                checklist,
                 const SizedBox(height: 14),
-
-                // Before & After Photo Evidence Cards
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildEvidenceTile(
-                        title: 'Before Work Photo',
-                        badge: 'BEFORE',
-                        badgeColor: const Color(0xFF0F172A),
-                        caption: 'Initial site check • Tap to inspect',
-                        imageUrl: beforeUrl,
-                        borderColor: const Color(0xFFE2E8F0),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildEvidenceTile(
-                        title: 'Completed Fixture',
-                        badge: 'AFTER • VERIFIED',
-                        badgeColor: const Color(0xFF059669),
-                        caption: 'Work verified • Tap to inspect',
-                        imageUrl: afterUrl,
-                        borderColor: const Color(0xFFA7F3D0),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 14),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    const Icon(Icons.lock_outline_rounded, size: 14, color: Color(0xFF059669)),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Issued by Jugaad Trust & Safety • Photos locked against tampering',
-                        style: GoogleFonts.inter(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF64748B),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                compareBox,
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEvidenceTile({
-    required String title,
-    required String badge,
-    required Color badgeColor,
-    required String caption,
-    required String imageUrl,
-    required Color borderColor,
-  }) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: () => _openProofLightbox(title, imageUrl, badge, badgeColor),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: borderColor, width: 1.3),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: AspectRatio(
-            aspectRatio: 16 / 10,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.network(
-                  imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    color: const Color(0xFFF1F5F9),
-                    child: const Icon(Icons.image_outlined, color: Color(0xFF94A3B8)),
-                  ),
-                ),
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.25),
-                        Colors.transparent,
-                        Colors.black.withValues(alpha: 0.72),
-                      ],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 10,
-                  left: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: badgeColor,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      badge,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: 10,
-                  left: 10,
-                  right: 10,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          caption,
-                          style: GoogleFonts.inter(
-                            color: Colors.white,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const Icon(Icons.zoom_in_rounded, color: Colors.white, size: 16),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -2566,36 +2455,255 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
   }
 }
 
-class _ProofMetaChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _ProofMetaChip({required this.icon, required this.label});
+class _ProofChecklistRow extends StatelessWidget {
+  final String text;
+  const _ProofChecklistRow({required this.text});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: const Color(0xFF059669)),
-          const SizedBox(width: 5),
-          Text(
-            label,
+    return Row(
+      children: [
+        const Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF059669)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
             style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
               color: const Color(0xFF334155),
             ),
           ),
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+class _BeforeAfterCompareBox extends StatefulWidget {
+  final Widget beforeWidget;
+  final Widget afterWidget;
+  final VoidCallback onInspectAfter;
+
+  const _BeforeAfterCompareBox({
+    required this.beforeWidget,
+    required this.afterWidget,
+    required this.onInspectAfter,
+  });
+
+  @override
+  State<_BeforeAfterCompareBox> createState() => _BeforeAfterCompareBoxState();
+}
+
+class _BeforeAfterCompareBoxState extends State<_BeforeAfterCompareBox> {
+  double _split = 0.5; // 0.0 = full After, 1.0 = full Before, 0.5 = Split
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 16 / 10,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final handleX = (width * _split).clamp(0.0, width);
+
+          return Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: GestureDetector(
+              onHorizontalDragUpdate: (details) {
+                setState(() {
+                  _split = (details.localPosition.dx / width).clamp(0.0, 1.0);
+                });
+              },
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Base: After (Completed)
+                  widget.afterWidget,
+
+                  // Clipped Left Overlay: Before
+                  if (_split > 0.01)
+                    ClipRect(
+                      clipper: _LeftSplitClipper(_split),
+                      child: widget.beforeWidget,
+                    ),
+
+                  // Bottom Scrim
+                  IgnorePointer(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Container(
+                        height: 54,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withValues(alpha: 0.65),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Draggable Split Line + Handle
+                  if (_split > 0.03 && _split < 0.97)
+                    Positioned(
+                      left: handleX - 14,
+                      top: 0,
+                      bottom: 0,
+                      width: 28,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.resizeLeftRight,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(width: 2, color: Colors.white),
+                            Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0F172A),
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 2),
+                                boxShadow: const [
+                                  BoxShadow(color: Color(0x40000000), blurRadius: 6),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.compare_arrows_rounded,
+                                color: Colors.white,
+                                size: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                  // Top Labels: BEFORE / AFTER
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    child: _tagPill('BEFORE', const Color(0xCC0F172A)),
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: _tagPill('AFTER • VERIFIED', const Color(0xCC059669)),
+                  ),
+
+                  // Bottom Mode Switcher + Zoom
+                  Positioned(
+                    bottom: 8,
+                    left: 10,
+                    right: 10,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.65),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _modeChip('Before', (_split - 1.0).abs() < 0.05,
+                                  () => setState(() => _split = 1.0)),
+                              _modeChip('Split', _split > 0.1 && _split < 0.9,
+                                  () => setState(() => _split = 0.5)),
+                              _modeChip('After', _split < 0.05,
+                                  () => setState(() => _split = 0.0)),
+                            ],
+                          ),
+                        ),
+                        MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: GestureDetector(
+                            onTap: widget.onInspectAfter,
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.65),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.zoom_in_rounded, color: Colors.white, size: 17),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
+
+  Widget _tagPill(String label, Color bg) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: GoogleFonts.plusJakartaSans(
+          color: Colors.white,
+          fontSize: 9.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+
+  Widget _modeChip(String label, bool active, VoidCallback onTap) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+          decoration: BoxDecoration(
+            color: active ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: active ? const Color(0xFF0F172A) : Colors.white70,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LeftSplitClipper extends CustomClipper<Rect> {
+  final double fraction;
+  _LeftSplitClipper(this.fraction);
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width * fraction, size.height);
+
+  @override
+  bool shouldReclip(_LeftSplitClipper oldClipper) => oldClipper.fraction != fraction;
 }
