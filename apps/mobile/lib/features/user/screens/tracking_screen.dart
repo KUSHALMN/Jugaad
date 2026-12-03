@@ -1859,13 +1859,16 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
         ),
       body: Stack(
         children: [
-          Column(
-            children: [
-              // Mock Map Area with beautiful gradients & animations
-              Container(
-                height: 240,
+          Builder(
+            builder: (context) {
+              final bool isWide = MediaQuery.of(context).size.width >= 900;
+
+              final Widget mapCard = Container(
+                height: isWide ? 280 : 240,
                 width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                margin: isWide
+                    ? const EdgeInsets.only(bottom: 16)
+                    : const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
@@ -1875,295 +1878,345 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(24.0),
-                  border: Border.all(color: UserAppTheme.divider, width: 1.5),
+                  borderRadius: BorderRadius.circular(20.0),
+                  border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
                   boxShadow: UserAppTheme.cardShadow,
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(22.0),
+                  borderRadius: BorderRadius.circular(19.0),
                   child: RealisticLiveRouteMap(
                     isWorking: isWorking,
                     statusLabel: isWorking ? 'Technician On Site' : '6 mins • 1.2 km away',
                   ),
                 ),
-              ),
+              );
 
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Landmark Route Milestones Tracker & Vehicle Pill
-                      LandmarkRouteTracker(
-                        workerName: workerName,
-                        vehicleInfo: _jobData!['worker_vehicle'] as String?,
-                        currentStep: isWorking ? 3 : 1,
-                        landmarkText: (_jobData!['worker_landmark'] as String?) ?? 'Near Saraswathipuram Fire Station',
-                        etaMinutes: eta is int ? eta : 6,
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Status pill or Cancelled Banner
-                      if (_jobData!['status'] == 'cancelled' && _jobData!['canceller'] == 'worker')
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7), // Amber 100
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFFCD34D), width: 1.5),
-                            boxShadow: UserAppTheme.cardShadow,
+              final List<Widget> leftFlowWidgets = [
+                if (isWide) mapCard,
+                LandmarkRouteTracker(
+                  workerName: workerName,
+                  vehicleInfo: _jobData!['worker_vehicle'] as String?,
+                  currentStep: isWorking ? 3 : 1,
+                  landmarkText: (_jobData!['worker_landmark'] as String?) ??
+                      'Near Saraswathipuram Fire Station',
+                  etaMinutes: eta is int ? eta : 6,
+                ),
+                const SizedBox(height: 12),
+                if (_jobData!['status'] == 'cancelled' && _jobData!['canceller'] == 'worker')
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF3C7),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFFCD34D), width: 1.5),
+                      boxShadow: UserAppTheme.cardShadow,
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '$workerName had to cancel.',
+                          textAlign: TextAlign.center,
+                          style: UserAppTheme.heading(
+                            size: 15,
+                            color: const Color(0xFFD97706),
+                            weight: FontWeight.bold,
                           ),
-                          child: Column(
-                            children: [
-                              Text(
-                                '$workerName had to cancel.',
-                                textAlign: TextAlign.center,
-                                style: UserAppTheme.heading(
-                                  size: 15,
-                                  color: const Color(0xFFD97706),
-                                  weight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                'Finding you another helper immediately...',
-                                textAlign: TextAlign.center,
-                                style: UserAppTheme.body(
-                                  size: 13,
-                                  color: UserAppTheme.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-                              const CircularProgressIndicator(color: Color(0xFFD97706), strokeWidth: 3),
-                              const SizedBox(height: 18),
-                              GestureDetector(
-                                onTap: () => context.go('/user/home'),
-                                child: Text(
-                                  'Cancel job instead',
-                                  style: UserAppTheme.label(
-                                    size: 12,
-                                    color: UserAppTheme.textSecondary,
-                                    weight: FontWeight.bold,
-                                  ).copyWith(decoration: TextDecoration.underline),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ).animate().fadeIn(duration: 400.ms)
-                      else
-                        Center(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 500),
-                            transitionBuilder: (child, animation) {
-                              return ScaleTransition(
-                                scale: animation.drive(Tween<double>(begin: 0.82, end: 1.0).chain(CurveTween(curve: Curves.elasticOut))),
-                                child: child,
-                              );
-                            },
-                            child: Container(
-                              key: ValueKey<String>('eta_${eta}_$isWorking'),
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: isWorking ? UserAppTheme.successGreen.withValues(alpha: 0.08) : UserAppTheme.primaryBlue.withValues(alpha: 0.06),
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(
-                                  color: isWorking ? UserAppTheme.successGreen : UserAppTheme.primaryBlue,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: isWorking ? UserAppTheme.successGreen : UserAppTheme.primaryBlue,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ).animate(onPlay: (controller) => controller.repeat(reverse: true))
-                                      .scale(begin: const Offset(1, 1), end: const Offset(1.3, 1.3), duration: 600.ms),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    isWorking ? 'WORKING NOW' : 'ON THE WAY · ~$eta MINS',
-                                    style: UserAppTheme.body(
-                                      size: 13,
-                                      color: isWorking ? UserAppTheme.successGreen : UserAppTheme.primaryBlue,
-                                      weight: FontWeight.w900,
-                                    ).copyWith(letterSpacing: 0.8),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ).animate().fadeIn(duration: 400.ms),
-                      const SizedBox(height: 20),
-
-                      // Jugaad Suraksha Trust & Safety Shield
-                      _buildSurakshaShieldCard().animate().fadeIn(duration: 400.ms),
-
-                      // Verification PIN Handshake (Zero-Cost Anti-Fraud Handshake)
-                      _buildVerificationPinCard().animate().fadeIn(duration: 400.ms),
-
-                      // ₹25,000 Damage Cover & Anti-Leakage Guarantee Banner
-                      _buildDamageGuaranteeBanner().animate().fadeIn(duration: 400.ms),
-
-                      // Elapsed timer card
-                      if (isWorking)
-                        Container(
-                          padding: const EdgeInsets.all(18),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: UserAppTheme.surface,
-                            borderRadius: UserAppTheme.cardBorderRadius,
-                            border: Border.all(color: UserAppTheme.divider, width: 1.0),
-                            boxShadow: UserAppTheme.cardShadow,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.timer_outlined, color: UserAppTheme.primaryBlue, size: 22),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Work in progress · $_elapsedString elapsed',
-                                style: UserAppTheme.heading(
-                                  size: 14,
-                                  weight: FontWeight.bold,
-                                  color: UserAppTheme.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ).animate().fadeIn(duration: 400.ms),
-
-                      // Spare Parts & Materials Escrow Approval Banner
-                      _buildPendingSparePartBanner().animate().fadeIn(duration: 400.ms),
-
-                      // Safety: Share Live Visit with Family & SOS
-                      _buildFamilySafetyCard().animate().fadeIn(duration: 400.ms, delay: 50.ms),
-
-                      // Anti-Dispute Shield: Proof of Work
-                      _buildProofOfWorkCard().animate().fadeIn(duration: 400.ms, delay: 100.ms),
-
-                      // Worker Profile Card
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: UserAppTheme.surface,
-                          borderRadius: UserAppTheme.cardBorderRadius,
-                          border: Border.all(color: UserAppTheme.divider, width: 1.0),
-                          boxShadow: UserAppTheme.cardShadow,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        const SizedBox(height: 6),
+                        Text(
+                          'Finding you another helper immediately...',
+                          textAlign: TextAlign.center,
+                          style: UserAppTheme.body(
+                            size: 13,
+                            color: UserAppTheme.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        const CircularProgressIndicator(color: Color(0xFFD97706), strokeWidth: 3),
+                        const SizedBox(height: 18),
+                        GestureDetector(
+                          onTap: () => context.go('/user/home'),
+                          child: Text(
+                            'Cancel job instead',
+                            style: UserAppTheme.label(
+                              size: 12,
+                              color: UserAppTheme.textSecondary,
+                              weight: FontWeight.bold,
+                            ).copyWith(decoration: TextDecoration.underline),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ).animate().fadeIn(duration: 400.ms)
+                else
+                  Center(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 500),
+                      transitionBuilder: (child, animation) {
+                        return ScaleTransition(
+                          scale: animation.drive(
+                            Tween<double>(begin: 0.82, end: 1.0)
+                                .chain(CurveTween(curve: Curves.elasticOut)),
+                          ),
+                          child: child,
+                        );
+                      },
+                      child: Container(
+                        key: ValueKey<String>('eta_${eta}_$isWorking'),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: isWorking
+                              ? UserAppTheme.successGreen.withValues(alpha: 0.08)
+                              : const Color(0xFF0F172A).withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(
+                            color: isWorking ? UserAppTheme.successGreen : const Color(0xFF0F172A),
+                            width: 1.4,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 52,
-                                  height: 52,
-                                  decoration: BoxDecoration(
-                                    color: UserAppTheme.primaryBlue.withValues(alpha: 0.08),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: UserAppTheme.primaryBlue.withValues(alpha: 0.2), width: 1.5),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    workerName.substring(0, 1).toUpperCase(),
-                                    style: UserAppTheme.heading(
-                                      size: 20,
-                                      weight: FontWeight.bold,
-                                      color: UserAppTheme.primaryBlue,
-                                    ),
-                                  ),
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: isWorking
+                                    ? UserAppTheme.successGreen
+                                    : const Color(0xFF059669),
+                                shape: BoxShape.circle,
+                              ),
+                            )
+                                .animate(onPlay: (controller) => controller.repeat(reverse: true))
+                                .scale(
+                                  begin: const Offset(1, 1),
+                                  end: const Offset(1.3, 1.3),
+                                  duration: 600.ms,
                                 ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        workerName,
-                                        style: UserAppTheme.heading(
-                                          size: 16,
-                                          color: UserAppTheme.textPrimary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            '4.9 (120 jobs done)',
-                                            style: UserAppTheme.label(
-                                              size: 12,
-                                              color: UserAppTheme.textSecondary,
-                                              weight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 20),
-                            const Divider(color: UserAppTheme.divider, height: 1),
-                            const SizedBox(height: 16),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: OutlinedButton.icon(
-                                    onPressed: _callWorker,
-                                    icon: const Icon(Icons.phone_rounded, size: 18),
-                                    label: const Text('Call Provider'),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: UserAppTheme.primaryBlue,
-                                      side: const BorderSide(color: UserAppTheme.primaryBlue, width: 1.5),
-                                      padding: const EdgeInsets.symmetric(vertical: 12),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                      textStyle: UserAppTheme.body(weight: FontWeight.bold),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: ElevatedButton.icon(
-                                    onPressed: () {
-                                      final skill = (_jobData?['skill_required'] as String?) ??
-                                          (_jobData?['title'] as String?) ??
-                                          'Service';
-                                      final chatUri = Uri(
-                                        path: '/user/chat/${widget.jobId}',
-                                        queryParameters: {
-                                          'name': workerName,
-                                          'service': skill,
-                                        },
-                                      );
-                                      context.push(chatUri.toString());
-                                    },
-                                    icon: const Icon(Icons.chat_bubble_rounded, size: 18),
-                                    label: const Text('Chat Now'),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: UserAppTheme.primaryBlue,
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(vertical: 12),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                      textStyle: UserAppTheme.body(weight: FontWeight.bold),
-                                      elevation: 0,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            const SizedBox(width: 8),
+                            Text(
+                              isWorking ? 'WORKING NOW' : 'ON THE WAY · ~$eta MINS',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                color: isWorking
+                                    ? UserAppTheme.successGreen
+                                    : const Color(0xFF0F172A),
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.6,
+                              ),
                             ),
                           ],
                         ),
-                      ).animate().fadeIn(delay: 150.ms),
+                      ),
+                    ),
+                  ).animate().fadeIn(duration: 400.ms),
+                const SizedBox(height: 16),
+                _buildVerificationPinCard().animate().fadeIn(duration: 400.ms),
+                if (isWorking)
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: UserAppTheme.surface,
+                      borderRadius: UserAppTheme.cardBorderRadius,
+                      border: Border.all(color: UserAppTheme.divider, width: 1.0),
+                      boxShadow: UserAppTheme.cardShadow,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.timer_outlined, color: Color(0xFF059669), size: 22),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Work in progress · $_elapsedString elapsed',
+                          style: UserAppTheme.heading(
+                            size: 14,
+                            weight: FontWeight.bold,
+                            color: UserAppTheme.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ).animate().fadeIn(duration: 400.ms),
+                _buildPendingSparePartBanner().animate().fadeIn(duration: 400.ms),
+                if (!isWide) ...[
+                  _buildSurakshaShieldCard().animate().fadeIn(duration: 400.ms),
+                  _buildDamageGuaranteeBanner().animate().fadeIn(duration: 400.ms),
+                ],
+              ];
+
+              final List<Widget> rightSidebarWidgets = [
+                if (isWide) _buildSurakshaShieldCard().animate().fadeIn(duration: 400.ms),
+                // Worker Profile Card (top of right column on desktop)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: UserAppTheme.surface,
+                    borderRadius: UserAppTheme.cardBorderRadius,
+                    border: Border.all(color: UserAppTheme.divider, width: 1.0),
+                    boxShadow: UserAppTheme.cardShadow,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF0F172A),
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              workerName.substring(0, 1).toUpperCase(),
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  workerName,
+                                  style: UserAppTheme.heading(
+                                    size: 16,
+                                    color: UserAppTheme.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.star_rounded,
+                                        color: Color(0xFFF59E0B), size: 16),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '4.9 (120 jobs done)',
+                                      style: UserAppTheme.label(
+                                        size: 12,
+                                        color: UserAppTheme.textSecondary,
+                                        weight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      const Divider(color: UserAppTheme.divider, height: 1),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _callWorker,
+                              icon: const Icon(Icons.phone_rounded, size: 18),
+                              label: const Text('Call Provider'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF0F172A),
+                                side: const BorderSide(color: Color(0xFF0F172A), width: 1.4),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                                textStyle: UserAppTheme.body(weight: FontWeight.bold),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                final skill = (_jobData?['skill_required'] as String?) ??
+                                    (_jobData?['title'] as String?) ??
+                                    'Service';
+                                final chatUri = Uri(
+                                  path: '/user/chat/${widget.jobId}',
+                                  queryParameters: {
+                                    'name': workerName,
+                                    'service': skill,
+                                  },
+                                );
+                                context.push(chatUri.toString());
+                              },
+                              icon: const Icon(Icons.chat_bubble_rounded, size: 18),
+                              label: const Text('Chat Now'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0F172A),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                                textStyle: UserAppTheme.body(weight: FontWeight.bold),
+                                elevation: 0,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ).animate().fadeIn(delay: 150.ms),
+                _buildProofOfWorkCard().animate().fadeIn(duration: 400.ms, delay: 100.ms),
+                _buildFamilySafetyCard().animate().fadeIn(duration: 400.ms, delay: 50.ms),
+                if (isWide)
+                  _buildDamageGuaranteeBanner().animate().fadeIn(duration: 400.ms),
+              ];
+
+              if (isWide) {
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1120),
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 7,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: leftFlowWidgets,
+                            ),
+                          ),
+                          const SizedBox(width: 24),
+                          Expanded(
+                            flex: 5,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: rightSidebarWidgets,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              return Column(
+                children: [
+                  mapCard,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ...leftFlowWidgets,
+                          ...rightSidebarWidgets,
                       
                       // Worker no-show prompt
                       if (_jobData!['status'] == 'assigned' && _isEtaPassed && _jobData!['worker_ack'] != true)
@@ -2278,6 +2331,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                 ),
               ),
             ],
+          );
+            },
           ),
           
           if (_showArrivalBanner)
