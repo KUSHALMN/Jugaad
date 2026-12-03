@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/features/user/screens/user_home_screen.dart';
 import 'package:jugaad_mvp/core/theme/user_app_theme.dart';
+import 'package:jugaad_mvp/core/localization/app_localizations.dart';
 import 'package:jugaad_mvp/core/utils/jugaad_haptics.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
 import 'package:jugaad_mvp/core/services/device_context_service.dart';
@@ -1780,6 +1781,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
 
   @override
   Widget build(BuildContext context) {
+    final tr = ref.watch(translationsProvider);
     if (_jobData == null) {
       return const Scaffold(
         backgroundColor: UserAppTheme.background,
@@ -2122,7 +2124,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                             child: OutlinedButton.icon(
                               onPressed: _callWorker,
                               icon: const Icon(Icons.phone_rounded, size: 18),
-                              label: const Text('Call Provider'),
+                              label: Text(tr.callProvider),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: const Color(0xFF0F172A),
                                 side: const BorderSide(color: Color(0xFF0F172A), width: 1.4),
@@ -2150,7 +2152,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                                 context.push(chatUri.toString());
                               },
                               icon: const Icon(Icons.chat_bubble_rounded, size: 18),
-                              label: const Text('Chat Now'),
+                              label: Text(tr.chatNow),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF0F172A),
                                 foregroundColor: Colors.white,

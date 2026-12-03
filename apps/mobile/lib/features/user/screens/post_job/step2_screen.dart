@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/user_app_theme.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/jugaad_step_header.dart';
 import '../../../../core/config/services_list.dart';
 import '../../../../core/config/service_issue_prompts.dart';
@@ -242,6 +243,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
 
   @override
   Widget build(BuildContext context) {
+    final tr = ref.watch(translationsProvider);
     final jobState = ref.watch(postJobProvider);
     final servicesAsync = ref.watch(servicesProvider);
     final service = servicesAsync.maybeWhen(
@@ -269,7 +271,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
       body: Column(
         children: [
           JugaadStepHeader(
-            title: "Tell us more",
+            title: tr.tellUsMore,
             currentStep: 2,
             totalSteps: 4,
             onBack: () => context.pop(),
@@ -331,7 +333,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            "Describe the issue",
+                            tr.describeTheIssue,
                             style: UserAppTheme.body(
                               size: 14,
                               weight: FontWeight.w600,
@@ -844,7 +846,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                       Expanded(
                         child: ScaleButton(
                           onPressed: isLocationEmpty ? null : _next,
-                          text: isLocationEmpty ? "Provide location" : "Next: Confirm Job",
+                          text: isLocationEmpty ? "Provide location" : tr.nextConfirmJob,
                           disabled: isLocationEmpty,
                         ),
                       ),

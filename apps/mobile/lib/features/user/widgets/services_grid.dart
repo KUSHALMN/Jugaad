@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/config/services_list.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../screens/post_job/post_job_state.dart';
 
 class ServiceCardItem {
@@ -194,6 +195,7 @@ class _ServicesGridState extends ConsumerState<ServicesGrid> {
 
   @override
   Widget build(BuildContext context) {
+    final tr = ref.watch(translationsProvider);
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isWide = screenWidth > 768;
 
@@ -215,6 +217,8 @@ class _ServicesGridState extends ConsumerState<ServicesGrid> {
                 width: isWide ? 260 : 230,
                 child: _ServiceCard(
                   item: item,
+                  translatedTitle: tr.translateServiceTitle(item.title),
+                  bookLabel: tr.book,
                   onTap: () {
                     HapticFeedback.mediumImpact();
                     ref.read(postJobProvider.notifier).reset();
@@ -289,11 +293,15 @@ class _ServicesGridState extends ConsumerState<ServicesGrid> {
 
 class _ServiceCard extends StatefulWidget {
   final ServiceCardItem item;
+  final String translatedTitle;
+  final String bookLabel;
   final VoidCallback onTap;
   final VoidCallback onBookTap;
 
   const _ServiceCard({
     required this.item,
+    required this.translatedTitle,
+    required this.bookLabel,
     required this.onTap,
     required this.onBookTap,
   });
@@ -433,7 +441,7 @@ class _ServiceCardState extends State<_ServiceCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            item.title,
+                            widget.translatedTitle,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w800,
@@ -494,7 +502,7 @@ class _ServiceCardState extends State<_ServiceCard> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                'Book',
+                                widget.bookLabel,
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,

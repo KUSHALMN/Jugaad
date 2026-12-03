@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 
 import '../../../../core/theme/user_app_theme.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/services/device_context_service.dart';
 import '../../../../core/services/video_diagnosis_session.dart';
@@ -217,6 +218,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
 
   @override
   Widget build(BuildContext context) {
+    final tr = ref.watch(translationsProvider);
     final jobState = ref.watch(postJobProvider);
     final isScheduled = jobState.urgency == 'scheduled';
     final servicesAsync = ref.watch(servicesProvider);
@@ -240,7 +242,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
     final isEmergency = jobState.jobType == 'emergency';
     final btnText = isScheduled
         ? 'Schedule Booking'
-        : (isEmergency ? '🚨 Broadcast Flash Radar SOS' : 'Find Workers Now');
+        : (isEmergency ? '🚨 Broadcast Flash Radar SOS' : tr.findWorkersNow);
 
     final bool isWide = MediaQuery.of(context).size.width >= 900;
 
@@ -251,7 +253,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
           Column(
         children: [
           JugaadStepHeader(
-            title: "Confirm your job",
+            title: tr.confirmYourJob,
             currentStep: 4,
             totalSteps: 4,
             onBack: () => context.pop(),
@@ -456,9 +458,9 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                         _buildSummaryRow(
                           icon: Icons.build_circle_outlined,
                           iconColor: UserAppTheme.primaryBlue,
-                          label: 'Service Required',
+                          label: tr.serviceRequired,
                           valueWidget: Text(
-                            jobState.skill,
+                            tr.translateCategory(jobState.skill),
                             style: UserAppTheme.body(
                               size: 15,
                               weight: FontWeight.bold,
@@ -601,7 +603,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                         _buildSummaryRow(
                           icon: Icons.currency_rupee_rounded,
                           iconColor: UserAppTheme.successGreen,
-                          label: 'Estimated Cost',
+                          label: tr.estimatedCost,
                           valueWidget: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -772,7 +774,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          isEmergency ? 'Estimate (+₹150 SOS)' : 'Estimated Cost',
+                          isEmergency ? 'Estimate (+₹150 SOS)' : tr.estimatedCost,
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,

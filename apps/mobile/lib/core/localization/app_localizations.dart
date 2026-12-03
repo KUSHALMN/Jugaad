@@ -146,6 +146,33 @@ class AppTranslations {
   String get findAndBookService => isKannada
       ? 'ಸೇವೆ ಹುಡುಕಿ ಮತ್ತು ಬುಕ್ ಮಾಡಿ'
       : (isHindi ? 'सेवा खोजें और बुक करें' : 'Find & Book a Service');
+  String get tellUsMore => isKannada
+      ? 'ಹೆಚ್ಚಿನ ವಿವರ ತಿಳಿಸಿ'
+      : (isHindi ? 'और विवरण बताएं' : 'Tell us more');
+  String get describeTheIssue => isKannada
+      ? 'ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ'
+      : (isHindi ? 'समस्या का विवरण दें' : 'Describe the issue');
+  String get nextConfirmJob => isKannada
+      ? 'ಮುಂದೆ: ಕೆಲಸ ದೃಢೀಕರಿಸಿ'
+      : (isHindi ? 'आगे: काम कन्फर्म करें' : 'Next: Confirm Job');
+  String get confirmYourJob => isKannada
+      ? 'ನಿಮ್ಮ ಕೆಲಸವನ್ನು ದೃಢೀಕರಿಸಿ'
+      : (isHindi ? 'अपना काम कन्फर्म करें' : 'Confirm your job');
+  String get serviceRequired => isKannada
+      ? 'ಅಗತ್ಯವಿರುವ ಸೇವೆ'
+      : (isHindi ? 'आवश्यक सेवा' : 'Service Required');
+  String get estimatedCost => isKannada
+      ? 'ಅಂದಾಜು ವೆಚ್ಚ'
+      : (isHindi ? 'अनुमानित लागत' : 'Estimated Cost');
+  String get findWorkersNow => isKannada
+      ? 'ಈಗಲೇ ತಂತ್ರಜ್ಞರನ್ನು ಹುಡುಕಿ'
+      : (isHindi ? 'अभी कारीगर खोजें' : 'Find Workers Now');
+  String get callProvider => isKannada
+      ? 'ತಂತ್ರಜ್ಞರಿಗೆ ಕರೆ ಮಾಡಿ'
+      : (isHindi ? 'प्रोवाइडर को कॉल करें' : 'Call Provider');
+  String get chatNow => isKannada
+      ? 'ಈಗಲೇ ಚಾಟ್ ಮಾಡಿ'
+      : (isHindi ? 'अभी चैट करें' : 'Chat Now');
 
   // ── CATEGORIES ──
   String get electrician => isKannada ? 'ಎಲೆಕ್ಟ್ರಿಷಿಯನ್' : (isHindi ? 'इलेक्ट्रीशियन' : 'Electrician');

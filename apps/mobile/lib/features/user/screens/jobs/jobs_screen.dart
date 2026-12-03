@@ -540,11 +540,31 @@ class _ActiveJobCard extends StatelessWidget {
 
     const stepLabels = ['Requested', 'Matched', 'Arriving', 'In Progress'];
 
+    bool isHovered = false;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: JugaadCard(
+      child: StatefulBuilder(
+        builder: (context, setLocal) => MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setLocal(() => isHovered = true),
+          onExit: (_) => setLocal(() => isHovered = false),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOutCubic,
+            transform: Matrix4.translationValues(0, isHovered ? -2 : 0, 0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(UserAppTheme.cardRadius),
+              boxShadow: isHovered
+                  ? [
+                      BoxShadow(
+                        color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ]
+                  : const [],
+            ),
+            child: JugaadCard(
           index: index,
           borderRadius: UserAppTheme.cardRadius,
           color: UserAppTheme.surface,
@@ -638,6 +658,8 @@ class _ActiveJobCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    ),
       ),
     );
   }
