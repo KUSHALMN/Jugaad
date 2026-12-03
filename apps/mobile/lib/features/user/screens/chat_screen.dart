@@ -877,15 +877,77 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isWide = MediaQuery.of(context).size.width >= 880;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFF),
+      backgroundColor: const Color(0xFFF8FAFC),
       body: SafeArea(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          child: _currentSession != null 
-              ? _buildChatDetailView() 
-              : (_isLoading ? _buildLoadingView() : _buildChatListView()),
-        ),
+        child: _isLoading
+            ? _buildLoadingView()
+            : isWide
+                ? Row(
+                    children: [
+                      Container(
+                        width: 340,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          border: Border(
+                            right: BorderSide(color: Color(0xFFE2E8F0)),
+                          ),
+                        ),
+                        child: _buildChatListView(isSidebar: true),
+                      ),
+                      Expanded(
+                        child: _currentSession != null
+                            ? _buildChatDetailView(isSplitPane: true)
+                            : _buildEmptySplitThreadPlaceholder(),
+                      ),
+                    ],
+                  )
+                : AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: _currentSession != null
+                        ? _buildChatDetailView()
+                        : _buildChatListView(),
+                  ),
+      ),
+    );
+  }
+
+  Widget _buildEmptySplitThreadPlaceholder() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: const Color(0xFFECFDF5),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFA7F3D0)),
+            ),
+            child: const Icon(Icons.chat_bubble_outline_rounded,
+                color: Color(0xFF059669), size: 30),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Select a conversation',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Choose a technician or booking thread from the left sidebar',
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              color: const Color(0xFF64748B),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -899,7 +961,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ─── CHAT LIST VIEW (INBOX) ────────────────────────────────────────────────
-  Widget _buildChatListView() {
+  Widget _buildChatListView({bool isSidebar = false}) {
     final filteredSessions = _sessions.where((session) {
       final query = _searchQuery.toLowerCase();
       return session.name.toLowerCase().contains(query) ||
@@ -1051,21 +1113,31 @@ class _ChatScreenState extends State<ChatScreen> {
                       }
                     }
 
-                    return GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        if (_isWorker) {
-                          context.go('/worker/chat?job_id=${session.id}');
-                        } else {
-                          context.go('/user/chat/${session.id}');
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFEFF3F8)),
+                    final isActiveInSidebar = isSidebar && _currentSession?.id == session.id;
+                    return MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          if (isSidebar) {
+                            setState(() => _currentSession = session);
+                            _subscribeToCurrentSessionMessages(session.id);
+                          } else if (_isWorker) {
+                            context.go('/worker/chat?job_id=${session.id}');
+                          } else {
+                            context.go('/user/chat/${session.id}');
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: isActiveInSidebar ? const Color(0xFFF1F5F9) : Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: isActiveInSidebar
+                                  ? const Color(0xFF0F172A)
+                                  : const Color(0xFFEFF3F8),
+                            ),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.02),
@@ -1194,6 +1266,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           ],
                         ),
                       ),
+                    ),
                     ).animate(delay: (index * 50).ms).fadeIn().slideY(begin: 0.1, end: 0);
                   },
                 ),
@@ -1279,7 +1352,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ─── CHAT CONVERSATION VIEW (THREAD) ───────────────────────────────────────
-  Widget _buildChatDetailView() {
+  Widget _buildChatDetailView({bool isSplitPane = false}) {
     final session = _currentSession!;
     final initials = session.name.isNotEmpty ? session.name.substring(0, 1).toUpperCase() : 'J';
 
@@ -1301,7 +1374,8 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           child: Row(
             children: [
-              IconButton(
+              if (!isSplitPane || context.canPop())
+                IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF0F172A)),
                 onPressed: () {
                   HapticFeedback.lightImpact();
@@ -1848,7 +1922,7 @@ class _ChatScreenState extends State<ChatScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
+          maxWidth: (MediaQuery.of(context).size.width * 0.75).clamp(0.0, 520.0),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
@@ -1928,7 +2002,7 @@ class _ChatScreenState extends State<ChatScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.78,
+          maxWidth: (MediaQuery.of(context).size.width * 0.78).clamp(0.0, 520.0),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
