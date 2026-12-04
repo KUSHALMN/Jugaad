@@ -600,7 +600,7 @@ class _ChatScreenState extends State<ChatScreen> {
       case 'electrician':
         return const Color(0xFFEAB308);
       case 'plumber':
-        return const Color(0xFF2563EB);
+        return const Color(0xFF059669);
       case 'laptop_repair':
         return const Color(0xFF16A34A);
       case 'phone_repair':
@@ -1023,21 +1023,21 @@ class _ChatScreenState extends State<ChatScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: const Color(0xFFECFDF5),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFBFDBFE)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.translate_rounded, color: Color(0xFF2563EB), size: 14),
+                    const Icon(Icons.translate_rounded, color: Color(0xFF059669), size: 14),
                     const SizedBox(width: 5),
                     Text(
                       'Auto-Translate',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF1D4ED8),
+                        color: const Color(0xFF0F172A),
                       ),
                     ),
                   ],
@@ -1488,7 +1488,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                   decoration: BoxDecoration(
-                    color: _isAutoTranslateOn ? const Color(0xFFEFF6FF) : const Color(0xFFF1F5F9),
+                    color: _isAutoTranslateOn ? const Color(0xFFECFDF5) : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: _isAutoTranslateOn ? const Color(0xFF93C5FD) : const Color(0xFFCBD5E1),
@@ -1500,7 +1500,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       Icon(
                         Icons.translate_rounded,
                         size: 15,
-                        color: _isAutoTranslateOn ? const Color(0xFF2563EB) : const Color(0xFF64748B),
+                        color: _isAutoTranslateOn ? const Color(0xFF059669) : const Color(0xFF64748B),
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -1508,7 +1508,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: _isAutoTranslateOn ? const Color(0xFF2563EB) : const Color(0xFF64748B),
+                          color: _isAutoTranslateOn ? const Color(0xFF059669) : const Color(0xFF64748B),
                         ),
                       ),
                     ],
@@ -1750,7 +1750,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         decoration: BoxDecoration(
                           color: _messageController.text.trim().isEmpty
                               ? AppColors.primary
-                              : const Color(0xFFEFF6FF),
+                              : const Color(0xFFECFDF5),
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: _messageController.text.trim().isEmpty
@@ -1856,7 +1856,7 @@ class _ChatScreenState extends State<ChatScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: const Color(0xFFECFDF5),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: const Color(0xFFBFDBFE)),
                 ),
@@ -1872,7 +1872,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1E40AF),
+                          color: const Color(0xFF0F172A),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1883,7 +1883,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       '0:${(p['dur'] as int).toString().padLeft(2, '0')}',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 9,
-                        color: const Color(0xFF3B82F6),
+                        color: const Color(0xFF10B981),
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -520,7 +520,7 @@ class _ActiveJobCard extends StatelessWidget {
     } else if (badgeStatus == BadgeStatus.assigned) {
       badgeColor = const Color(0xFFF59E0B);
     } else {
-      badgeColor = UserAppTheme.primaryBlue;
+      badgeColor = UserAppTheme.primaryColor;
     }
 
     final int currentStep;
@@ -714,19 +714,19 @@ class _ScheduledJobCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(
-                    color: UserAppTheme.primaryBlue.withValues(alpha: 0.08),
+                    color: UserAppTheme.primaryColor.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(50),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.schedule_rounded,
-                          size: 12, color: UserAppTheme.primaryBlue),
+                          size: 12, color: UserAppTheme.primaryColor),
                       const SizedBox(width: 5),
                       Text(
                         datetime,
                         style: UserAppTheme.label(
-                          color: UserAppTheme.primaryBlue,
+                          color: UserAppTheme.primaryColor,
                           weight: FontWeight.w800,
                         ),
                       ),
@@ -788,11 +788,11 @@ class _ScheduledJobCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 16,
-                    backgroundColor: UserAppTheme.primaryBlue.withValues(alpha: 0.1),
+                    backgroundColor: UserAppTheme.primaryColor.withValues(alpha: 0.1),
                     child: Text(
                       workerName?.substring(0, 1).toUpperCase() ?? 'W',
                       style: UserAppTheme.body(
-                        color: UserAppTheme.primaryBlue,
+                        color: UserAppTheme.primaryColor,
                         weight: FontWeight.w800,
                       ),
                     ),

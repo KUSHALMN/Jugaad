@@ -921,7 +921,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                              const SizedBox(height: 4),
                                              Text(
                                                '₹${amount.toStringAsFixed(0)}',
-                                               style: UserAppTheme.body(weight: FontWeight.w800, color: UserAppTheme.primaryBlue),
+                                               style: UserAppTheme.body(weight: FontWeight.w800, color: UserAppTheme.primaryColor),
                                              ),
                                            ],
                                          ),
@@ -929,7 +929,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                        const SizedBox(width: 8),
                                        StatusBadge(
                                          status: _getBadgeStatus(status),
-                                         color: status == 'completed' || status == 'in_progress' ? UserAppTheme.successGreen : UserAppTheme.primaryBlue,
+                                         color: status == 'completed' || status == 'in_progress' ? UserAppTheme.successGreen : UserAppTheme.primaryColor,
                                        ),
                                      ],
                                    ),
@@ -1185,7 +1185,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
         ),
         child: Row(
           children: [
-            Icon(icon, color: UserAppTheme.primaryBlue.withValues(alpha: 0.7), size: 20),
+            Icon(icon, color: UserAppTheme.primaryColor.withValues(alpha: 0.7), size: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
