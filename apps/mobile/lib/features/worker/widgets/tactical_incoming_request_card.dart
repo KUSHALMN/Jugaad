@@ -72,17 +72,28 @@ class _TacticalIncomingRequestCardState extends State<TacticalIncomingRequestCar
   Widget build(BuildContext context) {
     const double slideBarHeight = 64.0;
 
-    return Container(
+    final bool isCritical = _secondsRemaining <= 10;
+    final Color timerColor = isCritical
+        ? const Color(0xFFEF4444)
+        : (_secondsRemaining <= 18 ? const Color(0xFFF59E0B) : const Color(0xFF10B981));
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
         color: const Color(0xFF0F172A),
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: const Color(0xFF334155), width: 1.5),
-        boxShadow: const [
+        border: Border.all(
+          color: isCritical ? const Color(0xFFEF4444) : const Color(0xFF334155),
+          width: isCritical ? 2.0 : 1.5,
+        ),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x66000000),
+            color: isCritical
+                ? const Color(0xFFEF4444).withValues(alpha: 0.25)
+                : const Color(0x66000000),
             blurRadius: 30,
-            offset: Offset(0, 10),
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -118,31 +129,34 @@ class _TacticalIncomingRequestCardState extends State<TacticalIncomingRequestCar
               ),
               Row(
                 children: [
-                  // 30-Second Circular Countdown Timer isolated with RepaintBoundary
+                  // Smooth 30-Second Circular Countdown Timer isolated with RepaintBoundary
                   RepaintBoundary(
-                    child: SizedBox(
-                      width: 36,
-                      height: 36,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          CircularProgressIndicator(
-                            value: _secondsRemaining / 30.0,
-                            strokeWidth: 3.5,
-                            backgroundColor: const Color(0xFF334155),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              _secondsRemaining <= 10 ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(end: _secondsRemaining / 30.0),
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.linear,
+                      builder: (context, smoothVal, _) => SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            CircularProgressIndicator(
+                              value: smoothVal.clamp(0.0, 1.0),
+                              strokeWidth: 4.0,
+                              backgroundColor: const Color(0xFF334155),
+                              valueColor: AlwaysStoppedAnimation<Color>(timerColor),
                             ),
-                          ),
-                          Text(
-                            '${_secondsRemaining}s',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                            Text(
+                              '${_secondsRemaining}s',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

@@ -2886,33 +2886,56 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
       decoration: BoxDecoration(
         color: WorkerAppTheme.surface,
         borderRadius: WorkerAppTheme.cardBorderRadius,
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: WorkerAppTheme.cardShadow,
       ),
-      child: Column(
+      child: Row(
         children: [
-          Row(
-            children: [
-              const Icon(Icons.timer_rounded, color: WorkerAppTheme.primaryGreen, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                'Job timer: Active',
-                style: WorkerAppTheme.body(weight: FontWeight.w700, color: WorkerAppTheme.textPrimary),
+          AnimatedBuilder(
+            animation: _pulseController,
+            builder: (context, _) => SizedBox(
+              width: 48,
+              height: 48,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: 0.35 + (_pulseController.value * 0.45),
+                    strokeWidth: 4,
+                    backgroundColor: const Color(0xFFECFDF5),
+                    valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF059669)),
+                  ),
+                  const Icon(Icons.timer_rounded, color: Color(0xFF059669), size: 20),
+                ],
               ),
-              const Spacer(),
-              Text(
-                _elapsedString,
-                style: WorkerAppTheme.display(size: 20, color: WorkerAppTheme.primaryGreen),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: (_progressController.value * 0.7).clamp(0.1, 1.0),
-              minHeight: 6,
-              backgroundColor: Colors.grey.shade200,
-              valueColor: const AlwaysStoppedAnimation<Color>(WorkerAppTheme.primaryGreen),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Job Timer • Active',
+                  style: WorkerAppTheme.body(weight: FontWeight.w800, color: const Color(0xFF0F172A)),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Live session tracked on Jugaad Shield',
+                  style: WorkerAppTheme.label(color: WorkerAppTheme.textSecondary, size: 11),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              _elapsedString,
+              style: WorkerAppTheme.display(size: 18, color: const Color(0xFF34D399)),
             ),
           ),
         ],

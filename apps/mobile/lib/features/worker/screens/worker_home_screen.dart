@@ -1723,13 +1723,18 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
     return Row(
       children: [
         Expanded(
-          child: _buildShiftKpiPill(
-            icon: Icons.account_balance_wallet_rounded,
-            iconColor: const Color(0xFF16A34A),
-            bgColor: const Color(0xFFECFDF5),
-            borderColor: const Color(0xFFA7F3D0),
-            value: '₹${_todayEarnings.toInt()}',
-            label: "Today's Earnings",
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: _todayEarnings),
+            duration: const Duration(milliseconds: 800),
+            curve: Curves.easeOutCubic,
+            builder: (context, animatedEarnings, _) => _buildShiftKpiPill(
+              icon: Icons.account_balance_wallet_rounded,
+              iconColor: const Color(0xFF059669),
+              bgColor: const Color(0xFFECFDF5),
+              borderColor: const Color(0xFFA7F3D0),
+              value: '₹${animatedEarnings.toInt()}',
+              label: "Today's Earnings",
+            ),
           ),
         ),
         const SizedBox(width: 10),
@@ -1919,24 +1924,29 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                 SizedBox(
                   width: 52,
                   height: 52,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      const CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 5.5,
-                        backgroundColor: Color(0xFFE2E8F0),
-                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF16A34A)),
-                      ),
-                      Text(
-                        '$completedJobs/$targetJobs',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF0F172A),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: progress),
+                    duration: const Duration(milliseconds: 900),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, animVal, _) => Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CircularProgressIndicator(
+                          value: animVal,
+                          strokeWidth: 5.5,
+                          backgroundColor: const Color(0xFFE2E8F0),
+                          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF059669)),
                         ),
-                      ),
-                    ],
+                        Text(
+                          '$completedJobs/$targetJobs',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 14),

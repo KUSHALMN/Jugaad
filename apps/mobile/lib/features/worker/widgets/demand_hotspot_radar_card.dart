@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -27,8 +28,28 @@ class DemandHotspotRadarCard extends StatefulWidget {
   State<DemandHotspotRadarCard> createState() => _DemandHotspotRadarCardState();
 }
 
-class _DemandHotspotRadarCardState extends State<DemandHotspotRadarCard> {
+class _DemandHotspotRadarCardState extends State<DemandHotspotRadarCard>
+    with SingleTickerProviderStateMixin {
   int _selectedZoneIndex = 0;
+  late final AnimationController _sweepController;
+
+  @override
+  void initState() {
+    super.initState();
+    _sweepController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3600),
+    );
+    if (widget.isAnimated) {
+      _sweepController.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweepController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +206,62 @@ class _DemandHotspotRadarCardState extends State<DemandHotspotRadarCard> {
           ),
           const SizedBox(height: 14),
 
+          // ── 360° SWEEPING DEMAND RADAR SCOPE ──
+          Container(
+            height: 124,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFF1E293B)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: AnimatedBuilder(
+              animation: _sweepController,
+              builder: (context, _) => CustomPaint(
+                painter: _RadarScopePainter(
+                  sweepAngle: _sweepController.value * math.pi * 2,
+                  hotspotsCount: hotspots.length,
+                  selectedIndex: _selectedZoneIndex.clamp(0, hotspots.length - 1),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'TARGET: ${activeZone.name.toUpperCase()}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF34D399),
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '$distanceText • ~${driveMinutes}m ride',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
           // ── ACTIVE ZONE DETAIL CARD ──
           Container(
             padding: const EdgeInsets.all(14),
@@ -322,4 +399,92 @@ class _DemandHotspotRadarCardState extends State<DemandHotspotRadarCard> {
       ),
     );
   }
+}
+
+class _RadarScopePainter extends CustomPainter {
+  final double sweepAngle;
+  final int hotspotsCount;
+  final int selectedIndex;
+
+  _RadarScopePainter({
+    required this.sweepAngle,
+    required this.hotspotsCount,
+    required this.selectedIndex,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final maxR = math.min(size.width, size.height) * 0.44;
+
+    final ringPaint = Paint()
+      ..color = const Color(0xFF10B981).withValues(alpha: 0.18)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    for (final factor in [0.42, 0.72, 1.0]) {
+      canvas.drawCircle(center, maxR * factor, ringPaint);
+    }
+
+    canvas.drawLine(
+      Offset(center.dx - maxR, center.dy),
+      Offset(center.dx + maxR, center.dy),
+      ringPaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx, center.dy - maxR),
+      Offset(center.dx, center.dy + maxR),
+      ringPaint,
+    );
+
+    final sweepPaint = Paint()
+      ..shader = SweepGradient(
+        startAngle: 0,
+        endAngle: math.pi * 0.65,
+        colors: [
+          const Color(0xFF10B981).withValues(alpha: 0.0),
+          const Color(0xFF10B981).withValues(alpha: 0.34),
+        ],
+        transform: GradientRotation(sweepAngle),
+      ).createShader(Rect.fromCircle(center: center, radius: maxR));
+    canvas.drawCircle(center, maxR, sweepPaint);
+
+    for (int i = 0; i < hotspotsCount; i++) {
+      final angle = -math.pi / 3 + (i * (2 * math.pi / math.max(1, hotspotsCount)));
+      final dist = maxR * (0.48 + ((i * 29) % 42) / 100.0);
+      final pt = Offset(
+        center.dx + math.cos(angle) * dist,
+        center.dy + math.sin(angle) * dist,
+      );
+      final isSel = i == selectedIndex;
+
+      if (isSel) {
+        canvas.drawLine(
+          center,
+          pt,
+          Paint()
+            ..color = const Color(0xFFF59E0B).withValues(alpha: 0.75)
+            ..strokeWidth = 1.5,
+        );
+        canvas.drawCircle(
+          pt,
+          9,
+          Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.25),
+        );
+      }
+
+      canvas.drawCircle(
+        pt,
+        isSel ? 4.5 : 3.2,
+        Paint()..color = isSel ? const Color(0xFFF59E0B) : const Color(0xFF34D399),
+      );
+    }
+
+    canvas.drawCircle(center, 6, Paint()..color = Colors.white);
+    canvas.drawCircle(center, 4, Paint()..color = const Color(0xFF059669));
+  }
+
+  @override
+  bool shouldRepaint(covariant _RadarScopePainter oldDelegate) =>
+      oldDelegate.sweepAngle != sweepAngle || oldDelegate.selectedIndex != selectedIndex;
 }

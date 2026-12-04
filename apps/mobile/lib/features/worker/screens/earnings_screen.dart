@@ -29,6 +29,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
   String _selectedFilter = 'Today'; // 'Today', 'This Week', 'This Month', 'Custom'
   DateTimeRange? _customDateRange;
   int _touchedBarIndex = -1;
+  int _touchedPieIndex = -1;
   bool _showTrendLine = false;
 
   final _fs = SupabaseService();
@@ -640,6 +641,8 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                                 children: [
                                   _buildWeeklyEarningsChart(),
                                   const SizedBox(height: 16),
+                                  _buildEarningsBreakdownDonut(),
+                                  const SizedBox(height: 16),
                                   _buildUpiTransferBanner(),
                                 ],
                               ),
@@ -653,6 +656,8 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                         )
                       else ...[
                         _buildWeeklyEarningsChart(),
+                        const SizedBox(height: 16),
+                        _buildEarningsBreakdownDonut(),
                         const SizedBox(height: 22),
                         _buildTodaysJobsSection(completedBookings),
                         const SizedBox(height: 16),
@@ -1185,6 +1190,170 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                       ),
                     ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Earnings Source Breakdown Interactive PieChart Donut
+  Widget _buildEarningsBreakdownDonut() {
+    final sources = [
+      {'label': 'Base Service Fares', 'pct': 72.0, 'amount': '₹11,664', 'color': const Color(0xFF059669)},
+      {'label': 'Surge & Rain Bonuses', 'pct': 18.0, 'amount': '₹2,916', 'color': const Color(0xFFF59E0B)},
+      {'label': 'Customer Tips', 'pct': 10.0, 'amount': '₹1,620', 'color': const Color(0xFF0F172A)},
+    ];
+
+    final activeSrc = _touchedPieIndex >= 0 && _touchedPieIndex < sources.length
+        ? sources[_touchedPieIndex]
+        : null;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Earnings Breakdown by Source',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Tap or hover a slice to inspect payout mix',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 11.5,
+              color: const Color(0xFF64748B),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              SizedBox(
+                width: 132,
+                height: 132,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    PieChart(
+                      PieChartData(
+                        pieTouchData: PieTouchData(
+                          touchCallback: (event, response) {
+                            setState(() {
+                              if (!event.isInterestedForInteractions ||
+                                  response == null ||
+                                  response.touchedSection == null) {
+                                _touchedPieIndex = -1;
+                                return;
+                              }
+                              _touchedPieIndex = response.touchedSection!.touchedSectionIndex;
+                            });
+                          },
+                        ),
+                        borderData: FlBorderData(show: false),
+                        sectionsSpace: 3,
+                        centerSpaceRadius: 38,
+                        sections: List.generate(sources.length, (i) {
+                          final isTouched = i == _touchedPieIndex;
+                          final s = sources[i];
+                          return PieChartSectionData(
+                            color: s['color'] as Color,
+                            value: s['pct'] as double,
+                            title: '',
+                            radius: isTouched ? 26 : 20,
+                          );
+                        }),
+                      ),
+                      swapAnimationDuration: const Duration(milliseconds: 300),
+                      swapAnimationCurve: Curves.easeOutCubic,
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          activeSrc != null
+                              ? '${(activeSrc['pct'] as double).toInt()}%'
+                              : '₹16.2k',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                        Text(
+                          activeSrc != null
+                              ? (activeSrc['amount'] as String)
+                              : 'This week',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  children: List.generate(sources.length, (i) {
+                    final s = sources[i];
+                    final isTouched = i == _touchedPieIndex;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: s['color'] as Color,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              s['label'] as String,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                fontWeight: isTouched ? FontWeight.w800 : FontWeight.w600,
+                                color: const Color(0xFF0F172A),
+                              ),
+                            ),
+                          ),
+                          Text(
+                            s['amount'] as String,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
           ),
         ],
       ),
