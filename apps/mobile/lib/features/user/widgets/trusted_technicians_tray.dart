@@ -47,29 +47,6 @@ class TrustedTechniciansTray extends ConsumerWidget {
     },
   ];
 
-  static const List<Map<String, dynamic>> _trustPillars = [
-    {
-      'icon': Icons.verified_user_outlined,
-      'title': 'Verified Technicians',
-      'subtitle': 'Background & skill checked',
-    },
-    {
-      'icon': Icons.schedule_rounded,
-      'title': 'On-time Service',
-      'subtitle': 'As per your booking',
-    },
-    {
-      'icon': Icons.monetization_on_outlined,
-      'title': 'Transparent Pricing',
-      'subtitle': 'No hidden charges',
-    },
-    {
-      'icon': Icons.workspace_premium_outlined,
-      'title': 'Service Warranty',
-      'subtitle': 'On eligible repairs',
-    },
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
@@ -154,52 +131,6 @@ class TrustedTechniciansTray extends ConsumerWidget {
                     child: _buildTechnicianCard(context, _trustedWorkers[index]),
                   ),
                 ),
-              );
-            },
-          ),
-          const SizedBox(height: 14),
-
-          // Bottom 4-Pillar Trust Strip
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isWide = constraints.maxWidth >= 720;
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF7ED),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFFED7AA).withValues(alpha: 0.7)),
-                ),
-                child: isWide
-                    ? Row(
-                        children: List.generate(_trustPillars.length, (index) {
-                          final pillar = _trustPillars[index];
-                          return Expanded(
-                            child: Row(
-                              children: [
-                                Expanded(child: _buildTrustPillarItem(pillar)),
-                                if (index < _trustPillars.length - 1)
-                                  Container(
-                                    width: 1,
-                                    height: 30,
-                                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                                    color: const Color(0xFFFED7AA),
-                                  ),
-                              ],
-                            ),
-                          );
-                        }),
-                      )
-                    : Wrap(
-                        spacing: 16,
-                        runSpacing: 12,
-                        children: _trustPillars
-                            .map((p) => SizedBox(
-                                  width: (constraints.maxWidth - 48) / 2,
-                                  child: _buildTrustPillarItem(p),
-                                ))
-                            .toList(),
-                      ),
               );
             },
           ),
@@ -440,57 +371,6 @@ class TrustedTechniciansTray extends ConsumerWidget {
               fontWeight: FontWeight.w600,
               color: const Color(0xFF334155),
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTrustPillarItem(Map<String, dynamic> pillar) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFFFED7AA)),
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            pillar['icon'] as IconData,
-            size: 17,
-            color: const Color(0xFFEA580C),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                pillar['title'] as String,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF0F172A),
-                ),
-              ),
-              Text(
-                pillar['subtitle'] as String,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF64748B),
-                ),
-              ),
-            ],
           ),
         ),
       ],

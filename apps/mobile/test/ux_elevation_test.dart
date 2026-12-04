@@ -117,7 +117,6 @@ void main() {
         ),
       );
       expect(find.text('Top Rated Technicians Near You'), findsOneWidget);
-      expect(find.text('Verified Technicians'), findsOneWidget);
     });
 
     test('AppTranslations verifies complete Kannada and Hindi dictionary', () {
