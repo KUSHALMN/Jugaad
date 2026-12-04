@@ -15,27 +15,28 @@ void main() {
     );
   }
 
-  group('30s Video Diagnosis Redesign Widget Tests', () {
-    testWidgets('renders 30s Video Diagnosis hero banner with badges and subtitle', (tester) async {
+  group('Watch Tip Videos Redesign Widget Tests', () {
+    testWidgets('renders Watch Tip Videos header, subtitle, and 30s record pill', (tester) async {
       await tester.pumpWidget(buildTestableWidget(const JugaadStoriesTray()));
       await tester.pumpAndSettle();
 
-      // Check header title and badges
-      expect(find.text('30s Video Diagnosis'), findsOneWidget);
-      expect(find.text('GUIDES'), findsOneWidget);
-      expect(find.text('30s'), findsOneWidget);
-      expect(find.byIcon(Icons.videocam_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
-
-      // Check subtitle description
+      // Check header title (RichText "Watch Tip Videos") and subtitle
       expect(
-        find.text('Record a short video (30 seconds) and get quick help to identify the issue.'),
+        find.byWidgetPredicate(
+          (w) => w is RichText && w.text.toPlainText() == 'Watch Tip Videos',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('30s'), findsOneWidget);
+      expect(find.byIcon(Icons.ondemand_video_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.videocam_rounded), findsOneWidget);
+      expect(
+        find.text('Quick and practical tips to maintain your home appliances'),
         findsOneWidget,
       );
     });
 
-    testWidgets('renders all 5 new issue cards with two-line titles and icons', (tester) async {
+    testWidgets('renders all 5 tip video cards with titles, subtitles, and play icons', (tester) async {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -46,26 +47,28 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(const JugaadStoriesTray()));
       await tester.pumpAndSettle();
 
-      // Verify all 5 issue cards exist
+      // Verify all 5 tip video cards exist
       expect(find.text('AC'), findsOneWidget);
-      expect(find.text('Leaking Issue'), findsOneWidget);
+      expect(find.text('Cooling & Repair'), findsOneWidget);
       expect(find.byIcon(Icons.ac_unit_rounded), findsOneWidget);
 
-      expect(find.text('Fan Humming'), findsOneWidget);
-      expect(find.text('Noise'), findsOneWidget);
-      expect(find.byIcon(Icons.bolt_rounded), findsOneWidget);
+      expect(find.text('Fan'), findsOneWidget);
+      expect(find.text('Service & Fix'), findsOneWidget);
+      expect(find.byIcon(Icons.wind_power_rounded), findsOneWidget);
 
-      expect(find.text('Low Tap'), findsOneWidget);
-      expect(find.text('Water Flow'), findsOneWidget);
+      expect(find.text('Water Leakage'), findsOneWidget);
+      expect(find.text('Water & Pipe'), findsOneWidget);
       expect(find.byIcon(Icons.water_drop_rounded), findsOneWidget);
 
       expect(find.text('MCB'), findsOneWidget);
-      expect(find.text('Tripping'), findsOneWidget);
-      expect(find.byIcon(Icons.power_rounded), findsOneWidget);
+      expect(find.text('Electrical'), findsOneWidget);
+      expect(find.byIcon(Icons.bolt_rounded), findsOneWidget);
 
       expect(find.text('Geyser'), findsOneWidget);
-      expect(find.text('Not Heating'), findsOneWidget);
-      expect(find.byIcon(Icons.shower_rounded), findsOneWidget);
+      expect(find.text('Heating & Repair'), findsOneWidget);
+      expect(find.byIcon(Icons.thermostat_rounded), findsOneWidget);
+
+      expect(find.byIcon(Icons.play_arrow_rounded), findsNWidgets(5));
     });
 
     testWidgets('tapping an issue card opens full-screen blurred video player without step text', (tester) async {

@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/utils/haptic_feedback_utils.dart';
 
-/// "Mane Technician" (ನನ್ನ ಮೆಕ್ಯಾನಿಕ್) - 1-Tap Quick-Dial Rebooking Tray.
-/// In Indian households, familiar workers build immense long-term trust.
+/// Top Rated Technicians Near You + 4-pillar Verification & Warranty Trust Bar.
 class TrustedTechniciansTray extends ConsumerWidget {
   const TrustedTechniciansTray({super.key});
 
@@ -14,239 +12,485 @@ class TrustedTechniciansTray extends ConsumerWidget {
     {
       'id': 'w_ramesh_plumber',
       'name': 'Ramesh K.',
-      'trade': 'Plumber / ಪ್ಲಂಬರ್',
-      'rating': 4.9,
-      'jobs': 142,
-      'avatarColor': const Color(0xFF2563EB),
-      'initial': 'R',
-      'lastServiced': 'Kitchen leak fixed 2 wks ago',
-      'query': 'Plumber',
+      'specialty': 'AC & Appliance Expert',
+      'rating': '4.9',
+      'reviews': '530+',
+      'experience': '5+ years',
+      'jobs': '620+ jobs',
+      'eta': '10 min away',
+      'icon': Icons.build_rounded,
+      'query': 'AC Service',
     },
     {
       'id': 'w_suresh_electrician',
       'name': 'Suresh V.',
-      'trade': 'Electrician / ಎಲೆಕ್ಟ್ರಿಷಿಯನ್',
-      'rating': 4.95,
-      'jobs': 210,
-      'avatarColor': const Color(0xFFEA580C),
-      'initial': 'S',
-      'lastServiced': 'MCB repair last month',
+      'specialty': 'Fan & Electrical Specialist',
+      'rating': '4.8',
+      'reviews': '480+',
+      'experience': '4+ years',
+      'jobs': '480+ jobs',
+      'eta': '15 min away',
+      'icon': Icons.home_repair_service_rounded,
       'query': 'Electrician',
     },
     {
       'id': 'w_manju_ac',
       'name': 'Manjunath',
-      'trade': 'AC Service / ಎಸಿ ಸರ್ವಿಸ್',
-      'rating': 4.88,
-      'jobs': 98,
-      'avatarColor': const Color(0xFF0D9488),
-      'initial': 'M',
-      'lastServiced': 'Summer coil cleaning',
-      'query': 'AC Service',
+      'specialty': 'AC, Geyser & General Repair',
+      'rating': '4.8',
+      'reviews': '530+',
+      'experience': '5+ years',
+      'jobs': '530+ jobs',
+      'eta': '12 min away',
+      'icon': Icons.settings_rounded,
+      'query': 'Plumber',
+    },
+  ];
+
+  static const List<Map<String, dynamic>> _trustPillars = [
+    {
+      'icon': Icons.verified_user_outlined,
+      'title': 'Verified Technicians',
+      'subtitle': 'Background & skill checked',
+    },
+    {
+      'icon': Icons.schedule_rounded,
+      'title': 'On-time Service',
+      'subtitle': 'As per your booking',
+    },
+    {
+      'icon': Icons.monetization_on_outlined,
+      'title': 'Transparent Pricing',
+      'subtitle': 'No hidden charges',
+    },
+    {
+      'icon': Icons.workspace_premium_outlined,
+      'title': 'Service Warranty',
+      'subtitle': 'On eligible repairs',
     },
   ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tr = ref.watch(translationsProvider);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Section Header
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Section Header
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.favorite_rounded,
-                      size: 14,
-                      color: Color(0xFF2563EB),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    tr.maneTechnicianTitle,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF0F172A),
-                    ),
-                  ),
-                ],
-              ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(6),
+                  color: const Color(0xFFFFF7ED),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: const Color(0xFFFED7AA)),
                 ),
-                child: Text(
-                  '1-Tap Rebook',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF059669),
-                  ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.workspace_premium_rounded,
+                  size: 21,
+                  color: Color(0xFFEA580C),
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Top Rated Technicians Near You',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF0F172A),
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    Text(
+                      'Verified, experienced and trusted professionals',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-        // Horizontal Carousel
-        SizedBox(
-          height: 140,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: _trustedWorkers.length,
-            itemBuilder: (context, index) {
-              final worker = _trustedWorkers[index];
-              return Container(
-                width: 250,
-                margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x08000000),
-                      blurRadius: 10,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
+          // 3 Technician Cards (3-column Row on desktop, horizontal scroll on mobile)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isDesktop = constraints.maxWidth >= 860;
+              if (isDesktop) {
+                return Row(
+                  children: List.generate(_trustedWorkers.length, (index) {
+                    return Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: index == _trustedWorkers.length - 1 ? 0 : 14,
+                        ),
+                        child: _buildTechnicianCard(context, _trustedWorkers[index]),
+                      ),
+                    );
+                  }),
+                );
+              }
+              return SizedBox(
+                height: 176,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: _trustedWorkers.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) => SizedBox(
+                    width: 340,
+                    child: _buildTechnicianCard(context, _trustedWorkers[index]),
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: worker['avatarColor'] as Color,
-                          child: Text(
-                            worker['initial'] as String,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      worker['name'] as String,
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF0F172A),
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+
+          // Bottom 4-Pillar Trust Strip
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 720;
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF7ED),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFFED7AA).withValues(alpha: 0.7)),
+                ),
+                child: isWide
+                    ? Row(
+                        children: List.generate(_trustPillars.length, (index) {
+                          final pillar = _trustPillars[index];
+                          return Expanded(
+                            child: Row(
+                              children: [
+                                Expanded(child: _buildTrustPillarItem(pillar)),
+                                if (index < _trustPillars.length - 1)
+                                  Container(
+                                    width: 1,
+                                    height: 30,
+                                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                                    color: const Color(0xFFFED7AA),
                                   ),
-                                  const SizedBox(width: 4),
-                                  const Icon(Icons.verified_rounded, size: 14, color: Color(0xFF059669)),
-                                ],
-                              ),
-                              Text(
-                                worker['trade'] as String,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF64748B),
-                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                      )
+                    : Wrap(
+                        spacing: 16,
+                        runSpacing: 12,
+                        children: _trustPillars
+                            .map((p) => SizedBox(
+                                  width: (constraints.maxWidth - 48) / 2,
+                                  child: _buildTrustPillarItem(p),
+                                ))
+                            .toList(),
+                      ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTechnicianCard(BuildContext context, Map<String, dynamic> worker) {
+    bool isHovered = false;
+    return StatefulBuilder(
+      builder: (context, setLocal) => MouseRegion(
+        onEnter: (_) => setLocal(() => isHovered = true),
+        onExit: (_) => setLocal(() => isHovered = false),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, isHovered ? -2 : 0, 0),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isHovered ? const Color(0xFFEA580C) : const Color(0xFFE2E8F0),
+              width: isHovered ? 1.4 : 1.1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: isHovered
+                    ? const Color(0xFF0F172A).withValues(alpha: 0.08)
+                    : const Color(0x080F172A),
+                blurRadius: isHovered ? 16 : 10,
+                offset: Offset(0, isHovered ? 6 : 3),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Top row: Icon box + Name & Specialty + Amber Rating Badge
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7ED),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      worker['icon'] as IconData,
+                      color: const Color(0xFFEA580C),
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                worker['name'] as String,
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.star_rounded, size: 12, color: Color(0xFFD97706)),
-                              const SizedBox(width: 2),
-                              Text(
-                                '${worker['rating']}',
-                                style: const TextStyle(
-                                  fontSize: 10.5,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF92400E),
+                                  color: const Color(0xFF0F172A),
                                 ),
                               ),
-                            ],
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(
+                              Icons.verified_rounded,
+                              size: 14,
+                              color: Color(0xFFEA580C),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          worker['specialty'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF64748B),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '🏠 ${worker['lastServiced']}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0D9488),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFBEB),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFFDE68A)),
                     ),
-                    const Spacer(),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 32,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          AppHaptics.mediumSnap();
-                          final query = Uri.encodeComponent(worker['query'] as String);
-                          context.push('/user/worker-search?service=$query');
-                        },
-                        icon: const Icon(Icons.bolt_rounded, size: 14, color: Color(0xFF10B981)),
-                        label: Text(
-                          'Book Again • 15m Visit',
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.star_rounded, size: 13, color: Color(0xFFF59E0B)),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${worker['rating']} (${worker['reviews']})',
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
+                            fontSize: 10.5,
                             fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0F172A),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          padding: EdgeInsets.zero,
-                          elevation: 0,
-                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Middle row: Experience | Jobs | Trained & Verified
+              Row(
+                children: [
+                  _metaChip(Icons.calendar_today_outlined, worker['experience'] as String),
+                  const SizedBox(width: 10),
+                  _metaChip(Icons.layers_outlined, worker['jobs'] as String),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: _metaChip(Icons.verified_user_outlined, 'Trained & Verified'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              const SizedBox(height: 10),
+
+              // Bottom row: ETA + Available Now + Book Now CTA
+              Row(
+                children: [
+                  const Icon(Icons.location_on_rounded, size: 13, color: Color(0xFFEA580C)),
+                  const SizedBox(width: 3),
+                  Text(
+                    worker['eta'] as String,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF0F172A),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF059669),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'Available Now',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF475569),
                       ),
                     ),
-                  ],
+                  ),
+                  const SizedBox(width: 6),
+                  SizedBox(
+                    height: 30,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        AppHaptics.mediumSnap();
+                        final query = Uri.encodeComponent(worker['query'] as String);
+                        context.push('/user/worker-search?service=$query');
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFEA580C),
+                        foregroundColor: Colors.white,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Book Now',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 3),
+                          const Icon(Icons.arrow_forward_rounded, size: 12, color: Colors.white),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _metaChip(IconData icon, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 12.5, color: const Color(0xFF64748B)),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF334155),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTrustPillarItem(Map<String, dynamic> pillar) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFFFED7AA)),
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            pillar['icon'] as IconData,
+            size: 17,
+            color: const Color(0xFFEA580C),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                pillar['title'] as String,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF0F172A),
                 ),
-              );
-            },
+              ),
+              Text(
+                pillar['subtitle'] as String,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF64748B),
+                ),
+              ),
+            ],
           ),
         ),
       ],

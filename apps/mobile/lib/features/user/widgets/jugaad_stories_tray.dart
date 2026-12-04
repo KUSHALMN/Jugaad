@@ -17,6 +17,7 @@ class StoryDiagnosisItem {
   final IconData icon;
   final String duration;
   final String videoAssetPath;
+  final String thumbnailAsset;
   final Color cardBg;
   final Color borderColor;
   final Color iconColor;
@@ -36,6 +37,7 @@ class StoryDiagnosisItem {
     required this.icon,
     required this.duration,
     required this.videoAssetPath,
+    required this.thumbnailAsset,
     required this.cardBg,
     required this.borderColor,
     required this.iconColor,
@@ -57,19 +59,20 @@ class JugaadStoriesTray extends StatelessWidget {
     StoryDiagnosisItem(
       id: 'ac_leak',
       titleLine1: 'AC',
-      titleLine2: 'Leaking Issue',
+      titleLine2: 'Cooling & Repair',
       category: 'AC Repair / ಎಸಿ ರಿಪೇರ್',
       emoji: '❄️',
       icon: Icons.ac_unit_rounded,
       duration: '30s',
       videoAssetPath: 'assets/videos/ac.mp4',
-      cardBg: Color(0xFFF0F9FF),
-      borderColor: Color(0xFFBAE6FD),
-      iconColor: Color(0xFF0284C7),
-      buttonBg: Color(0xFFBAE6FD),
-      buttonIconColor: Color(0xFF0284C7),
-      gradientStart: Color(0xFF0284C7),
-      gradientEnd: Color(0xFF0EA5E9),
+      thumbnailAsset: 'assets/images/banner_ac_apple.jpg',
+      cardBg: Color(0xFFFFF7ED),
+      borderColor: Color(0xFFEA580C),
+      iconColor: Color(0xFFEA580C),
+      buttonBg: Color(0xFFFFEDD5),
+      buttonIconColor: Color(0xFFEA580C),
+      gradientStart: Color(0xFFEA580C),
+      gradientEnd: Color(0xFFF97316),
       estimatedFare: 299,
       steps: [
         'Turn off the AC indoor unit immediately to prevent electrical shorting.',
@@ -79,18 +82,19 @@ class JugaadStoriesTray extends StatelessWidget {
     ),
     StoryDiagnosisItem(
       id: 'fan_hum',
-      titleLine1: 'Fan Humming',
-      titleLine2: 'Noise',
+      titleLine1: 'Fan',
+      titleLine2: 'Service & Fix',
       category: 'Electrician / ಇಲೆಕ್ಟ್ರಿಷಿಯನ್',
       emoji: '⚡',
-      icon: Icons.bolt_rounded,
+      icon: Icons.wind_power_rounded,
       duration: '25s',
       videoAssetPath: 'assets/videos/fan.mp4',
+      thumbnailAsset: 'assets/images/shop_electrician.jpg',
       cardBg: Color(0xFFFFFBEB),
-      borderColor: Color(0xFFFDE68A),
-      iconColor: Color(0xFFD97706),
-      buttonBg: Color(0xFFFDE68A),
-      buttonIconColor: Color(0xFFD97706),
+      borderColor: Color(0xFFE2E8F0),
+      iconColor: Color(0xFFEA580C),
+      buttonBg: Color(0xFFFFEDD5),
+      buttonIconColor: Color(0xFFEA580C),
       gradientStart: Color(0xFFEA580C),
       gradientEnd: Color(0xFFF97316),
       estimatedFare: 149,
@@ -102,20 +106,21 @@ class JugaadStoriesTray extends StatelessWidget {
     ),
     StoryDiagnosisItem(
       id: 'tap_low',
-      titleLine1: 'Low Tap',
-      titleLine2: 'Water Flow',
+      titleLine1: 'Water Leakage',
+      titleLine2: 'Water & Pipe',
       category: 'Plumber / ಪ್ಲಂಬರ್',
       emoji: '💧',
       icon: Icons.water_drop_rounded,
       duration: '20s',
       videoAssetPath: 'assets/videos/plumber.mp4',
-      cardBg: Color(0xFFEFF6FF),
-      borderColor: Color(0xFFBFDBFE),
-      iconColor: Color(0xFF2563EB),
-      buttonBg: Color(0xFFBFDBFE),
-      buttonIconColor: Color(0xFF2563EB),
-      gradientStart: Color(0xFF2563EB),
-      gradientEnd: Color(0xFF3B82F6),
+      thumbnailAsset: 'assets/images/service_plumber.jpg',
+      cardBg: Color(0xFFECFDF5),
+      borderColor: Color(0xFFE2E8F0),
+      iconColor: Color(0xFFEA580C),
+      buttonBg: Color(0xFFD1FAE5),
+      buttonIconColor: Color(0xFF059669),
+      gradientStart: Color(0xFF059669),
+      gradientEnd: Color(0xFF10B981),
       estimatedFare: 120,
       steps: [
         'Unscrew the small mesh filter (aerator) at the tip of the faucet.',
@@ -126,15 +131,16 @@ class JugaadStoriesTray extends StatelessWidget {
     StoryDiagnosisItem(
       id: 'mcb_trip',
       titleLine1: 'MCB',
-      titleLine2: 'Tripping',
+      titleLine2: 'Electrical',
       category: 'Electrician / ಇಲೆಕ್ಟ್ರಿಷಿಯನ್',
       emoji: '🔌',
-      icon: Icons.power_rounded,
+      icon: Icons.bolt_rounded,
       duration: '35s',
       videoAssetPath: 'assets/videos/mcb.mp4',
+      thumbnailAsset: 'assets/images/service_electrician.jpg',
       cardBg: Color(0xFFFFF1F2),
-      borderColor: Color(0xFFFECDD3),
-      iconColor: Color(0xFFE11D48),
+      borderColor: Color(0xFFE2E8F0),
+      iconColor: Color(0xFFEA580C),
       buttonBg: Color(0xFFFECDD3),
       buttonIconColor: Color(0xFFE11D48),
       gradientStart: Color(0xFFE11D48),
@@ -149,15 +155,16 @@ class JugaadStoriesTray extends StatelessWidget {
     StoryDiagnosisItem(
       id: 'geyser_cold',
       titleLine1: 'Geyser',
-      titleLine2: 'Not Heating',
+      titleLine2: 'Heating & Repair',
       category: 'Plumber / ಪ್ಲಂಬರ್',
       emoji: '🚿',
-      icon: Icons.shower_rounded,
+      icon: Icons.thermostat_rounded,
       duration: '30s',
       videoAssetPath: 'assets/videos/gyser.mp4',
+      thumbnailAsset: 'assets/images/banner_stove_apple.jpg',
       cardBg: Color(0xFFF0FDF4),
-      borderColor: Color(0xFFBBF7D0),
-      iconColor: Color(0xFF16A34A),
+      borderColor: Color(0xFFE2E8F0),
+      iconColor: Color(0xFFEA580C),
       buttonBg: Color(0xFFBBF7D0),
       buttonIconColor: Color(0xFF16A34A),
       gradientStart: Color(0xFF0D9488),
@@ -505,140 +512,88 @@ class JugaadStoriesTray extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              Color(0xFFF0F5FF),
-              Color(0xFFF8FAFD),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Top Section: Camera icon, Title, GUIDES pill, Subtitle, and 30s clapperboard badge
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () => _showVideoRecordingSheet(context),
-                  child: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5),
-                      borderRadius: BorderRadius.circular(13),
-                      border: Border.all(color: const Color(0xFFA7F3D0)),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.videocam_rounded,
-                      color: Color(0xFF059669),
-                      size: 24,
-                    ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Header: Icon + "Watch Tip Videos" + subtitle + compact Record 30s action
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              GestureDetector(
+                onTap: () => _showVideoRecordingSheet(context),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF7ED),
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: const Color(0xFFFED7AA)),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.ondemand_video_rounded,
+                    color: Color(0xFFEA580C),
+                    size: 21,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            '30s Video Diagnosis',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFDCFCE7),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFF86EFAC)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.menu_book_rounded,
-                                  size: 10,
-                                  color: Color(0xFF15803D),
-                                ),
-                                const SizedBox(width: 3),
-                                Text(
-                                  'GUIDES',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: const Color(0xFF15803D),
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.4,
-                                  ),
-                                ),
-                              ],
-                            ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RichText(
+                      text: TextSpan(
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF0F172A),
+                          letterSpacing: -0.3,
+                        ),
+                        children: const [
+                          TextSpan(text: 'Watch '),
+                          TextSpan(
+                            text: 'Tip Videos',
+                            style: TextStyle(color: Color(0xFFEA580C)),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'Record a short video (30 seconds) and get quick help to identify the issue.',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11.5,
-                          color: const Color(0xFF64748B),
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      'Quick and practical tips to maintain your home appliances',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        color: const Color(0xFF64748B),
+                        fontWeight: FontWeight.w500,
                       ),
-                    ],
-                  ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                // Visual Clapperboard badge with 30s duration
-                GestureDetector(
+              ),
+              const SizedBox(width: 8),
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
                   onTap: () => _showVideoRecordingSheet(context),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: const Color(0xFF0F172A),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 20,
-                          height: 20,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.play_arrow_rounded,
-                            color: Color(0xFF0F172A),
-                            size: 14,
-                          ),
+                        const Icon(
+                          Icons.videocam_rounded,
+                          color: Color(0xFF10B981),
+                          size: 15,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 5),
                         Text(
                           '30s',
                           style: GoogleFonts.plusJakartaSans(
@@ -651,115 +606,201 @@ class JugaadStoriesTray extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // 5 Tip Video Cards (5-column grid on desktop, horizontal scroll on mobile)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isDesktop = constraints.maxWidth >= 860;
+              if (isDesktop) {
+                return Row(
+                  children: List.generate(stories.length, (index) {
+                    return Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: index == stories.length - 1 ? 0 : 12,
+                        ),
+                        child: _buildTipVideoCard(
+                          context,
+                          stories[index],
+                          isHighlighted: index == 0,
+                        ),
+                      ),
+                    );
+                  }),
+                );
+              }
+              return SizedBox(
+                height: 172,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: stories.length,
+                  separatorBuilder: (context, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) => SizedBox(
+                    width: 196,
+                    child: _buildTipVideoCard(
+                      context,
+                      stories[index],
+                      isHighlighted: index == 0,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTipVideoCard(
+    BuildContext context,
+    StoryDiagnosisItem story, {
+    bool isHighlighted = false,
+  }) {
+    bool isHovered = false;
+    return StatefulBuilder(
+      builder: (context, setLocal) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setLocal(() => isHovered = true),
+        onExit: (_) => setLocal(() => isHovered = false),
+        child: GestureDetector(
+          onTap: () => _showDiagnosisModal(context, story),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOutCubic,
+            transform: Matrix4.translationValues(0, isHovered ? -2 : 0, 0),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: (isHovered || isHighlighted)
+                    ? const Color(0xFFEA580C)
+                    : const Color(0xFFE2E8F0),
+                width: (isHovered || isHighlighted) ? 1.5 : 1.1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: isHovered
+                      ? const Color(0xFFEA580C).withValues(alpha: 0.14)
+                      : const Color(0x0A0F172A),
+                  blurRadius: isHovered ? 16 : 10,
+                  offset: Offset(0, isHovered ? 6 : 3),
+                ),
               ],
             ),
-            const SizedBox(height: 14),
-
-            // Horizontal Issue Cards Row
-            SizedBox(
-              height: 72,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                itemCount: stories.length,
-                separatorBuilder: (context, _) => const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final story = stories[index];
-                  return Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () => _showDiagnosisModal(context, story),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Top Thumbnail + Centered Play Button
+                SizedBox(
+                  height: 108,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        story.thumbnailAsset,
+                        fit: BoxFit.cover,
+                        cacheWidth: 420,
+                        errorBuilder: (_, _, _) => Container(
                           color: story.cardBg,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: story.borderColor, width: 1.2),
-                          boxShadow: [
-                            BoxShadow(
-                              color: story.borderColor.withValues(alpha: 0.35),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          child: Icon(
+                            story.icon,
+                            color: story.iconColor,
+                            size: 36,
+                          ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.05),
+                              Colors.black.withValues(alpha: 0.25),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Center(
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.56),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.88),
+                              width: 1.5,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Bottom White Info Strip
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+                  child: Row(
+                    children: [
+                      Icon(story.icon, color: const Color(0xFFEA580C), size: 19),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Circular icon container
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: story.iconColor.withValues(alpha: 0.15),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              alignment: Alignment.center,
-                              child: Icon(
-                                story.icon,
-                                color: story.iconColor,
-                                size: 21,
+                            Text(
+                              story.titleLine1,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF0F172A),
+                                height: 1.15,
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            // 2-line title
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  story.titleLine1,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF0F172A),
-                                    height: 1.15,
-                                  ),
-                                ),
-                                Text(
-                                  story.titleLine2,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF1E293B),
-                                    height: 1.15,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 10),
-                            // Circular chevron button
-                            Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(
-                                color: story.buttonBg,
-                                shape: BoxShape.circle,
-                              ),
-                              alignment: Alignment.center,
-                              child: Icon(
-                                Icons.chevron_right_rounded,
-                                color: story.buttonIconColor,
-                                size: 16,
+                            Text(
+                              story.titleLine2,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF64748B),
+                                height: 1.2,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  );
-                },
-              ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: Color(0xFF0F172A),
+                        size: 18,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
