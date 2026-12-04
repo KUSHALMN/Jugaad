@@ -148,15 +148,15 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: _selfieTaken ? const Color(0xFFEFF6FF) : const Color(0xFFF8FAFC),
+                  color: _selfieTaken ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: _selfieTaken ? const Color(0xFF3B82F6) : const Color(0xFFE2E8F0)),
+                  border: Border.all(color: _selfieTaken ? const Color(0xFF10B981) : const Color(0xFFE2E8F0)),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       _selfieTaken ? Icons.photo_camera_front_rounded : Icons.camera_alt_outlined,
-                      color: _selfieTaken ? const Color(0xFF2563EB) : const Color(0xFF64748B),
+                      color: _selfieTaken ? const Color(0xFF059669) : const Color(0xFF64748B),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -165,7 +165,7 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: _selfieTaken ? const Color(0xFF1D4ED8) : const Color(0xFF475569),
+                          color: _selfieTaken ? const Color(0xFF0F172A) : const Color(0xFF475569),
                         ),
                       ),
                     ),

@@ -56,7 +56,7 @@ class _BankAccountScreenState extends State<BankAccountScreen> {
     final prefix = ifsc.substring(0, 4);
 
     if (prefix == 'SBIN') {
-      return {'name': 'State Bank of India', 'color': const Color(0xFF1E40AF)};
+      return {'name': 'State Bank of India', 'color': const Color(0xFF0F172A)};
     } else if (prefix == 'HDFC') {
       return {'name': 'HDFC Bank', 'color': const Color(0xFF0F172A)};
     } else if (prefix == 'ICIC') {

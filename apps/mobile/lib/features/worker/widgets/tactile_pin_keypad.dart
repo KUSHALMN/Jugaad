@@ -121,7 +121,7 @@ class _TactilePinKeypadState extends State<TactilePinKeypad> {
                   color: isFilled ? const Color(0xFF1E293B) : const Color(0xFF1E293B).withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isFilled ? const Color(0xFF3B82F6) : const Color(0xFF334155),
+                    color: isFilled ? const Color(0xFF10B981) : const Color(0xFF334155),
                     width: 2,
                   ),
                 ),

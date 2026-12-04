@@ -2674,7 +2674,7 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
                 width: 52,
                 height: 52,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFEFF6FF),
+                  color: Color(0xFFECFDF5),
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -2846,9 +2846,9 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2563EB),
+                      backgroundColor: const Color(0xFF059669),
                       elevation: 3,
-                      shadowColor: const Color(0xFF2563EB).withValues(alpha: 0.35),
+                      shadowColor: const Color(0xFF059669).withValues(alpha: 0.35),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                   ),

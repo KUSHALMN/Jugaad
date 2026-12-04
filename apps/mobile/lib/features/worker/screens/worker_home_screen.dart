@@ -456,7 +456,7 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen>
       const Color(0xFFFFD700),
       const Color(0xFF10B981),
       const Color(0xFFFF5722),
-      const Color(0xFF3B82F6),
+      const Color(0xFF10B981),
       const Color(0xFFEC4899),
     ];
 
@@ -1700,8 +1700,8 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen>
         Expanded(
           child: _buildShiftKpiPill(
             icon: Icons.schedule_rounded,
-            iconColor: const Color(0xFF2563EB),
-            bgColor: const Color(0xFFEFF6FF),
+            iconColor: const Color(0xFF059669),
+            bgColor: const Color(0xFFECFDF5),
             borderColor: const Color(0xFFBFDBFE),
             value: _isOnline ? '4h 20m' : 'Paused',
             label: 'Active Hours',
@@ -2283,8 +2283,8 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen>
       ),
       _buildSingleMetricCard(
         icon: Icons.calendar_today_rounded,
-        iconBg: const Color(0xFFEFF6FF),
-        iconColor: const Color(0xFF2563EB),
+        iconBg: const Color(0xFFECFDF5),
+        iconColor: const Color(0xFF059669),
         value: '$_weekJobCount',
         title: 'This Week',
         subtitle: 'Job volume',
@@ -3121,8 +3121,8 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen>
                   icon: Icons.account_balance_wallet_rounded,
                   label: 'UPI Ledger',
                   sublabel: 'Payouts',
-                  iconColor: const Color(0xFF2563EB),
-                  iconBg: const Color(0xFFEFF6FF),
+                  iconColor: const Color(0xFF059669),
+                  iconBg: const Color(0xFFECFDF5),
                   onTap: () => WorkerDashboardSheets.showBankAndUpi(context),
                 ),
               ),
@@ -3270,8 +3270,8 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen>
           const SizedBox(height: 10),
           _buildQuickActionTile(
             icon: Icons.account_balance_rounded,
-            iconBg: const Color(0xFFEFF6FF),
-            iconColor: const Color(0xFF2563EB),
+            iconBg: const Color(0xFFECFDF5),
+            iconColor: const Color(0xFF059669),
             title: 'Bank & UPI Ledger',
             subtitle: 'Direct Payouts',
             onTap: () => WorkerDashboardSheets.showBankAndUpi(context),

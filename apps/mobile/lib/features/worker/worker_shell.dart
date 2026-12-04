@@ -404,7 +404,7 @@ class _DesktopWorkerNavBar extends ConsumerWidget {
                     value: 'user_portal',
                     child: Row(
                       children: [
-                        const Icon(Icons.swap_horiz_rounded, color: Color(0xFF2563EB), size: 18),
+                        const Icon(Icons.swap_horiz_rounded, color: Color(0xFF059669), size: 18),
                         const SizedBox(width: 10),
                         Text('Switch to Customer Mode', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 13)),
                       ],
@@ -678,7 +678,7 @@ class _DesktopWorkerSidebar extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.headset_mic_outlined, color: Color(0xFF2563EB), size: 22),
+                        const Icon(Icons.headset_mic_outlined, color: Color(0xFF059669), size: 22),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -699,7 +699,7 @@ class _DesktopWorkerSidebar extends StatelessWidget {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF2563EB),
+                                    color: const Color(0xFF059669),
                                   ),
                                 ),
                               ),

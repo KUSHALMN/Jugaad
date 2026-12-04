@@ -375,7 +375,7 @@ class WorkerDashboardSheets {
                 Icons.radar_rounded,
                 'Priority Dispatch Queue',
                 'Your profile is surfaced first to customers within a 15 km radar.',
-                const Color(0xFF2563EB),
+                const Color(0xFF059669),
               ),
               const SizedBox(height: 12),
               _buildPerkItem(
@@ -535,7 +535,7 @@ class WorkerDashboardSheets {
                   const Divider(height: 24),
                   _buildCallRow(Icons.support_agent_rounded, 'Jugaad Partner Desk', '+91 8000 554 991', const Color(0xFF059669)),
                   const Divider(height: 24),
-                  _buildCallRow(Icons.local_hospital_rounded, 'Medical Ambulance', '108', const Color(0xFF2563EB)),
+                  _buildCallRow(Icons.local_hospital_rounded, 'Medical Ambulance', '108', const Color(0xFF059669)),
                 ],
               ),
             ),
@@ -958,10 +958,10 @@ class WorkerDashboardSheets {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFECFDF5),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.account_balance_rounded, color: Color(0xFF2563EB), size: 22),
+                  child: const Icon(Icons.account_balance_rounded, color: Color(0xFF059669), size: 22),
                 ),
                 const SizedBox(width: 12),
                 Column(
@@ -1048,7 +1048,7 @@ class WorkerDashboardSheets {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.account_balance_outlined, color: Color(0xFF2563EB), size: 20),
+                          const Icon(Icons.account_balance_outlined, color: Color(0xFF059669), size: 20),
                           const SizedBox(width: 10),
                           Text(
                             'Settlement Account',
