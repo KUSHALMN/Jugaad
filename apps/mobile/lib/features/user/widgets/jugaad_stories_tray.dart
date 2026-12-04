@@ -531,10 +531,19 @@ class JugaadStoriesTray extends StatelessWidget {
                     border: Border.all(color: const Color(0xFFFED7AA)),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.ondemand_video_rounded,
-                    color: Color(0xFFEA580C),
-                    size: 21,
+                  child: Container(
+                    width: 24,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEA580C),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: 14,
+                    ),
                   ),
                 ),
               ),

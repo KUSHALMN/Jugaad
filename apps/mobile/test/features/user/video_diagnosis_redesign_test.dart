@@ -28,7 +28,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('30s'), findsOneWidget);
-      expect(find.byIcon(Icons.ondemand_video_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsWidgets);
       expect(find.byIcon(Icons.videocam_rounded), findsOneWidget);
       expect(
         find.text('Quick and practical tips to maintain your home appliances'),
@@ -68,7 +68,7 @@ void main() {
       expect(find.text('Heating & Repair'), findsOneWidget);
       expect(find.byIcon(Icons.device_thermostat_rounded), findsOneWidget);
 
-      expect(find.byIcon(Icons.play_arrow_rounded), findsNWidgets(5));
+      expect(find.byIcon(Icons.play_arrow_rounded), findsNWidgets(6));
     });
 
     testWidgets('tapping an issue card opens full-screen blurred video player without step text', (tester) async {
