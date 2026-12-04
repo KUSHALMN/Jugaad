@@ -157,9 +157,9 @@ class _DemandHotspotRadarCardState extends State<DemandHotspotRadarCard>
           ),
           const SizedBox(height: 14),
 
-          // ── HOTSPOT ZONE TABS / CHIPS ──
+          // ── HOTSPOT ZONE TABS / CHIPS WITH SURGE BADGES ──
           SizedBox(
-            height: 34,
+            height: 36,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
@@ -168,36 +168,75 @@ class _DemandHotspotRadarCardState extends State<DemandHotspotRadarCard>
               itemBuilder: (context, index) {
                 final zone = hotspots[index];
                 final isSelected = index == _selectedZoneIndex;
-                return GestureDetector(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    setState(() {
-                      _selectedZoneIndex = index;
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFFF97316) : const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: isSelected ? const Color(0xFFEA580C) : const Color(0xFFE2E8F0),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(zone.demandTier.icon, style: const TextStyle(fontSize: 12)),
-                        const SizedBox(width: 5),
-                        Text(
-                          zone.name,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: isSelected ? Colors.white : const Color(0xFF475569),
-                          ),
+                return MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() {
+                        _selectedZoneIndex = index;
+                      });
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        gradient: isSelected
+                            ? const LinearGradient(
+                                colors: [Color(0xFFF97316), Color(0xFFEA580C)],
+                              )
+                            : null,
+                        color: isSelected ? null : const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: isSelected ? const Color(0xFFEA580C) : const Color(0xFFE2E8F0),
                         ),
-                      ],
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: const Color(0xFFF97316).withValues(alpha: 0.28),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(zone.demandTier.icon, style: const TextStyle(fontSize: 12)),
+                          const SizedBox(width: 5),
+                          Text(
+                            zone.name,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: isSelected ? Colors.white : const Color(0xFF334155),
+                            ),
+                          ),
+                          if (zone.surgeBonus > 0) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? Colors.white.withValues(alpha: 0.22)
+                                    : const Color(0xFFFFEDD5),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                '+₹${zone.surgeBonus}',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: isSelected ? Colors.white : const Color(0xFFC2410C),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -206,59 +245,160 @@ class _DemandHotspotRadarCardState extends State<DemandHotspotRadarCard>
           ),
           const SizedBox(height: 14),
 
-          // ── 360° SWEEPING DEMAND RADAR SCOPE ──
-          Container(
-            height: 124,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF1E293B)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: AnimatedBuilder(
-              animation: _sweepController,
-              builder: (context, _) => CustomPaint(
-                painter: _RadarScopePainter(
-                  sweepAngle: _sweepController.value * math.pi * 2,
-                  hotspotsCount: hotspots.length,
-                  selectedIndex: _selectedZoneIndex.clamp(0, hotspots.length - 1),
+          // ── 360° TACTICAL DEMAND RADAR HUD ──
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 500;
+              final scopeSize = isWide ? 132.0 : 104.0;
+              return Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(isWide ? 14 : 12),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF090F1D), Color(0xFF0F172A), Color(0xFF111C33)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFF1E293B), width: 1.2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.25),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'TARGET: ${activeZone.name.toUpperCase()}',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF34D399),
-                            letterSpacing: 0.5,
+                child: Row(
+                  children: [
+                    // Left: Dedicated Radar Scope (no wasted void)
+                    SizedBox(
+                      width: scopeSize,
+                      height: scopeSize,
+                      child: AnimatedBuilder(
+                        animation: _sweepController,
+                        builder: (context, _) => CustomPaint(
+                          painter: _RadarScopePainter(
+                            sweepAngle: _sweepController.value * math.pi * 2,
+                            hotspotsCount: hotspots.length,
+                            selectedIndex: _selectedZoneIndex.clamp(0, hotspots.length - 1),
                           ),
                         ),
                       ),
-                      Text(
-                        '$distanceText • ~${driveMinutes}m ride',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
+                    ),
+                    SizedBox(width: isWide ? 18 : 12),
+                    // Right: Live Telemetry HUD
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF064E3B).withValues(alpha: 0.7),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: const Color(0xFF10B981).withValues(alpha: 0.45),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFF34D399),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'TARGET LOCKED',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xFF6EE7B7),
+                                        letterSpacing: 0.6,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (activeZone.surgeBonus > 0)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF59E0B).withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: const Color(0xFFF59E0B).withValues(alpha: 0.45),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '⚡ +₹${activeZone.surgeBonus} / job',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFFFCD34D),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            activeZone.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: isWide ? 16 : 14,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${activeZone.activeRequestsCount} live requests • ${activeZone.surgeReason}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF94A3B8),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              _buildHudStatPill(
+                                icon: Icons.two_wheeler_rounded,
+                                label: '$distanceText • ~${driveMinutes}m',
+                                color: const Color(0xFF34D399),
+                              ),
+                              if (isWide)
+                                _buildHudStatPill(
+                                  icon: Icons.handyman_rounded,
+                                  label: activeZone.dominantTrade,
+                                  color: const Color(0xFF93C5FD),
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ),
-            ),
+              );
+            },
           ),
           const SizedBox(height: 12),
 
@@ -399,6 +539,36 @@ class _DemandHotspotRadarCardState extends State<DemandHotspotRadarCard>
       ),
     );
   }
+
+  Widget _buildHudStatPill({
+    required IconData icon,
+    required String label,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 13),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: Colors.white.withValues(alpha: 0.92),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _RadarScopePainter extends CustomPainter {
@@ -415,17 +585,31 @@ class _RadarScopePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final maxR = math.min(size.width, size.height) * 0.44;
+    final maxR = math.min(size.width, size.height) * 0.46;
+
+    // Subtle emerald radar backing glow
+    canvas.drawCircle(
+      center,
+      maxR,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFF065F46).withValues(alpha: 0.25),
+            const Color(0xFF0F172A).withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: maxR)),
+    );
 
     final ringPaint = Paint()
-      ..color = const Color(0xFF10B981).withValues(alpha: 0.18)
+      ..color = const Color(0xFF10B981).withValues(alpha: 0.22)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
 
-    for (final factor in [0.42, 0.72, 1.0]) {
+    for (final factor in [0.38, 0.68, 1.0]) {
       canvas.drawCircle(center, maxR * factor, ringPaint);
     }
 
+    // Crosshairs + 45° diagonal tactical axes
     canvas.drawLine(
       Offset(center.dx - maxR, center.dy),
       Offset(center.dx + maxR, center.dy),
@@ -435,6 +619,20 @@ class _RadarScopePainter extends CustomPainter {
       Offset(center.dx, center.dy - maxR),
       Offset(center.dx, center.dy + maxR),
       ringPaint,
+    );
+    final diagPaint = Paint()
+      ..color = const Color(0xFF10B981).withValues(alpha: 0.1)
+      ..strokeWidth = 0.8;
+    final diagOffset = maxR * 0.707;
+    canvas.drawLine(
+      Offset(center.dx - diagOffset, center.dy - diagOffset),
+      Offset(center.dx + diagOffset, center.dy + diagOffset),
+      diagPaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx + diagOffset, center.dy - diagOffset),
+      Offset(center.dx - diagOffset, center.dy + diagOffset),
+      diagPaint,
     );
 
     final sweepPaint = Paint()
