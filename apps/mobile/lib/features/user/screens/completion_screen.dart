@@ -81,7 +81,7 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
   void _initConfetti() {
     final rand = Random();
     final colors = [
-      UserAppTheme.primaryBlue,
+      UserAppTheme.primaryColor,
       UserAppTheme.skyAccent,
       UserAppTheme.successGreen,
       const Color(0xFFF59E0B), // Gold
@@ -273,9 +273,9 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
                                 width: 48,
                                 height: 48,
                                 decoration: BoxDecoration(
-                                  color: UserAppTheme.primaryBlue.withValues(alpha: 0.08),
+                                  color: UserAppTheme.primaryColor.withValues(alpha: 0.08),
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: UserAppTheme.primaryBlue.withValues(alpha: 0.2), width: 1.5),
+                                  border: Border.all(color: UserAppTheme.primaryColor.withValues(alpha: 0.2), width: 1.5),
                                 ),
                                 alignment: Alignment.center,
                                 child: Text(
@@ -283,7 +283,7 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
                                   style: UserAppTheme.heading(
                                     size: 18,
                                     weight: FontWeight.bold,
-                                    color: UserAppTheme.primaryBlue,
+                                    color: UserAppTheme.primaryColor,
                                   ),
                                 ),
                               ),
@@ -444,7 +444,7 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(14),
-                                        borderSide: const BorderSide(color: UserAppTheme.primaryBlue, width: 1.5),
+                                        borderSide: const BorderSide(color: UserAppTheme.primaryColor, width: 1.5),
                                       ),
                                     ),
                                   ),
@@ -586,7 +586,7 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
                         boxShadow: (_rating > 0 && !_isSubmitting && !_showDrawCheck)
                             ? [
                                 BoxShadow(
-                                  color: UserAppTheme.primaryBlue.withValues(alpha: 0.2),
+                                  color: UserAppTheme.primaryColor.withValues(alpha: 0.2),
                                   blurRadius: 15,
                                   offset: const Offset(0, 4),
                                 )
@@ -642,13 +642,13 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
                       child: OutlinedButton(
                         onPressed: () => context.go('/user/book'),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: UserAppTheme.primaryBlue, width: 1.5),
+                          side: const BorderSide(color: UserAppTheme.primaryColor, width: 1.5),
                           shape: RoundedRectangleBorder(borderRadius: UserAppTheme.buttonBorderRadius),
                         ),
                         child: Text(
                           'Book ${widget.workerName} Again',
                           style: UserAppTheme.body(
-                            color: UserAppTheme.primaryBlue,
+                            color: UserAppTheme.primaryColor,
                             weight: FontWeight.bold,
                             size: 15,
                           ),
@@ -816,7 +816,7 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2563EB),
+                  color: const Color(0xFF059669),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -856,10 +856,10 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: const Color(0xFFECFDF5),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.compare_rounded, color: Color(0xFF2563EB), size: 18),
+                child: const Icon(Icons.compare_rounded, color: Color(0xFF059669), size: 18),
               ),
               const SizedBox(width: 10),
               Expanded(

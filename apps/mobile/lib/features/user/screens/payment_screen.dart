@@ -445,7 +445,7 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFEFF6FF),
+                                        color: const Color(0xFFECFDF5),
                                         borderRadius: BorderRadius.circular(8),
                                         border: Border.all(color: const Color(0xFFBFDBFE)),
                                       ),
@@ -454,7 +454,7 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w800,
-                                          color: const Color(0xFF1D4ED8),
+                                          color: const Color(0xFF0F172A),
                                           letterSpacing: 0.5,
                                         ),
                                       ),
@@ -814,7 +814,7 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                   child: Container(
                     height: 40,
                     decoration: BoxDecoration(
-                      color: UserAppTheme.primaryBlue,
+                      color: UserAppTheme.primaryColor,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     alignment: Alignment.center,
@@ -840,13 +840,13 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                     decoration: BoxDecoration(
                       color: Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: UserAppTheme.primaryBlue, width: 1.5),
+                      border: Border.all(color: UserAppTheme.primaryColor, width: 1.5),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       'Change Method',
                       style: UserAppTheme.body(
-                        color: UserAppTheme.primaryBlue,
+                        color: UserAppTheme.primaryColor,
                         weight: FontWeight.bold,
                         size: 13,
                       ),
@@ -908,7 +908,7 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
           style: UserAppTheme.body(
             size: isTotal ? 16 : 14,
             weight: isTotal ? FontWeight.bold : FontWeight.w600,
-            color: isTotal ? UserAppTheme.primaryBlue : UserAppTheme.textPrimary,
+            color: isTotal ? UserAppTheme.primaryColor : UserAppTheme.textPrimary,
           ),
         ),
       ],

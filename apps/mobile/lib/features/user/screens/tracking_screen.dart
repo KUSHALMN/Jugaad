@@ -430,7 +430,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
           backgroundColor: UserAppTheme.surface,
           title: Row(
             children: [
-              const Icon(Icons.monetization_on_rounded, color: UserAppTheme.primaryBlue, size: 24),
+              const Icon(Icons.monetization_on_rounded, color: UserAppTheme.primaryColor, size: 24),
               const SizedBox(width: 8),
               Text(
                 'Price Change Request',
@@ -473,7 +473,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                         const SizedBox(height: 4),
                         Text(
                           '₹$newPrice',
-                          style: UserAppTheme.heading(size: 18, color: UserAppTheme.primaryBlue, weight: FontWeight.w800),
+                          style: UserAppTheme.heading(size: 18, color: UserAppTheme.primaryColor, weight: FontWeight.w800),
                         ),
                       ],
                     ),
@@ -510,7 +510,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                 _respondToPriceChange(true);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: UserAppTheme.primaryBlue,
+                backgroundColor: UserAppTheme.primaryColor,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -612,7 +612,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('✓ Safety link copied to clipboard! Share anywhere.'),
-              backgroundColor: UserAppTheme.primaryBlue,
+              backgroundColor: UserAppTheme.primaryColor,
             ),
           );
         }
@@ -623,7 +623,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('✓ Tracking link copied to clipboard!'),
-            backgroundColor: UserAppTheme.primaryBlue,
+            backgroundColor: UserAppTheme.primaryColor,
           ),
         );
       }
@@ -821,7 +821,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                     children: [
                       CircleAvatar(
                         radius: 22,
-                        backgroundColor: const Color(0xFF2563EB),
+                        backgroundColor: const Color(0xFF059669),
                         child: Text(
                           workerName[0],
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
@@ -888,7 +888,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.security_rounded, color: Color(0xFF2563EB), size: 16),
+                      const Icon(Icons.security_rounded, color: Color(0xFF059669), size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -966,18 +966,18 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                         await launchUrl(hotline);
                       }
                     },
-                    icon: const Icon(Icons.headset_mic_rounded, color: Color(0xFF2563EB), size: 18),
+                    icon: const Icon(Icons.headset_mic_rounded, color: Color(0xFF059669), size: 18),
                     label: Text(
                       '24x7 Safety Desk',
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w800,
                         fontSize: 13,
-                        color: const Color(0xFF2563EB),
+                        color: const Color(0xFF059669),
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFBFDBFE), width: 1.5),
-                      backgroundColor: const Color(0xFFEFF6FF),
+                      backgroundColor: const Color(0xFFECFDF5),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
@@ -1093,8 +1093,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
     final pinSubtitle = isWorking
         ? 'Share ONLY after you inspect and verify the completed work.'
         : 'Share with technician ONLY when they arrive at your door.';
-    final pinColor = isWorking ? const Color(0xFF0D7844) : const Color(0xFF2563EB);
-    final pinBg = isWorking ? const Color(0xFFF0FDF4) : const Color(0xFFEFF6FF);
+    final pinColor = isWorking ? const Color(0xFF0D7844) : const Color(0xFF059669);
+    final pinBg = isWorking ? const Color(0xFFF0FDF4) : const Color(0xFFECFDF5);
     final pinBorder = isWorking ? const Color(0xFFBBF7D0) : const Color(0xFFBFDBFE);
 
     return Container(
@@ -1786,7 +1786,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
       return const Scaffold(
         backgroundColor: UserAppTheme.background,
         body: Center(
-          child: CircularProgressIndicator(color: UserAppTheme.primaryBlue),
+          child: CircularProgressIndicator(color: UserAppTheme.primaryColor),
         ),
       );
     }
@@ -1874,7 +1874,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
-                      Color(0xFFEFF6FF),
+                      Color(0xFFECFDF5),
                       Color(0xFFF8FAFF),
                     ],
                     begin: Alignment.topLeft,
@@ -2273,7 +2273,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                                                 ),
                                                 const SizedBox(height: 20),
                                                 ListTile(
-                                                  leading: const Icon(Icons.phone_rounded, color: UserAppTheme.primaryBlue),
+                                                  leading: const Icon(Icons.phone_rounded, color: UserAppTheme.primaryColor),
                                                   title: Text(
                                                     '1. Call provider',
                                                     style: UserAppTheme.body(weight: FontWeight.bold),

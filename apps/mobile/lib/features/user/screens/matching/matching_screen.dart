@@ -491,7 +491,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
               'Booking session expired — restarting search',
               style: UserAppTheme.body(color: Colors.white, weight: FontWeight.bold),
             ),
-            backgroundColor: UserAppTheme.primaryBlue,
+            backgroundColor: UserAppTheme.primaryColor,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             margin: const EdgeInsets.all(16),
@@ -632,7 +632,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
             child: Text(
               'Great',
               style: UserAppTheme.body(
-                color: UserAppTheme.primaryBlue,
+                color: UserAppTheme.primaryColor,
                 weight: FontWeight.bold,
               ),
             ),
@@ -652,7 +652,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: UserAppTheme.primaryBlue,
+              primary: UserAppTheme.primaryColor,
               onPrimary: Colors.white,
               onSurface: UserAppTheme.textPrimary,
             ),
@@ -669,7 +669,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: UserAppTheme.primaryBlue,
+              primary: UserAppTheme.primaryColor,
               onPrimary: Colors.white,
               onSurface: UserAppTheme.textPrimary,
             ),
@@ -1386,16 +1386,16 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFF6FF), // Light blue
+        color: const Color(0xFFECFDF5), // Light blue
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: UserAppTheme.primaryBlue.withValues(alpha: 0.2), width: 1),
+        border: Border.all(color: UserAppTheme.primaryColor.withValues(alpha: 0.2), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: const [
-              Icon(Icons.phone_in_talk, size: 20, color: UserAppTheme.primaryBlue),
+              Icon(Icons.phone_in_talk, size: 20, color: UserAppTheme.primaryColor),
               SizedBox(width: 10),
               Text(
                 'Request manual matchmaking',
@@ -1403,7 +1403,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: UserAppTheme.primaryBlue,
+                  color: UserAppTheme.primaryColor,
                 ),
               ),
             ],
@@ -1422,7 +1422,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
             child: ElevatedButton(
               onPressed: _requestCallback,
               style: ElevatedButton.styleFrom(
-                backgroundColor: UserAppTheme.primaryBlue,
+                backgroundColor: UserAppTheme.primaryColor,
                 minimumSize: const Size(0, 36),
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -1868,7 +1868,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
       const Color(0xFF0F172A), // Dark Slate
       const Color(0xFF064E3B), // Dark Forest
       const Color(0xFFC2410C), // Dark Orange
-      const Color(0xFF1D4ED8), // Deep Blue
+      const Color(0xFF0F172A), // Deep Blue
     ];
     final avatarBg = avatarColors[index % avatarColors.length];
 
@@ -2578,7 +2578,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
   Color _getCategoryIconBg(String raw) {
     final lower = raw.toLowerCase();
     if (lower.contains('ro') || lower.contains('water')) {
-      return const Color(0xFF2563EB); // Royal Blue
+      return const Color(0xFF059669); // Royal Blue
     } else if (lower.contains('ac') || lower.contains('cool')) {
       return const Color(0xFF0284C7); // Sky Blue
     } else if (lower.contains('electric')) {
@@ -2770,13 +2770,13 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                                 Expanded(
                                   child: _buildMetricCard(
                                     icon: Icons.work_rounded,
-                                    iconBg: const Color(0xFFEFF6FF),
-                                    iconColor: const Color(0xFF3B82F6),
+                                    iconBg: const Color(0xFFECFDF5),
+                                    iconColor: const Color(0xFF10B981),
                                     title: '$jobsDone+',
                                     subtitle: 'Jobs Done',
                                     chipLabel: 'Experienced',
-                                    chipBg: const Color(0xFFEFF6FF),
-                                    chipColor: const Color(0xFF2563EB),
+                                    chipBg: const Color(0xFFECFDF5),
+                                    chipColor: const Color(0xFF059669),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -2827,13 +2827,13 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                                 Expanded(
                                   child: _buildMetricCard(
                                     icon: Icons.work_rounded,
-                                    iconBg: const Color(0xFFEFF6FF),
-                                    iconColor: const Color(0xFF3B82F6),
+                                    iconBg: const Color(0xFFECFDF5),
+                                    iconColor: const Color(0xFF10B981),
                                     title: '$jobsDone+',
                                     subtitle: 'Jobs Done',
                                     chipLabel: 'Experienced',
-                                    chipBg: const Color(0xFFEFF6FF),
-                                    chipColor: const Color(0xFF2563EB),
+                                    chipBg: const Color(0xFFECFDF5),
+                                    chipColor: const Color(0xFF059669),
                                   ),
                                 ),
                               ],
@@ -2888,12 +2888,12 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                                   width: 38,
                                   height: 38,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEFF6FF),
+                                    color: const Color(0xFFECFDF5),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: const Icon(
                                     Icons.local_shipping_rounded,
-                                    color: Color(0xFF2563EB),
+                                    color: Color(0xFF059669),
                                     size: 20,
                                   ),
                                 ),
@@ -3229,7 +3229,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
               width: 70,
               height: 70,
               decoration: BoxDecoration(
-                color: const Color(0xFFDBEAFE),
+                color: const Color(0xFFD1FAE5),
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0xFFBFDBFE), width: 1.5),
               ),
@@ -3239,7 +3239,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF2563EB),
+                  color: const Color(0xFF059669),
                 ),
               ),
             ),

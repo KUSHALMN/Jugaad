@@ -83,12 +83,12 @@ class _LandmarkRouteTrackerState extends State<LandmarkRouteTracker>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
+                      color: const Color(0xFFECFDF5),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.navigation_rounded,
-                      color: Color(0xFF2563EB),
+                      color: Color(0xFF059669),
                       size: 18,
                     ),
                   ),
@@ -267,7 +267,7 @@ class _LandmarkRouteTrackerState extends State<LandmarkRouteTracker>
     final dotColor = isDone
         ? const Color(0xFF10B981)
         : isActive
-            ? const Color(0xFF2563EB)
+            ? const Color(0xFF059669)
             : const Color(0xFFCBD5E1);
 
     return IntrinsicHeight(

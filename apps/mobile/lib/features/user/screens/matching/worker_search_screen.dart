@@ -280,7 +280,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEFF6FF),
+                                color: const Color(0xFFECFDF5),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -310,7 +310,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: const Color(0xFFECFDF5),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -944,7 +944,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
+                              color: const Color(0xFFECFDF5),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(

@@ -169,7 +169,7 @@ class _PulsingRadarState extends State<PulsingRadar> with TickerProviderStateMix
 
                 final technicians = [
                   {'name': 'Ramesh', 'rating': '4.9★', 'initial': 'R', 'color': const Color(0xFF16A34A)},
-                  {'name': 'Suresh', 'rating': '4.8★', 'initial': 'S', 'color': const Color(0xFF2563EB)},
+                  {'name': 'Suresh', 'rating': '4.8★', 'initial': 'S', 'color': const Color(0xFF059669)},
                   {'name': 'Kiran', 'rating': '5.0★', 'initial': 'K', 'color': const Color(0xFFEA580C)},
                 ];
                 final tech = technicians[index];

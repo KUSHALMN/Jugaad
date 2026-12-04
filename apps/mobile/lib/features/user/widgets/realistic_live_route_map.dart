@@ -301,7 +301,7 @@ class _LiveRouteMapPainter extends CustomPainter {
       canvas,
       remainingPath,
       Paint()
-        ..color = const Color(0xFF2563EB).withValues(alpha: 0.75)
+        ..color = const Color(0xFF059669).withValues(alpha: 0.75)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round,

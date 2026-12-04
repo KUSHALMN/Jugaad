@@ -10,10 +10,10 @@ import 'package:jugaad_mvp/core/theme/user_app_theme.dart';
 class ParticlePainter extends CustomPainter {
   final double progress; // 0.0 to 1.0, use Interval(0.0, 0.6)
   final List<Color> colors = [
-    UserAppTheme.skyAccent, UserAppTheme.primaryBlue,
+    UserAppTheme.skyAccent, UserAppTheme.primaryColor,
     UserAppTheme.successGreen, UserAppTheme.skyAccent,
-    UserAppTheme.primaryBlue, UserAppTheme.successGreen,
-    UserAppTheme.skyAccent, UserAppTheme.primaryBlue,
+    UserAppTheme.primaryColor, UserAppTheme.successGreen,
+    UserAppTheme.skyAccent, UserAppTheme.primaryColor,
   ];
 
   ParticlePainter({required this.progress});
@@ -194,7 +194,7 @@ class MiniMapPainter extends CustomPainter {
 
     // Diagonal route line
     final routePaint = Paint()
-      ..color = const Color(0xFF3B82F6)
+      ..color = const Color(0xFF10B981)
       ..strokeWidth = 3.0
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
@@ -214,12 +214,12 @@ class MiniMapPainter extends CustomPainter {
     canvas.drawCircle(
       workerDot,
       7,
-      Paint()..color = const Color(0xFF3B82F6).withValues(alpha: 0.25),
+      Paint()..color = const Color(0xFF10B981).withValues(alpha: 0.25),
     );
     canvas.drawCircle(
       workerDot,
       4.5,
-      Paint()..color = const Color(0xFF2563EB),
+      Paint()..color = const Color(0xFF059669),
     );
     canvas.drawCircle(
       workerDot,
