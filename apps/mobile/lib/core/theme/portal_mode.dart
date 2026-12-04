@@ -13,7 +13,7 @@ extension PortalModeExtension on PortalMode {
   Color get primary {
     switch (this) {
       case PortalMode.user:
-        return UserAppTheme.primaryBlue;
+        return UserAppTheme.primaryColor;
       case PortalMode.worker:
         return WorkerAppTheme.primaryGreen;
     }
@@ -22,14 +22,14 @@ extension PortalModeExtension on PortalMode {
   Color get primaryLight {
     switch (this) {
       case PortalMode.user:
-        return const Color(0xFFF0FDF4); // Light mint
+        return const Color(0xFFECFDF5); // Mint wash
       case PortalMode.worker:
-        return const Color(0xFFF0FDF4); // Light mint
+        return const Color(0xFFECFDF5); // Mint wash
     }
   }
 
   Color get secondary {
-    return const Color(0xFFEA580C); // Jugaad signature orange
+    return const Color(0xFF0F172A); // Obsidian slate
   }
 
   ThemeData get theme {

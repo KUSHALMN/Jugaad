@@ -3,19 +3,21 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class WorkerAppTheme {
-  // --- COLORS (Jugaad Brand: Forest Green & Signature Orange) ---
-  static const Color primaryGreen = Color(0xFF0D7844); // Signature Forest Green
+  // --- COLORS (Jugaad Brand: Obsidian & Signal Emerald) ---
+  static const Color obsidian = Color(0xFF0F172A); // Deep Obsidian Slate
+  static const Color primaryGreen = Color(0xFF059669); // Signal Emerald
   static const Color deepGreen = Color(0xFF064E3B);
-  static const Color mintAccent = Color(0xFF86EFAC);
-  static const Color accentOrange = Color(0xFFEA580C); // Signature Orange
-  static const Color background = Color(0xFFF4F7F4);
+  static const Color mintWash = Color(0xFFECFDF5);
+  static const Color mintAccent = Color(0xFFA7F3D0);
+  static const Color accentOrange = Color(0xFFF59E0B); // Safety Amber
+  static const Color background = Color(0xFFF8FAFC);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF0F1F0F);
-  static const Color textSecondary = Color(0xFF4B5563);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textSecondary = Color(0xFF64748B);
   static const Color earningGold = Color(0xFFF59E0B);
   static const Color urgentRed = Color(0xFFDC2626);
-  static const Color trustBlue = Color(0xFFEA580C); // Unified to Signature Orange
-  static const Color divider = Color(0xFFE5E7EB);
+  static const Color trustBlue = Color(0xFF0F172A); // Unified to Obsidian
+  static const Color divider = Color(0xFFE2E8F0);
   static const Color shadowColor = Color(0x12000000); // rgba(0,0,0,0.07)
 
   // --- OUTDOOR SUNLIGHT HIGH-CONTRAST PALETTE ---

@@ -5,21 +5,22 @@ class AppColors {
   static const Color background = Color(0xFFF8FAFC); // clean, crisp neutral background
   static const Color surface = Color(0xFFFFFFFF); // elevated surfaces/cards
   
-  // JUGAAD Brand Colors: Green and Orange
-  static const Color primary = Color(0xFF0D7844); // Signature Forest/Emerald Green
-  static const Color primaryLight = Color(0xFF059669); // Bright emerald green
-  static const Color secondary = Color(0xFFEA580C); // Signature Warm Orange
-  static const Color secondaryLight = Color(0xFFF97316); // Bright Orange
-  static const Color accentOrange = Color(0xFFF25C05); // Action Orange
+  // JUGAAD Brand Colors: Obsidian & Signal Emerald
+  static const Color obsidian = Color(0xFF0F172A);
+  static const Color primary = Color(0xFF059669); // Signal Emerald
+  static const Color primaryLight = Color(0xFF10B981); // Bright Emerald
+  static const Color secondary = Color(0xFF0F172A); // Obsidian Slate
+  static const Color secondaryLight = Color(0xFF334155); // Slate
+  static const Color accentOrange = Color(0xFFF59E0B); // Safety Amber
   
-  static const Color success = Color(0xFF16A34A); // forest green (success/online/earnings)
-  static const Color warning = Color(0xFFF59E0B); // amber (warning/pending)
-  static const Color danger = Color(0xFFDC2626); // red (danger/logout)
+  static const Color success = Color(0xFF059669); // Signal Emerald (success/online/earnings)
+  static const Color warning = Color(0xFFF59E0B); // Safety Amber (warning/pending)
+  static const Color danger = Color(0xFFDC2626); // Coral Red (danger/logout)
   
-  static const Color textPrimary = Color(0xFF0F172A); // dark slate text
-  static const Color textSecondary = Color(0xFF64748B); // slate gray text
-  static const Color accentHighlight = Color(0xFFF0FDF4); // light mint tint for card backgrounds
-  static const Color accentOrangeLight = Color(0xFFFFF7ED); // light orange tint for badges/highlights
+  static const Color textPrimary = Color(0xFF0F172A); // Obsidian text
+  static const Color textSecondary = Color(0xFF64748B); // Cool slate text
+  static const Color accentHighlight = Color(0xFFECFDF5); // Mint Wash tint
+  static const Color accentOrangeLight = Color(0xFFFFFBEB); // Soft amber tint
 
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(
