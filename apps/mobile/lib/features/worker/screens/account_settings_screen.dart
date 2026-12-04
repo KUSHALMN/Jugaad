@@ -50,19 +50,46 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     });
 
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
-      await SupabaseConfig.client.from('users').upsert({
-        'id': uid,
-        'name': name,
-        'email': email,
-        'role': 'worker',
-        'updated_at': DateTime.now().toIso8601String(),
-      });
-      await SupabaseConfig.client.from('workers').upsert({
-        'id': uid,
-        'name': name,
-        'updated_at': DateTime.now().toIso8601String(),
-      });
+      final currentUser = FirebaseAuth.instance.currentUser;
+      final uid = (currentUser?.uid ?? widget.currentData['id']?.toString() ?? '').trim();
+      if (uid.isEmpty) {
+        throw Exception('No authenticated user found. Please log in again.');
+      }
+
+      final nowIso = DateTime.now().toIso8601String();
+      final existingPhone = (widget.currentData['phone'] as String? ??
+              currentUser?.phoneNumber ??
+              '')
+          .trim();
+
+      final updatedUsers = await SupabaseConfig.client
+          .from('users')
+          .update({
+            'name': name,
+            'email': email,
+            'updated_at': nowIso,
+          })
+          .eq('id', uid)
+          .select('id');
+
+      if (updatedUsers.isEmpty && existingPhone.isNotEmpty) {
+        await SupabaseConfig.client.from('users').upsert({
+          'id': uid,
+          'name': name,
+          'email': email,
+          'phone': existingPhone,
+          'role': 'worker',
+          'updated_at': nowIso,
+        });
+      }
+
+      await SupabaseConfig.client
+          .from('workers')
+          .update({
+            'name': name,
+            'updated_at': nowIso,
+          })
+          .eq('id', uid);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
