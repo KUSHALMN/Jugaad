@@ -30,12 +30,12 @@ class JugaadTrustMatrix extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFECFDF5),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.verified_rounded,
-                    color: Color(0xFF2563EB),
+                    color: Color(0xFF059669),
                     size: 18,
                   ),
                 ),

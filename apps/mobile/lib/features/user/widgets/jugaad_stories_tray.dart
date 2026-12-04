@@ -236,7 +236,7 @@ class JugaadStoriesTray extends StatelessWidget {
                       width: 46,
                       height: 46,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4F46E5),
+                        color: const Color(0xFF059669),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       alignment: Alignment.center,
@@ -484,7 +484,7 @@ class JugaadStoriesTray extends StatelessWidget {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF4F46E5),
+                          backgroundColor: const Color(0xFF059669),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           elevation: 0,
@@ -539,20 +539,14 @@ class JugaadStoriesTray extends StatelessWidget {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4F46E5),
+                      color: const Color(0xFFECFDF5),
                       borderRadius: BorderRadius.circular(13),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF4F46E5).withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.videocam_rounded,
-                      color: Colors.white,
+                      color: Color(0xFF059669),
                       size: 24,
                     ),
                   ),
@@ -624,32 +618,31 @@ class JugaadStoriesTray extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
+                      color: const Color(0xFF0F172A),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFBFDBFE)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 22,
-                          height: 22,
+                          width: 20,
+                          height: 20,
                           decoration: const BoxDecoration(
-                            color: Color(0xFF2563EB),
+                            color: Colors.white,
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
                             Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 15,
+                            color: Color(0xFF0F172A),
+                            size: 14,
                           ),
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 6),
                         Text(
                           '30s',
                           style: GoogleFonts.plusJakartaSans(
-                            color: const Color(0xFF1E40AF),
+                            color: Colors.white,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
                           ),

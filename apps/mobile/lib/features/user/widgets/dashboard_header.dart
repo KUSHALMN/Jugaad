@@ -126,12 +126,12 @@ class DashboardHeader extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFEFF6FF), Color(0xFFDBEAFE)],
+                        colors: [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF93C5FD), width: 1.2),
+                      border: Border.all(color: const Color(0xFFA7F3D0), width: 1.2),
                     ),
                     child: Row(
                       children: [
@@ -141,11 +141,11 @@ class DashboardHeader extends ConsumerWidget {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.2,
-                              color: Color(0xFF2563EB),
+                              color: Color(0xFF059669),
                             ),
                           )
                         else
-                          const Icon(Icons.gps_fixed_rounded, color: Color(0xFF2563EB), size: 20),
+                          const Icon(Icons.gps_fixed_rounded, color: Color(0xFF059669), size: 20),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -156,7 +156,7 @@ class DashboardHeader extends ConsumerWidget {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF1E40AF),
+                                  color: const Color(0xFF0F172A),
                                 ),
                               ),
                               Text(
@@ -165,13 +165,13 @@ class DashboardHeader extends ConsumerWidget {
                                     : 'Tap to fetch precise doorstep address',
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 11,
-                                  color: const Color(0xFF3B82F6),
+                                  color: const Color(0xFF059669),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right_rounded, color: Color(0xFF2563EB), size: 18),
+                        const Icon(Icons.chevron_right_rounded, color: Color(0xFF059669), size: 18),
                       ],
                     ),
                   ),
@@ -682,7 +682,7 @@ class DashboardHeader extends ConsumerWidget {
                     height: 34,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+                        colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),

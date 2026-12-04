@@ -166,7 +166,7 @@ class TrustedTechniciansTray extends ConsumerWidget {
                                     ),
                                   ),
                                   const SizedBox(width: 4),
-                                  const Icon(Icons.verified_rounded, size: 14, color: Color(0xFF2563EB)),
+                                  const Icon(Icons.verified_rounded, size: 14, color: Color(0xFF059669)),
                                 ],
                               ),
                               Text(
@@ -226,7 +226,7 @@ class TrustedTechniciansTray extends ConsumerWidget {
                           final query = Uri.encodeComponent(worker['query'] as String);
                           context.push('/user/worker-search?service=$query');
                         },
-                        icon: const Icon(Icons.bolt_rounded, size: 14, color: Colors.white),
+                        icon: const Icon(Icons.bolt_rounded, size: 14, color: Color(0xFF10B981)),
                         label: Text(
                           'Book Again • 15m Visit',
                           style: GoogleFonts.plusJakartaSans(
@@ -236,7 +236,7 @@ class TrustedTechniciansTray extends ConsumerWidget {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2563EB),
+                          backgroundColor: const Color(0xFF0F172A),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           padding: EdgeInsets.zero,
                           elevation: 0,

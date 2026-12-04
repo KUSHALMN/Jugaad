@@ -213,11 +213,11 @@ class LiveActivityIsland extends StatelessWidget {
                             height: 32,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF2563EB),
+                              color: const Color(0xFF0F172A),
                               borderRadius: BorderRadius.circular(8),
                               boxShadow: const [
                                 BoxShadow(
-                                  color: Color(0x332563EB),
+                                  color: Color(0x260F172A),
                                   blurRadius: 6,
                                   offset: Offset(0, 2),
                                 ),

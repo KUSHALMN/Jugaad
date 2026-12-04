@@ -1036,12 +1036,12 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                             decoration: BoxDecoration(
                               color: isBattery
                                   ? const Color(0xFFFFFBEB)
-                                  : const Color(0xFFEFF6FF),
+                                  : const Color(0xFFECFDF5),
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: isBattery
                                     ? const Color(0xFFFDE68A)
-                                    : const Color(0xFFBFDBFE),
+                                    : const Color(0xFFA7F3D0),
                               ),
                             ),
                             child: Row(
@@ -1052,7 +1052,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                       : Icons.network_check_rounded,
                                   color: isBattery
                                       ? const Color(0xFFD97706)
-                                      : const Color(0xFF2563EB),
+                                      : const Color(0xFF059669),
                                   size: 20,
                                 ),
                                 const SizedBox(width: 10),
@@ -1215,19 +1215,19 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFFEFF6FF), Color(0xFFF8FAFC)],
+                              colors: [Color(0xFFECFDF5), Color(0xFFF8FAFC)],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFBFDBFE), width: 1.2),
+                            border: Border.all(color: const Color(0xFFA7F3D0), width: 1.2),
                           ),
                           child: Row(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFF2563EB),
+                                  color: Color(0xFF059669),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(Icons.calculate_rounded, color: Colors.white, size: 16),
@@ -1242,21 +1242,21 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF1E3A8A),
+                                        color: const Color(0xFF0F172A),
                                       ),
                                     ),
                                     Text(
                                       'Calculate exact repair cost before booking • Zero surprises',
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 10.5,
-                                        color: const Color(0xFF3B82F6),
+                                        color: const Color(0xFF059669),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF2563EB), size: 14),
+                              const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF0F172A), size: 14),
                             ],
                           ),
                         ),
@@ -1565,15 +1565,15 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFFEA580C), Color(0xFFC2410C)],
+            colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: const Color(0xFFFDBA74), width: 1.5),
+          border: Border.all(color: const Color(0xFF334155), width: 1.2),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFEA580C).withValues(alpha: 0.45),
+              color: const Color(0xFF0F172A).withValues(alpha: 0.35),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -1584,11 +1584,17 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
           children: [
             Container(
               padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: const Color(0xFF059669),
                 shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.45),
+                    blurRadius: 8,
+                  ),
+                ],
               ),
-              child: const Icon(Icons.mic_rounded, color: Color(0xFFEA580C), size: 18),
+              child: const Icon(Icons.mic_rounded, color: Colors.white, size: 18),
             ),
             const SizedBox(width: 10),
             Column(

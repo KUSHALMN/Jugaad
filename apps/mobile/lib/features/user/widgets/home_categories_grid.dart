@@ -244,7 +244,7 @@ class HomeCategoriesGrid extends ConsumerWidget {
                                 Text(
                                   'View All',
                                   style: GoogleFonts.plusJakartaSans(
-                                    color: const Color(0xFF1D4ED8),
+                                    color: const Color(0xFF059669),
                                     fontSize: isSmallMobile ? 11.5 : 12.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -252,7 +252,7 @@ class HomeCategoriesGrid extends ConsumerWidget {
                                 const SizedBox(width: 4),
                                 const Icon(
                                   Icons.arrow_forward_rounded,
-                                  color: Color(0xFF1D4ED8),
+                                  color: Color(0xFF059669),
                                   size: 13,
                                 ),
                               ],

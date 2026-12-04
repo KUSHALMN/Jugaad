@@ -514,7 +514,7 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
                 'Reset filters',
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF2563EB),
+                  color: const Color(0xFF059669),
                 ),
               ),
             ),
