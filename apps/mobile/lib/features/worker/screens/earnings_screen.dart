@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:jugaad_mvp/core/localization/app_localizations.dart';
 import 'package:jugaad_mvp/core/services/auth_service.dart';
 import 'package:jugaad_mvp/core/services/supabase_service.dart';
 import 'package:jugaad_mvp/core/services/sound_service.dart';
 import '../widgets/celebratory_cashout_dialog.dart';
 
-class EarningsScreen extends StatefulWidget {
+class EarningsScreen extends ConsumerStatefulWidget {
   const EarningsScreen({super.key});
 
   @override
-  State<EarningsScreen> createState() => _EarningsScreenState();
+  ConsumerState<EarningsScreen> createState() => _EarningsScreenState();
 }
 
-class _EarningsScreenState extends State<EarningsScreen> {
+class _EarningsScreenState extends ConsumerState<EarningsScreen> {
   double _withdrawableBalance = 0;
   double _todayEarnings = 0;
   double _weekEarnings = 0;
@@ -550,9 +552,12 @@ class _EarningsScreenState extends State<EarningsScreen> {
                     vertical: 20,
                   ),
                   physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1080),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                       // ═══════════════════════════════════════════════════════
                       // HEADER ROW (My Earnings + Time Filter Pills)
                       // ═══════════════════════════════════════════════════════
@@ -624,27 +629,40 @@ class _EarningsScreenState extends State<EarningsScreen> {
 
                       const SizedBox(height: 18),
 
-                      // ═══════════════════════════════════════════════════════
-                      // ROW 3.5: WEEKLY EARNINGS ANALYTICS SPARKLINE
-                      // ═══════════════════════════════════════════════════════
-                      _buildWeeklyEarningsChart(),
-
-                      const SizedBox(height: 22),
-
-                      // ═══════════════════════════════════════════════════════
-                      // ROW 4: TODAY'S JOBS SECTION
-                      // ═══════════════════════════════════════════════════════
-                      _buildTodaysJobsSection(completedBookings),
-
-                      const SizedBox(height: 16),
-
-                      // ═══════════════════════════════════════════════════════
-                      // ROW 5: MINIMUM ₹200 UPI INSTANT TRANSFER BANNER
-                      // ═══════════════════════════════════════════════════════
-                      _buildUpiTransferBanner(),
+                      // ROW 3.5 + 4 + 5: 2-Column Split on Desktop (>= 900px)
+                      if (screenWidth >= 900)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 55,
+                              child: Column(
+                                children: [
+                                  _buildWeeklyEarningsChart(),
+                                  const SizedBox(height: 16),
+                                  _buildUpiTransferBanner(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              flex: 45,
+                              child: _buildTodaysJobsSection(completedBookings),
+                            ),
+                          ],
+                        )
+                      else ...[
+                        _buildWeeklyEarningsChart(),
+                        const SizedBox(height: 22),
+                        _buildTodaysJobsSection(completedBookings),
+                        const SizedBox(height: 16),
+                        _buildUpiTransferBanner(),
+                      ],
 
                       const SizedBox(height: 36),
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
                 );
               },
@@ -833,7 +851,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Weekly Earnings Analytics',
+                      ref.watch(translationsProvider).weeklyEarningsAnalytics,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -1198,7 +1216,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
                   children: [
                     Text(
                       _selectedFilter == 'Today'
-                          ? "TODAY'S EARNINGS"
+                          ? ref.watch(translationsProvider).todaysEarningsLabel
                           : "${_selectedFilter.toUpperCase()} EARNINGS",
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: isMobile ? 11 : 12,
@@ -1261,7 +1279,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
                             ),
                           ),
                           Text(
-                            'Daily target',
+                            ref.watch(translationsProvider).dailyTargetLabel,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 10,
                               fontWeight: FontWeight.w500,
@@ -1831,7 +1849,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
               ElevatedButton.icon(
                 onPressed: _requestPayout,
                 icon: const Icon(Icons.bolt_rounded, size: 20, color: Colors.white),
-                label: const Text('Transfer to UPI (₹0 Fee)'),
+                label: Text(ref.watch(translationsProvider).transferToUpi),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF059669),
                   foregroundColor: Colors.white,

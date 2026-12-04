@@ -174,6 +174,44 @@ class AppTranslations {
       ? 'ಈಗಲೇ ಚಾಟ್ ಮಾಡಿ'
       : (isHindi ? 'अभी चैट करें' : 'Chat Now');
 
+  // ── WORKER PORTAL ──
+  String get goOnline => isKannada
+      ? 'ಆನ್‌ಲೈನ್ ಆಗಿ'
+      : (isHindi ? 'ऑनलाइन जाएं' : 'Go Online');
+  String get goOffline => isKannada
+      ? 'ಆಫ್‌ಲೈನ್ ಆಗಿ'
+      : (isHindi ? 'ऑफ़लाइन जाएं' : 'Go Offline');
+  String get listeningForJobs => isKannada
+      ? 'ಹತ್ತಿರದ ಕೆಲಸಗಳಿಗಾಗಿ ಹುಡುಕುತ್ತಿದೆ...'
+      : (isHindi ? 'आसपास के काम खोज रहा है...' : 'Scanning nearby requests...');
+  String get todaysEarningsLabel => isKannada
+      ? 'ಇಂದಿನ ಗಳಿಕೆ'
+      : (isHindi ? 'आज की कमाई' : "TODAY'S EARNINGS");
+  String get dailyTargetLabel => isKannada
+      ? 'ದೈನಂದಿನ ಗುರಿ'
+      : (isHindi ? 'दैनिक लक्ष्य' : 'Daily target');
+  String get transferToUpi => isKannada
+      ? 'UPI ಗೆ ವರ್ಗಾಯಿಸಿ (₹0 ಶುಲ್ಕ)'
+      : (isHindi ? 'UPI में ट्रांसफर करें (₹0 शुल्क)' : 'Transfer to UPI (₹0 Fee)');
+  String get weeklyEarningsAnalytics => isKannada
+      ? 'ವಾರದ ಗಳಿಕೆ ವಿಶ್ಲೇಷಣೆ'
+      : (isHindi ? 'साप्ताहिक कमाई विश्लेषण' : 'Weekly Earnings Analytics');
+  String get startJobPin => isKannada
+      ? 'ಕೆಲಸ ಪ್ರಾರಂಭಿಸುವ ಪಿನ್'
+      : (isHindi ? 'काम शुरू करने का पिन' : 'Start Job PIN');
+  String get completeJob => isKannada
+      ? 'ಕೆಲಸ ಪೂರ್ಣಗೊಳಿಸಿ'
+      : (isHindi ? 'काम पूरा करें' : 'Complete Job');
+  String get beforeWorkPhoto => isKannada
+      ? 'ಕೆಲಸದ ಮುನ್ನ ಫೋಟೋ'
+      : (isHindi ? 'काम से पहले की फोटो' : 'Before-Work Photo');
+  String get afterWorkPhoto => isKannada
+      ? 'ಕೆಲಸದ ನಂತರದ ಫೋಟೋ'
+      : (isHindi ? 'काम के बाद की फोटो' : 'After-Work Photo');
+  String get workerAccountTitle => isKannada
+      ? 'ತಂತ್ರಜ್ಞರ ಖಾತೆ'
+      : (isHindi ? 'पार्टनर अकाउंट' : 'Partner Account');
+
   // ── CATEGORIES ──
   String get electrician => isKannada ? 'ಎಲೆಕ್ಟ್ರಿಷಿಯನ್' : (isHindi ? 'इलेक्ट्रीशियन' : 'Electrician');
   String get plumber => isKannada ? 'ಪ್ಲಂಬರ್' : (isHindi ? 'प्लंबर' : 'Plumber');

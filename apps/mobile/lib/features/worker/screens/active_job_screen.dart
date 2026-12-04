@@ -6,7 +6,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jugaad_mvp/core/localization/app_localizations.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
@@ -24,16 +27,16 @@ import 'package:jugaad_mvp/features/shared/widgets/diagnosis_video_preview_dialo
 import 'widgets/slide_to_confirm.dart';
 import 'widgets/active_job_map_widgets.dart';
 
-class ActiveJobScreen extends StatefulWidget {
+class ActiveJobScreen extends ConsumerStatefulWidget {
   final String jobId;
 
   const ActiveJobScreen({super.key, required this.jobId});
 
   @override
-  State<ActiveJobScreen> createState() => _ActiveJobScreenState();
+  ConsumerState<ActiveJobScreen> createState() => _ActiveJobScreenState();
 }
 
-class _ActiveJobScreenState extends State<ActiveJobScreen>
+class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
     with WidgetsBindingObserver, TickerProviderStateMixin {
   RealtimeChannel? _realtimeChannel;
   RealtimeChannel? _priceRequestChannel;
@@ -2923,16 +2926,12 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
       return Scaffold(
         backgroundColor: WorkerAppTheme.background,
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const CircularProgressIndicator(color: WorkerAppTheme.primaryGreen),
-              const SizedBox(height: 16),
-              Text(
-                'Loading job details...',
-                style: WorkerAppTheme.body(color: WorkerAppTheme.textSecondary),
-              ),
-            ],
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: const Padding(
+              padding: EdgeInsets.all(24),
+              child: ShimmerList(itemCount: 3),
+            ),
           ),
         ),
       );
@@ -3189,27 +3188,66 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
           const OfflineSyncBanner(),
           _buildProgressBar(),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  preArrivalAlertCard ?? const SizedBox.shrink(),
-                  // Mock map
-                  MockMiniMap(
-                    height: 180,
-                    userLat: userLat,
-                    userLng: userLng,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 900;
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  physics: const BouncingScrollPhysics(),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1100),
+                      child: isWide
+                          ? Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  flex: 56,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      preArrivalAlertCard ?? const SizedBox.shrink(),
+                                      MockMiniMap(
+                                        height: 300,
+                                        userLat: userLat,
+                                        userLng: userLng,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 24),
+                                Expanded(
+                                  flex: 44,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      _buildCustomerCard().animate().fadeIn(duration: 400.ms),
+                                      const SizedBox(height: 20),
+                                      (detailsCard as Widget).animate().fadeIn(duration: 400.ms, delay: 100.ms),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                preArrivalAlertCard ?? const SizedBox.shrink(),
+                                MockMiniMap(
+                                  height: 180,
+                                  userLat: userLat,
+                                  userLng: userLng,
+                                ),
+                                const SizedBox(height: 20),
+                                _buildCustomerCard().animate().fadeIn(duration: 400.ms),
+                                const SizedBox(height: 20),
+                                (detailsCard as Widget).animate().fadeIn(duration: 400.ms, delay: 100.ms),
+                              ],
+                            ),
+                    ),
                   ),
-                  const SizedBox(height: 20),
-                  // Customer Card
-                  _buildCustomerCard().animate().fadeIn(duration: 400.ms),
-                  const SizedBox(height: 20),
-                  // Job details card
-                  (detailsCard as Widget).animate().fadeIn(duration: 400.ms, delay: 100.ms),
-                ],
-              ),
+                );
+              },
             ),
           ),
           Padding(
@@ -3297,30 +3335,74 @@ class _ActiveJobScreenState extends State<ActiveJobScreen>
           const OfflineSyncBanner(),
           _buildProgressBar(),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                children: [
-                  _buildProofOfWorkCard().animate().fadeIn(duration: 400.ms),
-                  const SizedBox(height: 20),
-                  _buildSparePartsCard().animate().fadeIn(duration: 400.ms, delay: 50.ms),
-                  const SizedBox(height: 20),
-                  _buildPriceCard().animate().fadeIn(duration: 400.ms, delay: 100.ms),
-                  const SizedBox(height: 20),
-                  _buildJobTimerCard().animate().fadeIn(duration: 400.ms, delay: 150.ms),
-                  const SizedBox(height: 20),
-                  _buildCustomerCard().animate().fadeIn(duration: 400.ms, delay: 200.ms),
-                ],
-              ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 900;
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  physics: const BouncingScrollPhysics(),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1100),
+                      child: isWide
+                          ? Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  flex: 56,
+                                  child: Column(
+                                    children: [
+                                      _buildJobTimerCard().animate().fadeIn(duration: 400.ms),
+                                      const SizedBox(height: 20),
+                                      _buildProofOfWorkCard().animate().fadeIn(duration: 400.ms, delay: 80.ms),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 24),
+                                Expanded(
+                                  flex: 44,
+                                  child: Column(
+                                    children: [
+                                      _buildCustomerCard().animate().fadeIn(duration: 400.ms),
+                                      const SizedBox(height: 20),
+                                      _buildSparePartsCard().animate().fadeIn(duration: 400.ms, delay: 60.ms),
+                                      const SizedBox(height: 20),
+                                      _buildPriceCard().animate().fadeIn(duration: 400.ms, delay: 120.ms),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Column(
+                              children: [
+                                _buildProofOfWorkCard().animate().fadeIn(duration: 400.ms),
+                                const SizedBox(height: 20),
+                                _buildSparePartsCard().animate().fadeIn(duration: 400.ms, delay: 50.ms),
+                                const SizedBox(height: 20),
+                                _buildPriceCard().animate().fadeIn(duration: 400.ms, delay: 100.ms),
+                                const SizedBox(height: 20),
+                                _buildJobTimerCard().animate().fadeIn(duration: 400.ms, delay: 150.ms),
+                                const SizedBox(height: 20),
+                                _buildCustomerCard().animate().fadeIn(duration: 400.ms, delay: 200.ms),
+                              ],
+                            ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            child: SlideToConfirm(
-              label: 'Slide to mark completed →',
-              onConfirm: _showCompletionSheet,
-              isLoading: _isActioning,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: SlideToConfirm(
+                  label: '${ref.watch(translationsProvider).completeJob} →',
+                  onConfirm: _showCompletionSheet,
+                  isLoading: _isActioning,
+                ),
+              ),
             ),
           ),
         ],

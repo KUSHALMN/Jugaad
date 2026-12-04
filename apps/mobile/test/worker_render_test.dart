@@ -117,12 +117,14 @@ void main() {
 
   testWidgets('WorkerPortalScreen renders without throwing when measured with zero or narrow constraints', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: WorkerAppTheme.themeData,
-        home: Scaffold(
-          body: SizedBox(
-            width: 0,
-            child: WorkerPortalScreen(onSwitchMode: () {}),
+      ProviderScope(
+        child: MaterialApp(
+          theme: WorkerAppTheme.themeData,
+          home: Scaffold(
+            body: SizedBox(
+              width: 0,
+              child: WorkerPortalScreen(onSwitchMode: () {}),
+            ),
           ),
         ),
       ),

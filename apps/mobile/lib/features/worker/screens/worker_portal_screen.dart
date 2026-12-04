@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jugaad_mvp/core/localization/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:jugaad_mvp/core/services/auth_service.dart';
@@ -23,15 +25,15 @@ import '../../shared/screens/help_support_screen.dart';
 import '../../common/screens/legal_policy_screen.dart';
 import 'package:jugaad_mvp/core/utils/jugaad_haptics.dart';
 
-class WorkerPortalScreen extends StatefulWidget {
+class WorkerPortalScreen extends ConsumerStatefulWidget {
   final VoidCallback onSwitchMode;
   const WorkerPortalScreen({super.key, required this.onSwitchMode});
 
   @override
-  State<WorkerPortalScreen> createState() => _WorkerPortalScreenState();
+  ConsumerState<WorkerPortalScreen> createState() => _WorkerPortalScreenState();
 }
 
-class _WorkerPortalScreenState extends State<WorkerPortalScreen> with TickerProviderStateMixin {
+class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with TickerProviderStateMixin {
   bool? _optimisticOnlineStatus;
 
   late AnimationController _entryController;
@@ -158,7 +160,7 @@ class _WorkerPortalScreenState extends State<WorkerPortalScreen> with TickerProv
             title: Row(
               children: [
                 Text(
-                  'Partner Hub',
+                  ref.watch(translationsProvider).workerAccountTitle,
                   style: GoogleFonts.plusJakartaSans(
                     color: const Color(0xFF0F172A),
                     fontWeight: FontWeight.w800,
@@ -226,8 +228,11 @@ class _WorkerPortalScreenState extends State<WorkerPortalScreen> with TickerProv
           ),
           body: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1040),
+                child: Column(
+                  children: [
                 const SizedBox(height: 14),
 
                 // 1. HERO DUTY RADAR CAPSULE (Full Width)
@@ -328,7 +333,9 @@ class _WorkerPortalScreenState extends State<WorkerPortalScreen> with TickerProv
                 ),
 
                 const SizedBox(height: 48),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         );

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:jugaad_mvp/core/localization/app_localizations.dart';
 import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
@@ -21,14 +23,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../widgets/worker_dashboard_sheets.dart';
 import '../widgets/demand_hotspot_radar_card.dart';
 
-class WorkerHomeScreen extends StatefulWidget {
+class WorkerHomeScreen extends ConsumerStatefulWidget {
   const WorkerHomeScreen({super.key});
 
   @override
-  State<WorkerHomeScreen> createState() => _WorkerHomeScreenState();
+  ConsumerState<WorkerHomeScreen> createState() => _WorkerHomeScreenState();
 }
 
-class _WorkerHomeScreenState extends State<WorkerHomeScreen>
+class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
     with TickerProviderStateMixin {
   String _workerName = 'kush';
   String? _workerAvatarUrl;
@@ -524,6 +526,7 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen>
   }
 
   Widget _buildDashboardContent(BuildContext context) {
+    final tr = ref.watch(translationsProvider);
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isDesktop = screenWidth >= 1024;
     final bool isTablet = screenWidth >= 768 && screenWidth < 1024;
@@ -598,6 +601,39 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen>
                                 ),
                               ),
                             ),
+                            if (!isMaint && _isOnline) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFECFDF5),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFF059669),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      tr.listeningForJobs,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: const Color(0xFF059669),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       );
