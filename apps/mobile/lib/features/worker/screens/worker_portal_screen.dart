@@ -21,6 +21,7 @@ import 'bank_account_screen.dart';
 import 'edit_worker_profile_screen.dart';
 import '../widgets/worker_job_history_bottom_sheet.dart';
 import '../widgets/worker_dashboard_sheets.dart';
+import '../widgets/worker_gate_pass_dialog.dart';
 import '../../shared/screens/help_support_screen.dart';
 import '../../common/screens/legal_policy_screen.dart';
 import 'package:jugaad_mvp/core/utils/jugaad_haptics.dart';
@@ -194,6 +195,31 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
               ],
             ),
             actions: [
+              TextButton.icon(
+                onPressed: () {
+                  JugaadHaptics.selection();
+                  final rawSkills = data['skills'];
+                  final trade = (rawSkills is List && rawSkills.isNotEmpty)
+                      ? rawSkills.first.toString()
+                      : (data['trade']?.toString() ?? 'Verified Technician');
+                  WorkerGatePassDialog.show(
+                    context,
+                    workerName: (data['full_name'] ?? data['name'] ?? 'Jugaad Partner').toString(),
+                    trade: trade,
+                    avatarUrl: data['avatar_url']?.toString(),
+                    isVerified: (data['approval_status'] ?? 'approved') == 'approved',
+                  );
+                },
+                icon: const Icon(Icons.badge_rounded, size: 15, color: Color(0xFF0F172A)),
+                label: Text(
+                  'Gate ID',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: const Color(0xFF0F172A),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: 12.0),
                 child: TextButton.icon(
@@ -965,68 +991,83 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
     required Color iconBg,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: () {
-        JugaadHaptics.selection();
-        onTap();
-      },
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
+    bool isHovered = false;
+    return StatefulBuilder(
+      builder: (context, setHoverState) {
+        return MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setHoverState(() => isHovered = true),
+          onExit: (_) => setHoverState(() => isHovered = false),
+          child: InkWell(
+            onTap: () {
+              JugaadHaptics.selection();
+              onTap();
+            },
+            borderRadius: BorderRadius.circular(18),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: iconBg,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(icon, color: iconColor, size: 20),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF0F172A),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                color: isHovered ? const Color(0xFFF8FAFC) : Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: isHovered ? iconColor.withValues(alpha: 0.45) : const Color(0xFFE2E8F0),
+                  width: isHovered ? 1.4 : 1.0,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0F172A).withValues(alpha: isHovered ? 0.07 : 0.03),
+                    blurRadius: isHovered ? 14 : 10,
+                    offset: Offset(0, isHovered ? 5 : 3),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF64748B),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: iconBg,
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    child: Icon(icon, color: iconColor, size: 20),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF0F172A),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF64748B),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -1063,25 +1104,31 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
                 child: const Icon(Icons.layers_rounded, color: Color(0xFF16A34A), size: 20),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Portal Selector',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF0F172A),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Portal Selector',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF0F172A),
+                      ),
                     ),
-                  ),
-                  Text(
-                    'Choose how you want to use Jugaad',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11.5,
-                      color: const Color(0xFF64748B),
+                    Text(
+                      'Choose how you want to use Jugaad',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        color: const Color(0xFF64748B),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           );
@@ -1401,43 +1448,59 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
     required String label,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: () {
-        JugaadHaptics.light();
-        onTap();
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: const BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: Color(0xFFF1F5F9),
-              width: 1.0,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: const Color(0xFF64748B), size: 20),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                label,
-                style: GoogleFonts.plusJakartaSans(
-                  color: const Color(0xFF0F172A),
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13.5,
+    bool isHovered = false;
+    return StatefulBuilder(
+      builder: (context, setHoverState) {
+        return MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setHoverState(() => isHovered = true),
+          onExit: (_) => setHoverState(() => isHovered = false),
+          child: InkWell(
+            onTap: () {
+              JugaadHaptics.light();
+              onTap();
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: isHovered ? const Color(0xFFF8FAFC) : Colors.transparent,
+                border: Border(
+                  bottom: BorderSide(
+                    color: isHovered ? const Color(0xFFCBD5E1) : const Color(0xFFF1F5F9),
+                    width: 1.0,
+                  ),
                 ),
               ),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    color: isHovered ? const Color(0xFF059669) : const Color(0xFF64748B),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF0F172A),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: isHovered ? const Color(0xFF059669) : const Color(0xFF94A3B8),
+                    size: 13,
+                  ),
+                ],
+              ),
             ),
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              color: Color(0xFF94A3B8),
-              size: 13,
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 

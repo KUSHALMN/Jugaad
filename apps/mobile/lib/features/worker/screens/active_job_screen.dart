@@ -23,6 +23,8 @@ import 'package:jugaad_mvp/core/services/offline_sync_manager.dart';
 import 'package:jugaad_mvp/core/widgets/offline_sync_banner.dart';
 import 'package:jugaad_mvp/core/services/sound_service.dart';
 import 'package:jugaad_mvp/core/services/location_service.dart';
+import 'package:jugaad_mvp/core/services/demand_hotspot_service.dart';
+import 'package:jugaad_mvp/features/worker/widgets/worker_gate_pass_dialog.dart';
 import 'package:jugaad_mvp/features/shared/widgets/diagnosis_video_preview_dialog.dart';
 import 'widgets/slide_to_confirm.dart';
 import 'widgets/active_job_map_widgets.dart';
@@ -426,6 +428,170 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
     } catch (e) {
       print('[MAPS] Error opening map: $e');
     }
+  }
+
+  Future<void> _sendQuickArrivalPing(String message) async {
+    HapticFeedback.mediumImpact();
+    try {
+      final uid = AuthService().currentUser?.uid;
+      if (uid != null && widget.jobId.isNotEmpty) {
+        await SupabaseConfig.client.from('chat_messages').insert({
+          'job_id': widget.jobId,
+          'sender_id': uid,
+          'sender_role': 'worker',
+          'message': message,
+          'created_at': DateTime.now().toIso8601String(),
+        });
+      }
+    } catch (_) {
+      // Best-effort ping; keep UI responsive even offline
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle_rounded, color: Color(0xFF34D399), size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Quick ping sent: "$message"')),
+            ],
+          ),
+          backgroundColor: const Color(0xFF0F172A),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  void _showGateIdPass() {
+    HapticFeedback.lightImpact();
+    final user = AuthService().currentUser;
+    final workerName = (_jobData?['worker_name'] as String?) ??
+        (user?.displayName) ??
+        'Jugaad Partner';
+    final trade = (_jobData?['service_type'] as String?) ??
+        (_jobData?['category'] as String?) ??
+        'Verified Technician';
+    WorkerGatePassDialog.show(
+      context,
+      workerName: workerName,
+      trade: trade,
+      jobId: widget.jobId,
+      avatarUrl: _jobData?['worker_avatar'] as String?,
+    );
+  }
+
+  Widget _buildGatePassAppBarAction() {
+    return IconButton(
+      tooltip: 'Show Gate ID Pass',
+      onPressed: _showGateIdPass,
+      icon: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFF059669).withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFF059669), width: 1.2),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.badge_rounded, color: Color(0xFF059669), size: 14),
+            SizedBox(width: 4),
+            Text(
+              'ID',
+              style: TextStyle(
+                color: Color(0xFF059669),
+                fontWeight: FontWeight.w900,
+                fontSize: 11,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEnRouteQuickPingBar() {
+    Widget chip({
+      required IconData icon,
+      required String label,
+      required Color color,
+      required Color bgColor,
+      required VoidCallback onTap,
+    }) {
+      return Expanded(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: color.withValues(alpha: 0.35)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: color, size: 16),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: color,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      child: Row(
+        children: [
+          chip(
+            icon: Icons.door_front_door_rounded,
+            label: 'Reached Gate',
+            color: const Color(0xFF047857),
+            bgColor: const Color(0xFFECFDF5),
+            onTap: () => _sendQuickArrivalPing('I have reached your apartment/society gate.'),
+          ),
+          const SizedBox(width: 6),
+          chip(
+            icon: Icons.timer_rounded,
+            label: '5m Away',
+            color: const Color(0xFFB45309),
+            bgColor: const Color(0xFFFFFBEB),
+            onTap: () => _sendQuickArrivalPing('I am 5 minutes away from your location.'),
+          ),
+          const SizedBox(width: 6),
+          chip(
+            icon: Icons.call_rounded,
+            label: 'Call',
+            color: const Color(0xFF1D4ED8),
+            bgColor: const Color(0xFFEFF6FF),
+            onTap: _callCustomer,
+          ),
+          const SizedBox(width: 6),
+          chip(
+            icon: Icons.chat_bubble_rounded,
+            label: 'Chat',
+            color: const Color(0xFF4338CA),
+            bgColor: const Color(0xFFEEF2FF),
+            onTap: () => context.go('/worker/chat?job_id=${widget.jobId}'),
+          ),
+        ],
+      ),
+    );
   }
 
 
@@ -2989,15 +3155,48 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'You don\'t have any job in progress right now. Go online on the home tab to start receiving requests.',
+                  'You don\'t have any job in progress right now. Head to a surge zone or go online to receive instant requests.',
                   textAlign: TextAlign.center,
                   style: WorkerAppTheme.body(color: WorkerAppTheme.textSecondary, size: 14),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 18),
+                Builder(
+                  builder: (context) {
+                    final hotspots = DemandHotspotService.instance.getHotspots(city: 'Mysuru');
+                    if (hotspots.isEmpty) return const SizedBox.shrink();
+                    final topZone = hotspots.first;
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.6)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.local_fire_department_rounded, color: Color(0xFFD97706), size: 18),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              'High demand in ${topZone.name} (+₹${topZone.surgeBonus})',
+                              style: GoogleFonts.plusJakartaSans(
+                                color: const Color(0xFF92400E),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 24),
                 SizedBox(
-                  width: 200,
+                  width: 250,
                   child: JugaadButton(
-                    text: 'Go to Home',
+                    text: 'Go Online & Scan Hotspots',
                     onPressed: () {
                       context.go('/worker/home');
                     },
@@ -3160,6 +3359,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         title: Text('Active Job',
             style: WorkerAppTheme.heading(color: WorkerAppTheme.textPrimary, size: 18)),
         actions: [
+          _buildGatePassAppBarAction(),
           IconButton(
             tooltip: 'Partner Emergency SOS',
             icon: Container(
@@ -3273,6 +3473,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
               },
             ),
           ),
+          if (!isPreArrivalPending) _buildEnRouteQuickPingBar(),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             child: isPreArrivalPending
@@ -3307,6 +3508,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         title: Text('Active Job',
             style: WorkerAppTheme.heading(color: WorkerAppTheme.textPrimary, size: 18)),
         actions: [
+          _buildGatePassAppBarAction(),
           IconButton(
             tooltip: 'Partner Emergency SOS',
             icon: Container(

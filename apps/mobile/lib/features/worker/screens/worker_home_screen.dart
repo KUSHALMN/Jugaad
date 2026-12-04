@@ -36,6 +36,8 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
   String? _workerAvatarUrl;
   bool _isOnline = true;
   bool _emergencyAvailable = true;
+  Timer? _breakTimer;
+  int _breakSecondsLeft = 0;
   bool _workerDocExists = false;
   String _approvalStatus = 'pending';
   String? _rejectionReason;
@@ -490,8 +492,49 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
     });
   }
 
+  void _startBreakSnooze() {
+    HapticFeedback.mediumImpact();
+    _breakTimer?.cancel();
+    setState(() {
+      _breakSecondsLeft = 15 * 60;
+    });
+    _setAvailabilityState(false, false);
+    _breakTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_breakSecondsLeft <= 1) {
+        _resumeFromBreak();
+      } else {
+        setState(() {
+          _breakSecondsLeft--;
+        });
+      }
+    });
+  }
+
+  void _resumeFromBreak() {
+    HapticFeedback.mediumImpact();
+    _breakTimer?.cancel();
+    _breakTimer = null;
+    if (mounted) {
+      setState(() {
+        _breakSecondsLeft = 0;
+      });
+    }
+    _setAvailabilityState(true, false);
+  }
+
+  String _formatBreakCountdown(int totalSeconds) {
+    final m = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+    final s = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
   @override
   void dispose() {
+    _breakTimer?.cancel();
     _stopJobsListener();
     _workerSub?.cancel();
     _activeBookingSub?.cancel();
@@ -1350,67 +1393,154 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
 
             const SizedBox(height: 14),
 
-            // Full-Width Mobile Duty Action Bar (ergonomic thumb touch-target)
-            InkWell(
-              onTap: _showDutyStatusPicker,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                decoration: BoxDecoration(
-                  color: _isOnline ? const Color(0xFF059669) : const Color(0xFF334155),
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: (_isOnline ? const Color(0xFF059669) : const Color(0xFF334155))
-                          .withValues(alpha: 0.22),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: _isOnline ? const Color(0xFF86EFAC) : const Color(0xFF94A3B8),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          _isOnline ? 'Online · Receiving Requests' : 'Duty Paused · Offline',
+            // Full-Width Mobile Duty Action Bar + 1-Tap 15m Tea/Fuel Break Pill
+            if (_breakSecondsLeft > 0)
+              InkWell(
+                onTap: _resumeFromBreak,
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFB45309),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFD97706).withValues(alpha: 0.25),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.local_cafe_rounded, color: Color(0xFFFEF3C7), size: 17),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Resuming in ${_formatBreakCountdown(_breakSecondsLeft)} • Tap to Resume Now',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.plusJakartaSans(
                             color: Colors.white,
-                            fontSize: 13,
+                            fontSize: 12.5,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                      ],
+                      ),
+                      const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 18),
+                    ],
+                  ),
+                ),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: _showDutyStatusPicker,
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                        decoration: BoxDecoration(
+                          color: _isOnline ? const Color(0xFF059669) : const Color(0xFF334155),
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: (_isOnline ? const Color(0xFF059669) : const Color(0xFF334155))
+                                  .withValues(alpha: 0.22),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: _isOnline ? const Color(0xFF86EFAC) : const Color(0xFF94A3B8),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      _isOnline ? 'Online · Receiving Requests' : 'Duty Paused · Offline',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: Colors.white,
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Change',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: Colors.white70,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 16),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    Row(
-                      children: [
-                        Text(
-                          'Change',
-                          style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white70,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
+                  ),
+                  if (_isOnline) ...[
+                    const SizedBox(width: 8),
+                    Tooltip(
+                      message: 'Pause new requests for a 15-minute tea/fuel break',
+                      child: InkWell(
+                        onTap: _startBreakSnooze,
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF3C7),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0xFFF59E0B), width: 1.2),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.local_cafe_rounded, color: Color(0xFFB45309), size: 15),
+                              const SizedBox(width: 5),
+                              Text(
+                                '15m Break',
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: const Color(0xFF92400E),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 2),
-                        const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 16),
-                      ],
+                      ),
                     ),
                   ],
-                ),
+                ],
               ),
-            ),
           ],
         ),
       );
