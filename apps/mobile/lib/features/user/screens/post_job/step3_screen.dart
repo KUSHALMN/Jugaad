@@ -429,7 +429,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                   // --- ORDER SUMMARY CARD Title
                   Row(
                     children: [
-                      const Icon(Icons.receipt_long_rounded, color: UserAppTheme.primaryBlue, size: 18),
+                      const Icon(Icons.receipt_long_rounded, color: UserAppTheme.primaryColor, size: 18),
                       const SizedBox(width: 8),
                       Text(
                         'Order Summary',
@@ -457,7 +457,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                       children: [
                         _buildSummaryRow(
                           icon: Icons.build_circle_outlined,
-                          iconColor: UserAppTheme.primaryBlue,
+                          iconColor: UserAppTheme.primaryColor,
                           label: tr.serviceRequired,
                           valueWidget: Text(
                             tr.translateCategory(jobState.skill),
@@ -496,7 +496,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                         ),
                         _buildSummaryRow(
                           icon: Icons.location_on_outlined,
-                          iconColor: UserAppTheme.primaryBlue,
+                          iconColor: UserAppTheme.primaryColor,
                           label: 'Location',
                           valueWidget: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -548,7 +548,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                                         child: Text(
                                           "Enable GPS",
                                           style: UserAppTheme.body(
-                                            color: UserAppTheme.primaryBlue,
+                                            color: UserAppTheme.primaryColor,
                                             size: 12,
                                             weight: FontWeight.bold,
                                           ),
@@ -705,13 +705,13 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                        color: UserAppTheme.primaryBlue.withValues(alpha: 0.05),
+                        color: UserAppTheme.primaryColor.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: UserAppTheme.primaryBlue.withValues(alpha: 0.1)),
+                        border: Border.all(color: UserAppTheme.primaryColor.withValues(alpha: 0.1)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.info_outline, color: UserAppTheme.primaryBlue, size: 18),
+                          const Icon(Icons.info_outline, color: UserAppTheme.primaryColor, size: 18),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -1372,7 +1372,7 @@ class _SearchingOverlayState extends State<_SearchingOverlay>
                                                   Color(0xFFEF4444),
                                                 ]
                                               : const [
-                                                  UserAppTheme.primaryBlue,
+                                                  UserAppTheme.primaryColor,
                                                   UserAppTheme.skyAccent,
                                                 ],
                                           begin: Alignment.topLeft,
@@ -1383,7 +1383,7 @@ class _SearchingOverlayState extends State<_SearchingOverlay>
                                           BoxShadow(
                                             color: (widget.isEmergency
                                                     ? const Color(0xFFDC2626)
-                                                    : UserAppTheme.primaryBlue)
+                                                    : UserAppTheme.primaryColor)
                                                 .withValues(alpha: 0.5),
                                             blurRadius: 24,
                                             spreadRadius: 6,

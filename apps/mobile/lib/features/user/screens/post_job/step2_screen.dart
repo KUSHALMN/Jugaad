@@ -156,7 +156,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: UserAppTheme.primaryBlue),
+                leading: const Icon(Icons.camera_alt_outlined, color: UserAppTheme.primaryColor),
                 title: Text('Take a Photo', style: UserAppTheme.body(weight: FontWeight.w600)),
                 onTap: () {
                   context.pop();
@@ -167,7 +167,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: UserAppTheme.primaryBlue),
+                leading: const Icon(Icons.photo_library_outlined, color: UserAppTheme.primaryColor),
                 title: Text('Choose from Gallery', style: UserAppTheme.body(weight: FontWeight.w600)),
                 onTap: () {
                   context.pop();
@@ -380,14 +380,14 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: _isInputFocused 
-                                ? UserAppTheme.primaryBlue 
+                                ? UserAppTheme.primaryColor 
                                 : const Color(0xFFE2E8F0), 
                             width: _isInputFocused ? 2.0 : 1.5,
                           ),
                           boxShadow: _isInputFocused
                               ? [
                                   BoxShadow(
-                                    color: UserAppTheme.primaryBlue.withValues(alpha: 0.15),
+                                    color: UserAppTheme.primaryColor.withValues(alpha: 0.15),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   ),
@@ -505,7 +505,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                         onTap: _showPhotoBottomSheet,
                         child: CustomPaint(
                           painter: DashedRectPainter(
-                            color: UserAppTheme.primaryBlue.withValues(alpha: 0.3),
+                            color: UserAppTheme.primaryColor.withValues(alpha: 0.3),
                             strokeWidth: 1.5,
                             radius: 12,
                           ),
@@ -518,7 +518,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                               children: [
                                 const Icon(
                                   Icons.camera_alt_outlined,
-                                  color: UserAppTheme.primaryBlue,
+                                  color: UserAppTheme.primaryColor,
                                   size: 24,
                                 ),
                                 const SizedBox(height: 4),
@@ -526,7 +526,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                                   'Add Photo',
                                   style: UserAppTheme.label(
                                     size: 10,
-                                    color: UserAppTheme.primaryBlue,
+                                    color: UserAppTheme.primaryColor,
                                     weight: FontWeight.w700,
                                   ),
                                 ),
@@ -617,12 +617,12 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: UserAppTheme.primaryBlue.withValues(alpha: 0.1),
+                            color: UserAppTheme.primaryColor.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.location_on_rounded,
-                            color: UserAppTheme.primaryBlue,
+                            color: UserAppTheme.primaryColor,
                             size: 20,
                           )
                           .animate(onPlay: (c) => c.repeat(reverse: true))
@@ -636,7 +636,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                               Text(
                                 "Mysuru Pilot Area",
                                 style: UserAppTheme.body(
-                                  color: UserAppTheme.primaryBlue,
+                                  color: UserAppTheme.primaryColor,
                                   weight: FontWeight.bold,
                                   size: 14,
                                 ),
@@ -650,7 +650,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                                       height: 12,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 1.5,
-                                        valueColor: AlwaysStoppedAnimation<Color>(UserAppTheme.primaryBlue),
+                                        valueColor: AlwaysStoppedAnimation<Color>(UserAppTheme.primaryColor),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -690,12 +690,12 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: UserAppTheme.primaryBlue, width: 1),
+                              border: Border.all(color: UserAppTheme.primaryColor, width: 1),
                             ),
                             child: Text(
                               "Detecting",
                               style: UserAppTheme.label(
-                                color: UserAppTheme.primaryBlue,
+                                color: UserAppTheme.primaryColor,
                                 size: 12,
                                 weight: FontWeight.bold,
                               ),
@@ -712,7 +712,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                             child: Text(
                               _address.isEmpty ? "Detect" : "Change",
                               style: UserAppTheme.label(
-                                color: UserAppTheme.primaryBlue,
+                                color: UserAppTheme.primaryColor,
                                 weight: FontWeight.bold,
                                 size: 13,
                               ),
@@ -729,13 +729,13 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
+                      color: const Color(0xFFECFDF5),
                       borderRadius: const BorderRadius.only(
                         topRight: Radius.circular(16),
                         bottomRight: Radius.circular(16),
                       ),
                       border: const Border(
-                        left: BorderSide(color: UserAppTheme.primaryBlue, width: 3),
+                        left: BorderSide(color: UserAppTheme.primaryColor, width: 3),
                       ),
                     ),
                     child: Row(
@@ -743,7 +743,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                       children: [
                         const Icon(
                           Icons.lightbulb_outline_rounded,
-                          color: UserAppTheme.primaryBlue,
+                          color: UserAppTheme.primaryColor,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
@@ -756,7 +756,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                                 style: UserAppTheme.body(
                                   weight: FontWeight.bold,
                                   size: 14,
-                                  color: UserAppTheme.primaryBlue,
+                                  color: UserAppTheme.primaryColor,
                                 ),
                               ),
                               const SizedBox(height: 6),

@@ -67,7 +67,7 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: UserAppTheme.primaryBlue,
+              primary: UserAppTheme.primaryColor,
               onPrimary: Colors.white,
               onSurface: UserAppTheme.textPrimary,
             ),
@@ -87,7 +87,7 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: UserAppTheme.primaryBlue,
+              primary: UserAppTheme.primaryColor,
               onPrimary: Colors.white,
               onSurface: UserAppTheme.textPrimary,
             ),
@@ -145,7 +145,7 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
                   // Urgency Label
                   Row(
                     children: [
-                      const Icon(Icons.timer_outlined, color: UserAppTheme.primaryBlue, size: 18),
+                      const Icon(Icons.timer_outlined, color: UserAppTheme.primaryColor, size: 18),
                       const SizedBox(width: 8),
                       Text(
                         'When do you need the service?',
@@ -241,12 +241,12 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
           height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? UserAppTheme.primaryBlue : Colors.transparent,
+            color: selected ? UserAppTheme.primaryColor : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: UserAppTheme.primaryBlue.withValues(alpha: 0.2),
+                      color: UserAppTheme.primaryColor.withValues(alpha: 0.2),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     )
@@ -273,7 +273,7 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
       animate: false,
       child: Row(
         children: [
-          Icon(icon, size: 18, color: UserAppTheme.primaryBlue),
+          Icon(icon, size: 18, color: UserAppTheme.primaryColor),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -308,7 +308,7 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
         return JugaadCard(
           index: index,
           borderRadius: 16.0,
-          color: isSelected ? UserAppTheme.primaryBlue.withValues(alpha: 0.08) : UserAppTheme.surface,
+          color: isSelected ? UserAppTheme.primaryColor.withValues(alpha: 0.08) : UserAppTheme.surface,
           padding: const EdgeInsets.all(16),
           onTap: () => _selectService(title),
           child: Stack(
@@ -319,12 +319,12 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
                   Container(
                     padding: const EdgeInsets.all(8.0),
                     decoration: BoxDecoration(
-                      color: isSelected ? Colors.white : UserAppTheme.primaryBlue.withValues(alpha: 0.1),
+                      color: isSelected ? Colors.white : UserAppTheme.primaryColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10.0),
                     ),
                     child: Icon(
                       icon,
-                      color: UserAppTheme.primaryBlue,
+                      color: UserAppTheme.primaryColor,
                       size: 24,
                     ),
                   ),
@@ -333,7 +333,7 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
                     title,
                     style: UserAppTheme.body(
                       size: 15,
-                      color: isSelected ? UserAppTheme.primaryBlue : UserAppTheme.textPrimary,
+                      color: isSelected ? UserAppTheme.primaryColor : UserAppTheme.textPrimary,
                       weight: isSelected ? FontWeight.bold : FontWeight.w600,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -347,7 +347,7 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: UserAppTheme.primaryBlue,
+                      color: UserAppTheme.primaryColor,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
