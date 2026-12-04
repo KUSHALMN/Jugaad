@@ -48,7 +48,7 @@ class LanguageSelectorSheet extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: const Color(0xFFECFDF5),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -86,10 +86,10 @@ class LanguageSelectorSheet extends ConsumerWidget {
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFEFF6FF) : const Color(0xFFF8FAFC),
+                color: isSelected ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
+                  color: isSelected ? const Color(0xFF059669) : const Color(0xFFE2E8F0),
                   width: isSelected ? 1.5 : 1.0,
                 ),
               ),
@@ -109,7 +109,7 @@ class LanguageSelectorSheet extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
                     fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected ? const Color(0xFF1E40AF) : const Color(0xFF1E293B),
+                    color: isSelected ? const Color(0xFF0F172A) : const Color(0xFF1E293B),
                   ),
                 ),
                 subtitle: Text(
@@ -127,7 +127,7 @@ class LanguageSelectorSheet extends ConsumerWidget {
                     ? Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(
-                          color: Color(0xFF2563EB),
+                          color: Color(0xFF059669),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(

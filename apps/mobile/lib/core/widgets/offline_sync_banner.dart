@@ -30,7 +30,7 @@ class OfflineSyncBanner extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       decoration: BoxDecoration(
-        color: isOffline ? const Color(0xFFFEF3C7) : const Color(0xFFEFF6FF),
+        color: isOffline ? const Color(0xFFFEF3C7) : const Color(0xFFECFDF5),
         border: Border(
           bottom: BorderSide(
             color: isOffline ? const Color(0xFFFDE68A) : const Color(0xFFBFDBFE),
@@ -43,7 +43,7 @@ class OfflineSyncBanner extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: isOffline ? const Color(0xFFF59E0B) : const Color(0xFF2563EB),
+              color: isOffline ? const Color(0xFFF59E0B) : const Color(0xFF059669),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -65,7 +65,7 @@ class OfflineSyncBanner extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: isOffline ? const Color(0xFF92400E) : const Color(0xFF1E40AF),
+                    color: isOffline ? const Color(0xFF92400E) : const Color(0xFF0F172A),
                   ),
                 ),
                 Text(
@@ -74,7 +74,7 @@ class OfflineSyncBanner extends ConsumerWidget {
                       : 'Changes are saved securely on this device',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
-                    color: isOffline ? const Color(0xFFB45309) : const Color(0xFF3B82F6),
+                    color: isOffline ? const Color(0xFFB45309) : const Color(0xFF10B981),
                   ),
                 ),
               ],
@@ -90,7 +90,7 @@ class OfflineSyncBanner extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2563EB),
+                  color: const Color(0xFF059669),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(

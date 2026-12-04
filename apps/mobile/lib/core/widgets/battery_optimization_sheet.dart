@@ -122,7 +122,7 @@ class BatteryOptimizationSheet extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: onSettingsTap ?? () => Navigator.pop(context),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
+                    backgroundColor: const Color(0xFF059669),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -150,10 +150,10 @@ class BatteryOptimizationSheet extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 11,
-            backgroundColor: const Color(0xFFEFF6FF),
+            backgroundColor: const Color(0xFFECFDF5),
             child: Text(
               num,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)),
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF059669)),
             ),
           ),
           const SizedBox(width: 10),

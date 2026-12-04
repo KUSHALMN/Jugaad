@@ -277,20 +277,20 @@ class _SparePartsQuotationSheetState extends State<SparePartsQuotationSheet> {
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
+                      color: const Color(0xFFECFDF5),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: const Color(0xFFBFDBFE)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.security_rounded, size: 16, color: Color(0xFF2563EB)),
+                        const Icon(Icons.security_rounded, size: 16, color: Color(0xFF059669)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             '🔒 Money-Back Anti-Fraud Guarantee: Partner cannot charge 1 rupee above physical store receipt.',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 10.5,
-                              color: const Color(0xFF1E40AF),
+                              color: const Color(0xFF0F172A),
                               fontWeight: FontWeight.w600,
                             ),
                           ),

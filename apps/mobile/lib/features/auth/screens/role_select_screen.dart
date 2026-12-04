@@ -96,14 +96,14 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFECFDF5),
                           borderRadius: BorderRadius.circular(20.0),
-                          border: Border.all(color: const Color(0xFFDBEAFE), width: 1.0),
+                          border: Border.all(color: const Color(0xFFD1FAE5), width: 1.0),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.settings_suggest_rounded, color: Color(0xFF2563EB), size: 14),
+                            const Icon(Icons.settings_suggest_rounded, color: Color(0xFF059669), size: 14),
                             const SizedBox(width: 6.0),
                             Text(
                               'PLATFORM ACCESS',
@@ -111,7 +111,7 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
                                 fontSize: 11.0,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1.0,
-                                color: const Color(0xFF2563EB),
+                                color: const Color(0xFF059669),
                               ),
                             ),
                           ],

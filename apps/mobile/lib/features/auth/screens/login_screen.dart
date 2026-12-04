@@ -666,9 +666,9 @@ class _LoginScreenState extends State<LoginScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFF6FF), // soft blue pill
+        color: const Color(0xFFECFDF5), // soft blue pill
         borderRadius: BorderRadius.circular(20.0),
-        border: Border.all(color: const Color(0xFFDBEAFE)),
+        border: Border.all(color: const Color(0xFFD1FAE5)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -677,7 +677,7 @@ class _LoginScreenState extends State<LoginScreen> {
             width: 7,
             height: 7,
             decoration: const BoxDecoration(
-              color: Color(0xFF2563EB),
+              color: Color(0xFF059669),
               shape: BoxShape.circle,
             ),
           ),
@@ -688,7 +688,7 @@ class _LoginScreenState extends State<LoginScreen> {
               fontSize: 11.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,
-              color: const Color(0xFF2563EB),
+              color: const Color(0xFF059669),
             ),
           ),
         ],
@@ -833,8 +833,8 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             _buildFloatingBadge(
               icon: Icons.water_drop_rounded,
-              iconColor: const Color(0xFF2563EB),
-              iconBgColor: const Color(0xFFDBEAFE),
+              iconColor: const Color(0xFF059669),
+              iconBgColor: const Color(0xFFD1FAE5),
               title: 'Plumbing',
             ),
             const SizedBox(height: 52),
@@ -868,7 +868,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(width: 10),
               _buildCompactBadge(Icons.bolt_rounded, const Color(0xFFD97706), const Color(0xFFFEF3C7), 'Electrical'),
               const SizedBox(width: 10),
-              _buildCompactBadge(Icons.water_drop_rounded, const Color(0xFF2563EB), const Color(0xFFDBEAFE), 'Plumbing'),
+              _buildCompactBadge(Icons.water_drop_rounded, const Color(0xFF059669), const Color(0xFFD1FAE5), 'Plumbing'),
               const SizedBox(width: 10),
               _buildCompactBadge(Icons.cleaning_services_rounded, const Color(0xFFEA580C), const Color(0xFFFFEDD5), 'Cleaning'),
             ],

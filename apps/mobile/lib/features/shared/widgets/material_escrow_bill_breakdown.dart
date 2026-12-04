@@ -68,13 +68,13 @@ class MaterialEscrowBillBreakdown extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: const Color(0xFFECFDF5),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Text(
                   '100% AUDITED',
                   style: TextStyle(
-                    color: Color(0xFF1D4ED8),
+                    color: Color(0xFF0F172A),
                     fontSize: 9.5,
                     fontWeight: FontWeight.w900,
                   ),
