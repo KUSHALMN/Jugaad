@@ -54,7 +54,7 @@ void main() {
 
       expect(find.text('Fan'), findsOneWidget);
       expect(find.text('Service & Fix'), findsOneWidget);
-      expect(find.byIcon(Icons.wind_power_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.toys_rounded), findsOneWidget);
 
       expect(find.text('Water Leakage'), findsOneWidget);
       expect(find.text('Water & Pipe'), findsOneWidget);
@@ -66,7 +66,7 @@ void main() {
 
       expect(find.text('Geyser'), findsOneWidget);
       expect(find.text('Heating & Repair'), findsOneWidget);
-      expect(find.byIcon(Icons.thermostat_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.device_thermostat_rounded), findsOneWidget);
 
       expect(find.byIcon(Icons.play_arrow_rounded), findsNWidgets(5));
     });
