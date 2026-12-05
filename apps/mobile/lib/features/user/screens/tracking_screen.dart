@@ -1073,6 +1073,36 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
   }
 
 
+  Future<void> _sendCustomerGatePing(String message) async {
+    HapticFeedback.mediumImpact();
+    try {
+      final senderId = _jobData?['employer_id']?.toString() ??
+          SupabaseConfig.client.auth.currentUser?.id ??
+          '';
+      if (senderId.isNotEmpty && widget.jobId.isNotEmpty) {
+        await SupabaseConfig.client.from('chat_messages').insert({
+          'job_id': widget.jobId,
+          'sender_id': senderId,
+          'sender_role': 'customer',
+          'message': message,
+          'created_at': DateTime.now().toIso8601String(),
+        });
+      }
+    } catch (_) {
+      // Keep UI responsive even offline
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Sent to technician: "$message"'),
+          backgroundColor: const Color(0xFF0F172A),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
   // ─── VERIFICATION PIN HANDSHAKE (ZERO-COST DOORSTEP SECURITY) ────
   Widget _buildVerificationPinCard() {
     final status = _jobData?['status'] as String? ?? 'matched';
@@ -1112,64 +1142,175 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: pinBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              isWorking ? Icons.verified_rounded : Icons.lock_open_rounded,
-              color: pinColor,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  pinTitle,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: UserAppTheme.textPrimary,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: pinBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  isWorking ? Icons.verified_rounded : Icons.lock_open_rounded,
+                  color: pinColor,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      pinTitle,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: UserAppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      pinSubtitle,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        color: UserAppTheme.textSecondary,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: Tooltip(
+                  message: 'Tap to copy PIN',
+                  child: InkWell(
+                    onTap: () {
+                      if (activePin == '••••') return;
+                      HapticFeedback.selectionClick();
+                      Clipboard.setData(ClipboardData(text: activePin));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Copied $pinTitle: $activePin'),
+                          backgroundColor: const Color(0xFF059669),
+                          behavior: SnackBarBehavior.floating,
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: pinBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: pinBorder, width: 1.2),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            activePin,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 2.5,
+                              color: pinColor,
+                            ),
+                          ),
+                          if (activePin != '••••') ...[
+                            const SizedBox(width: 6),
+                            Icon(Icons.copy_rounded, size: 14, color: pinColor),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  pinSubtitle,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11,
-                    color: UserAppTheme.textSecondary,
-                    height: 1.3,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _buildTrackingQuickChip(
+                icon: Icons.door_front_door_rounded,
+                label: 'Gate Approved',
+                color: const Color(0xFF059669),
+                bgColor: const Color(0xFFECFDF5),
+                onTap: () => _sendCustomerGatePing('Gate entry approved! Please come up to the flat/house.'),
+              ),
+              const SizedBox(width: 8),
+              _buildTrackingQuickChip(
+                icon: Icons.share_rounded,
+                label: 'Share Visit',
+                color: const Color(0xFF1D4ED8),
+                bgColor: const Color(0xFFEFF6FF),
+                onTap: _shareLiveVisitOnWhatsApp,
+              ),
+              const SizedBox(width: 8),
+              _buildTrackingQuickChip(
+                icon: Icons.call_rounded,
+                label: 'Call Pro',
+                color: const Color(0xFF334155),
+                bgColor: const Color(0xFFF8FAFC),
+                onTap: _callWorker,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTrackingQuickChip({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color bgColor,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: color.withValues(alpha: 0.25)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 14, color: color),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: pinBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: pinBorder, width: 1.2),
-            ),
-            child: Text(
-              activePin,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 19,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2.5,
-                color: pinColor,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
