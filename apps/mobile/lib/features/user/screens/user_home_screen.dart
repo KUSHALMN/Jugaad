@@ -1216,11 +1216,13 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                      child: InkWell(
-                        onTap: () {
-                          HapticFeedback.mediumImpact();
-                          RateCardCalculatorSheet.show(context);
-                        },
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: InkWell(
+                          onTap: () {
+                            HapticFeedback.mediumImpact();
+                            RateCardCalculatorSheet.show(context);
+                          },
                         borderRadius: BorderRadius.circular(16),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
