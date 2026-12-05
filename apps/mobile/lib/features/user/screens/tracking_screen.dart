@@ -1229,11 +1229,38 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                           ],
                         ],
                       ),
-                    ),
+                    ).animate().shimmer(
+                          delay: 350.ms,
+                          duration: 1200.ms,
+                          color: Colors.white.withValues(alpha: 0.45),
+                        ),
                   ),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          // Smooth animated arrival stage bar
+          TweenAnimationBuilder<double>(
+            tween: Tween(
+              begin: 0.0,
+              end: isWorking
+                  ? 1.0
+                  : (status == 'arrived'
+                      ? 0.75
+                      : (status == 'accepted' ? 0.5 : 0.25)),
+            ),
+            duration: const Duration(milliseconds: 650),
+            curve: Curves.easeOutCubic,
+            builder: (context, progress, _) => ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                backgroundColor: const Color(0xFFF1F5F9),
+                valueColor: AlwaysStoppedAnimation<Color>(pinColor),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           const Divider(height: 1, color: Color(0xFFF1F5F9)),

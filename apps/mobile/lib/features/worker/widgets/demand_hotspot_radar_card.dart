@@ -647,6 +647,21 @@ class _RadarScopePainter extends CustomPainter {
       ).createShader(Rect.fromCircle(center: center, radius: maxR));
     canvas.drawCircle(center, maxR, sweepPaint);
 
+    // Glowing leading edge of radar sweep beam
+    final beamEndAngle = sweepAngle + math.pi * 0.65;
+    canvas.drawLine(
+      center,
+      Offset(
+        center.dx + math.cos(beamEndAngle) * maxR,
+        center.dy + math.sin(beamEndAngle) * maxR,
+      ),
+      Paint()
+        ..color = const Color(0xFF34D399).withValues(alpha: 0.75)
+        ..strokeWidth = 1.6,
+    );
+
+    final pulseProgress = (sweepAngle / (math.pi * 2)) % 1.0;
+
     for (int i = 0; i < hotspotsCount; i++) {
       final angle = -math.pi / 3 + (i * (2 * math.pi / math.max(1, hotspotsCount)));
       final dist = maxR * (0.48 + ((i * 29) % 42) / 100.0);
@@ -663,6 +678,16 @@ class _RadarScopePainter extends CustomPainter {
           Paint()
             ..color = const Color(0xFFF59E0B).withValues(alpha: 0.75)
             ..strokeWidth = 1.5,
+        );
+        // Expanding ping ripple around selected target zone
+        final rippleRadius = 6.0 + (pulseProgress * 12.0);
+        canvas.drawCircle(
+          pt,
+          rippleRadius,
+          Paint()
+            ..color = const Color(0xFFF59E0B).withValues(alpha: (1.0 - pulseProgress) * 0.55)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6,
         );
         canvas.drawCircle(
           pt,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -475,14 +476,40 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                           ),
                                           child: Row(
                                             children: [
-                                              Container(
-                                                width: 36,
-                                                height: 36,
-                                                decoration: const BoxDecoration(
-                                                  color: Color(0xFFDCFCE7),
-                                                  shape: BoxShape.circle,
+                                              TweenAnimationBuilder<double>(
+                                                tween: Tween(
+                                                  begin: 0.0,
+                                                  end: ((((data['total_bookings'] as num?)?.toInt() ?? 1) % 5 == 0)
+                                                          ? 1.0
+                                                          : (((data['total_bookings'] as num?)?.toInt() ?? 1) % 5) / 5.0)
+                                                      .clamp(0.2, 1.0),
                                                 ),
-                                                child: const Icon(Icons.event_note_rounded, color: Color(0xFF16A34A), size: 18),
+                                                duration: const Duration(milliseconds: 700),
+                                                curve: Curves.easeOutCubic,
+                                                builder: (context, ringValue, _) {
+                                                  return SizedBox(
+                                                    width: 38,
+                                                    height: 38,
+                                                    child: Stack(
+                                                      alignment: Alignment.center,
+                                                      children: [
+                                                        CircularProgressIndicator(
+                                                          value: ringValue,
+                                                          strokeWidth: 3.2,
+                                                          backgroundColor: const Color(0xFFDCFCE7),
+                                                          valueColor: const AlwaysStoppedAnimation<Color>(
+                                                            Color(0xFF16A34A),
+                                                          ),
+                                                        ),
+                                                        const Icon(
+                                                          Icons.event_note_rounded,
+                                                          color: Color(0xFF16A34A),
+                                                          size: 16,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                },
                                               ),
                                               const SizedBox(width: 10),
                                               Expanded(
@@ -595,7 +622,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                         ),
                       ],
                     ),
-                  ),
+                  ).animate().fadeIn(duration: 380.ms).slideY(begin: 0.04, duration: 380.ms),
                 ),
 
                 const SizedBox(height: 18),

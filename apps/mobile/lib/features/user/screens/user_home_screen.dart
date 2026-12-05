@@ -1272,6 +1272,11 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                               const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF0F172A), size: 14),
                             ],
                           ),
+                        ).animate().fadeIn(duration: 360.ms).shimmer(
+                              delay: 500.ms,
+                              duration: 1400.ms,
+                              color: Colors.white.withValues(alpha: 0.45),
+                            ),
                         ),
                       ),
                     ),
@@ -1700,7 +1705,7 @@ class _QuickSymptomChipsBar extends StatelessWidget {
                 ),
               ),
             ),
-          );
+          ).animate(delay: (index * 45).ms).fadeIn(duration: 280.ms).slideX(begin: 0.12, end: 0);
         },
       ),
     );

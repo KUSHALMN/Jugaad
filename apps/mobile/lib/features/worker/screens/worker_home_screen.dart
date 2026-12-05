@@ -1394,85 +1394,48 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
             const SizedBox(height: 14),
 
             // Full-Width Mobile Duty Action Bar + 1-Tap 15m Tea/Fuel Break Pill
-            if (_breakSecondsLeft > 0)
-              InkWell(
-                onTap: _resumeFromBreak,
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFB45309),
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFD97706).withValues(alpha: 0.25),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.local_cafe_rounded, color: Color(0xFFFEF3C7), size: 17),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Resuming in ${_formatBreakCountdown(_breakSecondsLeft)} • Tap to Resume Now',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 18),
-                    ],
-                  ),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutBack,
+              switchOutCurve: Curves.easeIn,
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.96, end: 1.0).animate(anim),
+                  child: child,
                 ),
-              )
-            else
-              Row(
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: _showDutyStatusPicker,
+              ),
+              child: _breakSecondsLeft > 0
+                  ? InkWell(
+                      key: const ValueKey('break_bar'),
+                      onTap: _resumeFromBreak,
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                        width: double.infinity,
+                        clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
-                          color: _isOnline ? const Color(0xFF059669) : const Color(0xFF334155),
+                          color: const Color(0xFFB45309),
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
-                              color: (_isOnline ? const Color(0xFF059669) : const Color(0xFF334155))
-                                  .withValues(alpha: 0.22),
-                              blurRadius: 8,
+                              color: const Color(0xFFD97706).withValues(alpha: 0.28),
+                              blurRadius: 10,
                               offset: const Offset(0, 3),
                             ),
                           ],
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Flexible(
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               child: Row(
-                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      color: _isOnline ? const Color(0xFF86EFAC) : const Color(0xFF94A3B8),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
+                                  const Icon(Icons.local_cafe_rounded, color: Color(0xFFFEF3C7), size: 17),
                                   const SizedBox(width: 8),
-                                  Flexible(
+                                  Expanded(
                                     child: Text(
-                                      _isOnline ? 'Online · Receiving Requests' : 'Duty Paused · Offline',
+                                      'Resuming in ${_formatBreakCountdown(_breakSecondsLeft)} • Tap to Resume Now',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.plusJakartaSans(
@@ -1482,65 +1445,157 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                                       ),
                                     ),
                                   ),
+                                  const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 18),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Change',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: Colors.white70,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(width: 2),
-                                const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 16),
-                              ],
+                            LinearProgressIndicator(
+                              value: (_breakSecondsLeft / (15 * 60)).clamp(0.0, 1.0),
+                              minHeight: 3,
+                              backgroundColor: Colors.black.withValues(alpha: 0.18),
+                              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFDE68A)),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ),
-                  if (_isOnline) ...[
-                    const SizedBox(width: 8),
-                    Tooltip(
-                      message: 'Pause new requests for a 15-minute tea/fuel break',
-                      child: InkWell(
-                        onTap: _startBreakSnooze,
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
+                    )
+                  : Row(
+                      key: ValueKey('duty_bar_$_isOnline'),
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: _showDutyStatusPicker,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFF59E0B), width: 1.2),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.local_cafe_rounded, color: Color(0xFFB45309), size: 15),
-                              const SizedBox(width: 5),
-                              Text(
-                                '15m Break',
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: const Color(0xFF92400E),
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 240),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                              decoration: BoxDecoration(
+                                color: _isOnline ? const Color(0xFF059669) : const Color(0xFF334155),
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: (_isOnline ? const Color(0xFF059669) : const Color(0xFF334155))
+                                        .withValues(alpha: 0.22),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                               ),
-                            ],
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Flexible(
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        AnimatedBuilder(
+                                          animation: _radarPulseController,
+                                          builder: (context, _) {
+                                            final pulse = _isOnline ? _radarPulseController.value : 0.0;
+                                            return SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: Stack(
+                                                alignment: Alignment.center,
+                                                children: [
+                                                  if (_isOnline)
+                                                    Container(
+                                                      width: 10 + (pulse * 6),
+                                                      height: 10 + (pulse * 6),
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(0xFF86EFAC)
+                                                            .withValues(alpha: (1.0 - pulse) * 0.55),
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                    ),
+                                                  Container(
+                                                    width: 9,
+                                                    height: 9,
+                                                    decoration: BoxDecoration(
+                                                      color: _isOnline
+                                                          ? const Color(0xFF86EFAC)
+                                                          : const Color(0xFF94A3B8),
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                        const SizedBox(width: 7),
+                                        Flexible(
+                                          child: Text(
+                                            _isOnline ? 'Online · Receiving Requests' : 'Duty Paused · Offline',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: GoogleFonts.plusJakartaSans(
+                                              color: Colors.white,
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'Change',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          color: Colors.white70,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 16),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        if (_isOnline) ...[
+                          const SizedBox(width: 8),
+                          Tooltip(
+                            message: 'Pause new requests for a 15-minute tea/fuel break',
+                            child: InkWell(
+                              onTap: _startBreakSnooze,
+                              borderRadius: BorderRadius.circular(14),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFEF3C7),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: const Color(0xFFF59E0B), width: 1.2),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.local_cafe_rounded, color: Color(0xFFB45309), size: 15),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '15m Break',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: const Color(0xFF92400E),
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
-                ],
-              ),
+            ),
           ],
         ),
       );
