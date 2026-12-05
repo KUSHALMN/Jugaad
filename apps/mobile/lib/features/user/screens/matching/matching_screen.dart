@@ -1014,8 +1014,10 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                   ],
                 ),
                 if (!isExpanding)
-                  MouseRegion(
-                    cursor: SystemMouseCursors.click,
+                  Tooltip(
+                    message: 'Expand search radius to reach more nearby pros',
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
                     child: GestureDetector(
                       onTap: () {
                         HapticFeedback.mediumImpact();
@@ -1045,6 +1047,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                           ),
                         ),
                       ),
+                    ),
                     ),
                   ),
               ],
