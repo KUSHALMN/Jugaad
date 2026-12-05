@@ -185,9 +185,56 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
             ),
             actions: [
               Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: Center(
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(50),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SavedAddressesScreen(),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(50),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.location_on_rounded, color: Color(0xFF059669), size: 14),
+                            const SizedBox(width: 4),
+                            Text(
+                              (data['city'] as String?)?.trim().isNotEmpty == true
+                                  ? '${data['city']} • Switch'
+                                  : 'Addresses',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF334155),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
                 padding: const EdgeInsets.only(right: 16.0),
                 child: Center(
-                  child: InkWell(
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: InkWell(
                     borderRadius: BorderRadius.circular(50),
                     onTap: () {
                       HapticFeedback.lightImpact();
@@ -221,6 +268,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                         ],
                       ),
                     ),
+                  ),
                   ),
                 ),
               ),
@@ -1171,39 +1219,57 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
   }
 
   Widget _buildMenuListItem(BuildContext context, IconData icon, String label, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: UserAppTheme.divider,
-              width: 0.8,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: UserAppTheme.primaryColor.withValues(alpha: 0.7), size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: UserAppTheme.body(
-                  color: UserAppTheme.textPrimary,
-                  weight: FontWeight.w700,
+    bool isHovered = false;
+    return StatefulBuilder(
+      builder: (context, setHoverState) {
+        return MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setHoverState(() => isHovered = true),
+          onExit: (_) => setHoverState(() => isHovered = false),
+          child: InkWell(
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: isHovered ? const Color(0xFFF8FAFC) : Colors.transparent,
+                border: Border(
+                  bottom: BorderSide(
+                    color: isHovered ? const Color(0xFFCBD5E1) : UserAppTheme.divider,
+                    width: 0.8,
+                  ),
                 ),
               ),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    color: isHovered
+                        ? const Color(0xFF059669)
+                        : UserAppTheme.primaryColor.withValues(alpha: 0.7),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: UserAppTheme.body(
+                        color: UserAppTheme.textPrimary,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: isHovered ? const Color(0xFF059669) : UserAppTheme.textSecondary,
+                    size: 20,
+                  ),
+                ],
+              ),
             ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: UserAppTheme.textSecondary,
-              size: 20,
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
