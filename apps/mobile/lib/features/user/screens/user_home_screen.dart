@@ -1176,8 +1176,16 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                   // --- SEARCH BAR (Top Placement - Interactive Hero Search)
                   const SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 16.0),
+                      padding: EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 10.0),
                       child: _InteractiveHomeSearchBar(),
+                    ),
+                  ),
+
+                  // --- 1-TAP QUICK SYMPTOM CHIPS (Instant Problem Discovery)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 14.0),
+                      child: _QuickSymptomChipsBar(),
                     ),
                   ),
 
@@ -1507,8 +1515,13 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                   final startPin = rawPin.isNotEmpty ? rawPin : '••••';
 
                   String statusText = 'Partner Matched';
+                  if (status == 'requested' || status == 'searching') statusText = 'Finding Pro Nearby';
                   if (status == 'in_progress') statusText = 'In Progress';
                   if (status == 'accepted') statusText = 'En Route';
+
+                  final etaText = (status == 'requested' || status == 'searching')
+                      ? 'Matching...'
+                      : (status == 'in_progress' ? 'On Site' : '12-15 mins');
 
                   return Positioned(
                     bottom: 16,
@@ -1519,7 +1532,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                       skill: skill,
                       startPin: startPin,
                       status: statusText,
-                      etaText: '12-15 mins',
+                      etaText: etaText,
                       distanceText: '1.4 km away',
                       onCardTap: () {
                         HapticFeedback.mediumImpact();
@@ -1621,6 +1634,69 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _QuickSymptomChipsBar extends StatelessWidget {
+  const _QuickSymptomChipsBar();
+
+  static const List<Map<String, String>> _chips = [
+    {'emoji': '⚡', 'label': 'MCB Tripped', 'query': 'Electrician'},
+    {'emoji': '❄️', 'label': 'AC Not Cooling', 'query': 'AC Repair'},
+    {'emoji': '🚰', 'label': 'Tap Leaking', 'query': 'Plumber'},
+    {'emoji': '🌀', 'label': 'Fan Slow', 'query': 'Electrician'},
+    {'emoji': '🔌', 'label': 'Switchboard', 'query': 'Electrician'},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: _chips.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final chip = _chips[index];
+          return MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: InkWell(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                final query = chip['query'] ?? chip['label']!;
+                DeviceContextService.instance.recordSearch(chip['label']!);
+                context.push('/user/worker-search?service=${Uri.encodeComponent(query)}');
+              },
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(chip['emoji']!, style: const TextStyle(fontSize: 12)),
+                    const SizedBox(width: 6),
+                    Text(
+                      chip['label']!,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF334155),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
