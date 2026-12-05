@@ -221,20 +221,23 @@ class _InteractiveHomeSearchBarState extends ConsumerState<_InteractiveHomeSearc
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: _submitSearch,
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              alignment: Alignment.center,
-              child: const Icon(
-                Icons.search_rounded,
-                color: Color(0xFF1D4ED8),
-                size: 18,
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: _submitSearch,
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.search_rounded,
+                  color: Color(0xFF1D4ED8),
+                  size: 18,
+                ),
               ),
             ),
           ),
