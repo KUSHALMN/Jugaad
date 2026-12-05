@@ -953,42 +953,103 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
         ),
-        child: Row(
-          children: List.generate(stages.length, (i) {
-            final reached = i < dispatchStage;
-            final isCurrent = i == dispatchStage - 1;
-            final isLast = i == stages.length - 1;
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: isLast ? 0 : 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: reached
-                            ? (isEmergency ? Colors.redAccent : const Color(0xFF10B981))
-                            : Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: List.generate(stages.length, (i) {
+                final reached = i < dispatchStage;
+                final isCurrent = i == dispatchStage - 1;
+                final isLast = i == stages.length - 1;
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: isLast ? 0 : 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: reached
+                                ? (isEmergency ? Colors.redAccent : const Color(0xFF10B981))
+                                : Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          stages[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.inter(
+                            fontSize: 10.5,
+                            fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
+                            color: reached ? Colors.white : Colors.white54,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 6),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.schedule_rounded, size: 14, color: radarColor),
+                    const SizedBox(width: 6),
                     Text(
-                      stages[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      isExpanding
+                          ? 'Expanded radius active • ${_fallbackSecondsLeft}s'
+                          : 'Scanning $radiusText • ${_fallbackSecondsLeft}s',
                       style: GoogleFonts.inter(
-                        fontSize: 10.5,
-                        fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
-                        color: reached ? Colors.white : Colors.white54,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white70,
                       ),
                     ),
                   ],
                 ),
-              ),
-            );
-          }),
+                if (!isExpanding)
+                  MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () {
+                        HapticFeedback.mediumImpact();
+                        setState(() => _matchingState = MatchingState.expanding);
+                        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                          SnackBar(
+                            content: const Text('Expanded search radius to reach more pros nearby!'),
+                            backgroundColor: const Color(0xFF059669),
+                            behavior: SnackBarBehavior.floating,
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: radarColor.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: radarColor.withValues(alpha: 0.5)),
+                        ),
+                        child: Text(
+                          'Expand Search Now',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
       );
     }
