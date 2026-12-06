@@ -623,6 +623,10 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
 
                       const SizedBox(height: 16),
 
+                      _buildPayoutBreakdownAndShareCard(displayEarnings),
+
+                      const SizedBox(height: 16),
+
                       // ═══════════════════════════════════════════════════════
                       // ROW 3: STREAK & BONUS BANNER (Peach/Amber)
                       // ═══════════════════════════════════════════════════════
@@ -673,6 +677,137 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
               },
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPayoutBreakdownAndShareCard(double grossAmount) {
+    final platformFee = grossAmount * 0.10;
+    final netTakeHome = grossAmount - platformFee;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.receipt_long_rounded, color: Color(0xFF059669), size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Payout Breakdown ($_selectedFilter)',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    final summary =
+                        'Jugaad Partner Statement ($_selectedFilter)\n'
+                        'Gross: ₹${grossAmount.toStringAsFixed(0)} | '
+                        'Platform Fee (10%): ₹${platformFee.toStringAsFixed(0)} | '
+                        'Net Take-Home: ₹${netTakeHome.toStringAsFixed(0)} | '
+                        'Jobs: $_jobsToday';
+                    Clipboard.setData(ClipboardData(text: summary));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Earnings statement copied to clipboard!'),
+                        backgroundColor: Color(0xFF059669),
+                        behavior: SnackBarBehavior.floating,
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 14, color: Color(0xFF059669)),
+                  label: Text(
+                    'Copy Statement',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF059669),
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFFA7F3D0)),
+                    backgroundColor: const Color(0xFFECFDF5),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _buildBreakdownStat('Gross', '₹${grossAmount.toStringAsFixed(0)}', const Color(0xFF334155)),
+              const SizedBox(width: 8),
+              _buildBreakdownStat('Fee (10%)', '-₹${platformFee.toStringAsFixed(0)}', const Color(0xFFD97706)),
+              const SizedBox(width: 8),
+              _buildBreakdownStat('Net Take-Home', '₹${netTakeHome.toStringAsFixed(0)}', const Color(0xFF059669)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBreakdownStat(String label, String value, Color valueColor) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF64748B),
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: valueColor,
+              ),
+            ),
+          ],
         ),
       ),
     );
