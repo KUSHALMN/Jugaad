@@ -7,6 +7,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/theme/user_app_theme.dart';
 import '../../../../core/localization/app_localizations.dart';
@@ -33,6 +34,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
   bool _loadingLocation = false;
   bool _locationDenied = false;
   String _address = '';
+  String? _lastUsedAddress;
   final List<String> _photos = [];
 
   @override
@@ -47,8 +49,19 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
         _isInputFocused = _descFocusNode.hasFocus;
       });
     });
+    _loadLastUsedAddress();
     // Try fetching real location
     _fetchLocation();
+  }
+
+  Future<void> _loadLastUsedAddress() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString('last_booking_address');
+      if (mounted && saved != null && saved.trim().isNotEmpty) {
+        setState(() => _lastUsedAddress = saved.trim());
+      }
+    } catch (_) {}
   }
 
   @override
@@ -236,7 +249,11 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
     ref.read(postJobProvider.notifier).setDescription(desc);
     if (_address.trim().isNotEmpty) {
       final state = ref.read(postJobProvider);
-      ref.read(postJobProvider.notifier).setLocation(state.lat, state.lng, _address.trim());
+      final trimmedAddress = _address.trim();
+      ref.read(postJobProvider.notifier).setLocation(state.lat, state.lng, trimmedAddress);
+      SharedPreferences.getInstance()
+          .then((prefs) => prefs.setString('last_booking_address', trimmedAddress))
+          .catchError((_) => false);
     }
     context.push('/user/post-job/step3');
   }
@@ -672,14 +689,60 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                                   ),
                                 )
                               else
-                                Text(
-                                  _address.isEmpty ? "Tap Detect Location" : _address,
-                                  style: UserAppTheme.body(
-                                    size: 13,
-                                    color: UserAppTheme.textSecondary,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _address.isEmpty ? "Tap Detect Location" : _address,
+                                      style: UserAppTheme.body(
+                                        size: 13,
+                                        color: UserAppTheme.textSecondary,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    if (_lastUsedAddress != null &&
+                                        _lastUsedAddress!.isNotEmpty &&
+                                        _lastUsedAddress != _address) ...[
+                                      const SizedBox(height: 6),
+                                      MouseRegion(
+                                        cursor: SystemMouseCursors.click,
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() => _address = _lastUsedAddress!);
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFECFDF5),
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(color: const Color(0xFFA7F3D0)),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(Icons.history_rounded, size: 12, color: Color(0xFF059669)),
+                                                const SizedBox(width: 4),
+                                                Flexible(
+                                                  child: Text(
+                                                    'Use Last: $_lastUsedAddress',
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: GoogleFonts.plusJakartaSans(
+                                                      fontSize: 10.5,
+                                                      fontWeight: FontWeight.w700,
+                                                      color: const Color(0xFF047857),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                             ],
                           ),
@@ -837,6 +900,15 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            jobState.urgency == 'now' ? '⚡ 15-min Express SLA' : '📅 Scheduled Slot',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF059669),
                             ),
                           ),
                         ],
