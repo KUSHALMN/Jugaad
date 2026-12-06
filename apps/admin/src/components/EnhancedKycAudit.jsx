@@ -368,6 +368,27 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
     setTimeout(() => setActionNotice(null), 4000);
   };
 
+  React.useEffect(() => {
+    const onKeyDown = (e) => {
+      if (!selectedApp || isRejectModalOpen) return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const key = e.key?.toLowerCase();
+      if (key === 'a') {
+        e.preventDefault();
+        handleApprove();
+      } else if (key === 'w') {
+        e.preventDefault();
+        handleWhatsAppRequest();
+      } else if (key === 'r') {
+        e.preventDefault();
+        handleReject();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedApp, isRejectModalOpen]);
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Top Banner */}
@@ -650,27 +671,33 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
               <div className="pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
                 <button
                   onClick={handleWhatsAppRequest}
+                  title="Shortcut: W"
                   className="px-3.5 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold rounded-xl flex items-center space-x-1.5 transition-colors cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Request Re-upload via WhatsApp</span>
+                  <kbd className="ml-1 px-1.5 py-0.5 text-[10px] bg-white border border-zinc-200 rounded text-zinc-500">W</kbd>
                 </button>
 
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={handleReject}
+                    title="Shortcut: R"
                     className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-xl flex items-center space-x-1.5 transition-colors cursor-pointer"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     <span>Reject Application</span>
+                    <kbd className="ml-1 px-1.5 py-0.5 text-[10px] bg-white/80 border border-rose-200 rounded text-rose-600">R</kbd>
                   </button>
 
                   <button
                     onClick={handleApprove}
+                    title="Shortcut: A"
                     className="px-5 py-2.5 bg-gradient-to-r from-orange-500 to-emerald-600 hover:from-orange-400 hover:to-emerald-500 text-white text-xs font-bold rounded-xl flex items-center space-x-1.5 shadow-sm transition-all cursor-pointer"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Approve & Activate Fleet ID</span>
+                    <kbd className="ml-1 px-1.5 py-0.5 text-[10px] bg-white/20 border border-white/30 rounded text-white">A</kbd>
                   </button>
                 </div>
               </div>
