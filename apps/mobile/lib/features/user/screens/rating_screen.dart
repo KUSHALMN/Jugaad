@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/app_text_styles.dart';
 import 'package:jugaad_mvp/core/utils/jugaad_haptics.dart';
@@ -80,6 +81,15 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
 
     // Haptic on submit
     JugaadHaptics.success();
+
+    if (_isFavoritePro) {
+      SharedPreferences.getInstance().then((prefs) {
+        final list = prefs.getStringList('favorite_trusted_pros') ?? <String>[];
+        if (!list.contains(widget.workerName)) {
+          prefs.setStringList('favorite_trusted_pros', [...list, widget.workerName]);
+        }
+      }).catchError((_) {});
+    }
 
     if (MediaQuery.of(context).disableAnimations) {
       _submitController.value = 1.0;
