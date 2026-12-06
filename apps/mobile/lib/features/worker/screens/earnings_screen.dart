@@ -717,43 +717,46 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                   ),
                 ),
               ),
-              MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    final summary =
-                        'Jugaad Partner Statement ($_selectedFilter)\n'
-                        'Gross: ₹${grossAmount.toStringAsFixed(0)} | '
-                        'Platform Fee (10%): ₹${platformFee.toStringAsFixed(0)} | '
-                        'Net Take-Home: ₹${netTakeHome.toStringAsFixed(0)} | '
-                        'Jobs: $_jobsToday';
-                    Clipboard.setData(ClipboardData(text: summary));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Earnings statement copied to clipboard!'),
-                        backgroundColor: Color(0xFF059669),
-                        behavior: SnackBarBehavior.floating,
-                        duration: Duration(seconds: 2),
+              Tooltip(
+                message: 'Copy formatted payout statement',
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      final summary =
+                          'Jugaad Partner Statement ($_selectedFilter)\n'
+                          'Gross: ₹${grossAmount.toStringAsFixed(0)} | '
+                          'Platform Fee (10%): ₹${platformFee.toStringAsFixed(0)} | '
+                          'Net Take-Home: ₹${netTakeHome.toStringAsFixed(0)} | '
+                          'Jobs: $_jobsToday';
+                      Clipboard.setData(ClipboardData(text: summary));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Earnings statement copied to clipboard!'),
+                          backgroundColor: Color(0xFF059669),
+                          behavior: SnackBarBehavior.floating,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.copy_rounded, size: 14, color: Color(0xFF059669)),
+                    label: Text(
+                      'Copy Statement',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF059669),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.copy_rounded, size: 14, color: Color(0xFF059669)),
-                  label: Text(
-                    'Copy Statement',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF059669),
                     ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFA7F3D0)),
-                    backgroundColor: const Color(0xFFECFDF5),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Color(0xFFA7F3D0)),
+                      backgroundColor: const Color(0xFFECFDF5),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
                   ),
                 ),
               ),
