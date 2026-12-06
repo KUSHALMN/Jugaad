@@ -22,6 +22,7 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
 
   int _selectedRating = 0;
   bool _isSubmitted = false;
+  bool _isFavoritePro = false;
   final Set<String> _selectedCompliments = {};
   int? _selectedTip;
 
@@ -321,7 +322,80 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
                         }).toList(),
                       ),
 
-                      const SizedBox(height: 32),
+                      if (_selectedRating == 5) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFFEF3C7), Color(0xFFFFEDD5)],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.45)),
+                          ),
+                          child: const Text(
+                            '✨ Awesome! 5-Star Jugaad Service',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFFB45309),
+                            ),
+                          ),
+                        ).animate().scale(begin: const Offset(0.85, 0.85), duration: 240.ms).fadeIn(),
+                      ],
+
+                      const SizedBox(height: 14),
+                      // 1-Tap Save as Trusted Pro Toggle
+                      MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: _isSubmitted
+                              ? null
+                              : () {
+                                  JugaadHaptics.selection();
+                                  setState(() => _isFavoritePro = !_isFavoritePro);
+                                },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                            decoration: BoxDecoration(
+                              color: _isFavoritePro ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: _isFavoritePro ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
+                                width: _isFavoritePro ? 1.4 : 1.0,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _isFavoritePro ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                  size: 16,
+                                  color: _isFavoritePro ? const Color(0xFF059669) : const Color(0xFF64748B),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    _isFavoritePro
+                                        ? '${widget.workerName} saved to Trusted Pros'
+                                        : 'Save ${widget.workerName} as Trusted Pro',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: _isFavoritePro ? const Color(0xFF047857) : const Color(0xFF475569),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
 
                       AnimatedSwitcher(
                         duration: 400.ms,
