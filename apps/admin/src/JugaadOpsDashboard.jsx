@@ -2111,14 +2111,26 @@ export default function JugaadOpsDashboard() {
                                 ₹{parseFloat(job.amount || 0).toLocaleString()}
                               </td>
                               <td className="py-4 px-5">
-                                <span className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${
-                                  job.status === 'completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100/85' :
-                                  job.status === 'running' || job.status === 'accepted' ? 'bg-orange-50 text-orange-700 border-orange-100/85' :
-                                  job.status === 'pending' || job.status === 'open' ? 'bg-amber-50 text-amber-700 border-amber-100/85' :
-                                  'bg-zinc-100 text-zinc-700 border-zinc-200'
-                                }`}>
-                                  {job.status}
-                                </span>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${
+                                    job.status === 'completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100/85' :
+                                    job.status === 'running' || job.status === 'accepted' ? 'bg-orange-50 text-orange-700 border-orange-100/85' :
+                                    job.status === 'pending' || job.status === 'open' || job.status === 'searching' ? 'bg-amber-50 text-amber-700 border-amber-100/85' :
+                                    'bg-zinc-100 text-zinc-700 border-zinc-200'
+                                  }`}>
+                                    {job.status}
+                                  </span>
+                                  {(job.status === 'pending' || job.status === 'open' || job.status === 'searching') &&
+                                    job.created_at &&
+                                    Date.now() - new Date(job.created_at).getTime() > 60000 && (
+                                      <span
+                                        title="Dispatch waiting more than 60 seconds"
+                                        className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold animate-pulse"
+                                      >
+                                        SLA &gt; 60s
+                                      </span>
+                                    )}
+                                </div>
                               </td>
                               <td className="py-4 px-5 text-xs text-zinc-400">
                                 {job.created_at ? new Date(job.created_at).toLocaleDateString() : 'N/A'}
