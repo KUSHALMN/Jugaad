@@ -1791,6 +1791,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _buildVernacularPresetsBar() {
     final workerPresets = [
+      {'label': '🛵 On my way', 'dur': 3, 'isText': true},
+      {'label': '🚪 Reached gate', 'dur': 3, 'isText': true},
+      {'label': '⏱️ Need 10 mins', 'dur': 3, 'isText': true},
       {'label': '🚪 Gate pe hoon / ಗೇಟ್ ಬಳಿ ಇದ್ದೇನೆ', 'dur': 4, 'isText': true},
       {'label': '📞 Intercom pe call kijiye please', 'dur': 4, 'isText': true},
       {'label': '🚦 Traffic mein phasa hoon (2-3 mins)', 'dur': 4, 'isText': true},
@@ -1800,8 +1803,11 @@ class _ChatScreenState extends State<ChatScreen> {
     ];
 
     final userPresets = [
+      {'label': '🏢 At main gate', 'dur': 3, 'isText': true},
+      {'label': '🔔 Please ring bell', 'dur': 3, 'isText': true},
+      {'label': '📞 Call when outside', 'dur': 3, 'isText': true},
       {'label': '🔔 Doorbell not working, please knock', 'dur': 4, 'isText': true},
-      {'label': '🏢 Gate pass approved, Flat 302', 'dur': 4, 'isText': true},
+      {'label': '🏢 Gate pass approved', 'dur': 4, 'isText': true},
       {'label': '⏱️ Please wait 2 mins in lobby', 'dur': 3, 'isText': true},
       {'label': '💧 Main valve balcony ke paas hai', 'dur': 4, 'isText': true},
       {'label': 'ದಯವಿಟ್ಟು ಬೆಲ್ ಒತ್ತಿ, ಮನೆಯಲ್ಲಿದ್ದೇನೆ', 'dur': 4, 'isText': true},
@@ -1831,7 +1837,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 const Icon(Icons.mic_rounded, size: 14, color: AppColors.primary),
                 const SizedBox(width: 4),
                 Text(
-                  '1-Tap Voice:',
+                  'Quick:',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -1843,23 +1849,25 @@ class _ChatScreenState extends State<ChatScreen> {
           }
           final p = presets[index - 1];
           return Center(
-            child: InkWell(
-              onTap: () {
-                if (p['isText'] == true) {
-                  _messageController.text = p['label'] as String;
-                  _sendMessage();
-                } else {
-                  _sendVernacularVoicePreset(p['label'] as String, p['dur'] as int);
-                }
-              },
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFBFDBFE)),
-                ),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: InkWell(
+                onTap: () {
+                  if (p['isText'] == true) {
+                    _messageController.text = p['label'] as String;
+                    _sendMessage();
+                  } else {
+                    _sendVernacularVoicePreset(p['label'] as String, p['dur'] as int);
+                  }
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1890,6 +1898,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   ],
                 ),
               ),
+            ),
             ),
           );
         },
