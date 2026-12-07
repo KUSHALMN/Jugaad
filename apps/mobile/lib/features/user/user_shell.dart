@@ -196,8 +196,16 @@ class _DesktopUserNavBar extends ConsumerWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.flash_on_rounded, color: Color(0xFF10B981), size: 16),
-                                const SizedBox(width: 4),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Image.asset(
+                                    'assets/images/app_icon.png',
+                                    width: 22,
+                                    height: 22,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
                                 Text(
                                   'JUGAAD',
                                   style: GoogleFonts.plusJakartaSans(
