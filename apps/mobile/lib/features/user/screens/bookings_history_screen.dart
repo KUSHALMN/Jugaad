@@ -128,9 +128,29 @@ class BookingsHistoryScreen extends StatelessWidget {
     }
   }
 
+  String _safeUid() {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Stream<List<Map<String, dynamic>>> _safeJobsStream(String uid) {
+    try {
+      if (uid.isEmpty) return Stream.value([]);
+      return SupabaseConfig.client
+          .from('jobs')
+          .stream(primaryKey: ['id'])
+          .eq('employer_id', uid);
+    } catch (_) {
+      return Stream.value([]);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final uid = _safeUid();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -155,10 +175,7 @@ class BookingsHistoryScreen extends StatelessWidget {
         ),
       ),
       body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: SupabaseConfig.client
-            .from('jobs')
-            .stream(primaryKey: ['id'])
-            .eq('employer_id', uid),
+        stream: _safeJobsStream(uid),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
@@ -302,7 +319,9 @@ class BookingsHistoryScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          TweenAnimationBuilder<double>(
+          Tooltip(
+            message: 'Spending breakdown by service category',
+            child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: 1.0),
             duration: const Duration(milliseconds: 700),
             curve: Curves.easeOutCubic,
@@ -331,6 +350,7 @@ class BookingsHistoryScreen extends StatelessWidget {
                 ),
               ),
             ),
+          ),
           ),
           const SizedBox(width: 16),
           Expanded(
