@@ -187,36 +187,48 @@ class _DesktopUserNavBar extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(6),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 30,
+                                height: 30,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(9),
+                                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
                                   child: Image.asset(
                                     'assets/images/jugaad_app_logo.png',
-                                    width: 22,
-                                    height: 22,
+                                    width: 30,
+                                    height: 30,
                                     fit: BoxFit.cover,
                                   ),
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'JUGAAD',
+                              ),
+                              const SizedBox(width: 8),
+                              RichText(
+                                text: TextSpan(
                                   style: GoogleFonts.plusJakartaSans(
-                                    color: Colors.white,
+                                    fontSize: 18,
                                     fontWeight: FontWeight.w800,
-                                    fontSize: 14,
-                                    letterSpacing: 0.4,
+                                    letterSpacing: -0.5,
                                   ),
+                                  children: const [
+                                    TextSpan(text: 'Jugaad', style: TextStyle(color: Color(0xFF0F172A))),
+                                    TextSpan(text: '.', style: TextStyle(color: Color(0xFF059669))),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                           if (!isUltraCompact) ...[
                             const SizedBox(width: 10),
