@@ -774,7 +774,9 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
           ),
           const SizedBox(height: 12),
           // Animated proportional 90% Take-Home vs 10% Platform Fee split bar
-          TweenAnimationBuilder<double>(
+          Tooltip(
+            message: '90% Partner Take-Home / 10% Platform Fee',
+            child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: 1.0),
             duration: const Duration(milliseconds: 700),
             curve: Curves.easeOutCubic,
@@ -834,6 +836,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                 ],
               );
             },
+          ),
           ),
         ],
       ),
