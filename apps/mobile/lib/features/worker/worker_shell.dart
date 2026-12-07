@@ -181,7 +181,7 @@ class _DesktopWorkerNavBar extends ConsumerWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: Image.asset(
-                        'assets/images/app_icon.png',
+                        'assets/images/jugaad_app_logo.png',
                         width: 36,
                         height: 36,
                         fit: BoxFit.cover,

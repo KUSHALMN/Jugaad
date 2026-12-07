@@ -597,7 +597,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8.5),
                 child: Image.asset(
-                  'assets/images/app_icon.png',
+                  'assets/images/jugaad_app_logo.png',
                   width: 34,
                   height: 34,
                   fit: BoxFit.cover,

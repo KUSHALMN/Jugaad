@@ -36,6 +36,13 @@
   <meta name="google-signin-client_id" content="745766971944-p6e287vftbuha15938lrcnis87eoaq46.apps.googleusercontent.com">
 </head>
 <body>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        for (var r of regs) { r.unregister(); }
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

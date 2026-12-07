@@ -199,7 +199,7 @@ class _DesktopUserNavBar extends ConsumerWidget {
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(6),
                                   child: Image.asset(
-                                    'assets/images/app_icon.png',
+                                    'assets/images/jugaad_app_logo.png',
                                     width: 22,
                                     height: 22,
                                     fit: BoxFit.cover,
