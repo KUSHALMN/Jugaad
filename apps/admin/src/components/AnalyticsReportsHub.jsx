@@ -500,6 +500,49 @@ export default function AnalyticsReportsHub({ session, onExportTrigger }) {
             const activeSeg = hoveredCatIdx != null ? segs[hoveredCatIdx] : null;
 
             return (
+              <div className="space-y-4">
+                {/* Animated Horizontal Stacked Category Mix Bar */}
+                <div className="space-y-1.5">
+                  <div className="h-3.5 w-full rounded-full bg-zinc-100 overflow-hidden flex gap-0.5 p-0.5 border border-zinc-200/80">
+                    {segs.map((s) => {
+                      const isHov = hoveredCatIdx === s.idx;
+                      return (
+                        <div
+                          key={s.idx}
+                          title={`${s.cat.name.replace(/_/g, ' ')}: ${s.percent}% (${s.cat.count} jobs)`}
+                          onMouseEnter={() => setHoveredCatIdx(s.idx)}
+                          onMouseLeave={() => setHoveredCatIdx(null)}
+                          style={{
+                            width: `${Math.max(4, s.percent)}%`,
+                            backgroundColor: s.color,
+                          }}
+                          className={`h-full rounded-full transition-all duration-300 cursor-pointer ${
+                            hoveredCatIdx != null && !isHov ? 'opacity-40' : 'opacity-100'
+                          } ${isHov ? 'scale-y-110 shadow-sm' : ''}`}
+                        />
+                      );
+                    })}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {segs.map((s) => (
+                      <span
+                        key={s.idx}
+                        onMouseEnter={() => setHoveredCatIdx(s.idx)}
+                        onMouseLeave={() => setHoveredCatIdx(null)}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer transition-colors ${
+                          hoveredCatIdx === s.idx
+                            ? 'bg-zinc-900 text-white border-zinc-900'
+                            : 'bg-zinc-50 text-zinc-600 border-zinc-200'
+                        }`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: s.color }} />
+                        <span className="capitalize">{s.cat.name.replace(/_/g, ' ')}</span>
+                        <span className="font-mono">{s.percent}%</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
               <div className="flex flex-col sm:flex-row items-center gap-6">
                 <div className="relative w-36 h-36 shrink-0">
                   <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
@@ -560,6 +603,7 @@ export default function AnalyticsReportsHub({ session, onExportTrigger }) {
                     </div>
                   ))}
                 </div>
+              </div>
               </div>
             );
           })()}
