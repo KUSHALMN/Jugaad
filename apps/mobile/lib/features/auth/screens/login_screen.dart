@@ -544,9 +544,11 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
           borderRadius: BorderRadius.circular(14.0),
           onTap: () {
             HapticFeedback.lightImpact();
@@ -567,6 +569,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -577,16 +580,29 @@ class _LoginScreenState extends State<LoginScreen> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Map pin emblem
             Container(
-              width: 30,
-              height: 30,
-              decoration: const BoxDecoration(
-                color: Color(0xFF0D7844),
-                shape: BoxShape.circle,
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35), width: 1.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFF97316).withValues(alpha: 0.16),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-              alignment: Alignment.center,
-              child: const Icon(Icons.person_pin_circle_rounded, color: Colors.white, size: 18),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8.5),
+                child: Image.asset(
+                  'assets/images/app_icon.png',
+                  width: 34,
+                  height: 34,
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
             const SizedBox(width: 7.0),
             RichText(

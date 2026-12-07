@@ -5,7 +5,6 @@ import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/app_text_styles.dart';
-import 'package:jugaad_mvp/shared/widgets/jugaad_card.dart';
 
 class SavedAddressesScreen extends StatefulWidget {
   const SavedAddressesScreen({super.key});
@@ -341,69 +340,133 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               final city = addr['city'] as String? ?? 'Mysuru';
               final pincode = addr['pincode'] as String? ?? '';
 
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12.0),
-                child: JugaadCard(
-                  borderRadius: 16.0,
-                  padding: const EdgeInsets.all(16.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+              final lowerLabel = label.toLowerCase();
+              final IconData typeIcon = lowerLabel.contains('home')
+                  ? Icons.home_rounded
+                  : (lowerLabel.contains('work') || lowerLabel.contains('office')
+                      ? Icons.work_rounded
+                      : Icons.location_on_rounded);
+              final Color typeColor = lowerLabel.contains('home')
+                  ? const Color(0xFF059669)
+                  : (lowerLabel.contains('work') || lowerLabel.contains('office')
+                      ? const Color(0xFF2563EB)
+                      : const Color(0xFFD97706));
+              final Color typeBg = lowerLabel.contains('home')
+                  ? const Color(0xFFECFDF5)
+                  : (lowerLabel.contains('work') || lowerLabel.contains('office')
+                      ? const Color(0xFFEFF6FF)
+                      : const Color(0xFFFFFBEB));
+
+              bool isHovered = false;
+              return StatefulBuilder(
+                builder: (context, setHover) {
+                  return MouseRegion(
+                    onEnter: (_) => setHover(() => isHovered = true),
+                    onExit: (_) => setHover(() => isHovered = false),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      margin: const EdgeInsets.only(bottom: 12.0),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16.0),
+                        border: Border.all(
+                          color: isDefault
+                              ? const Color(0xFF10B981)
+                              : (isHovered ? const Color(0xFFCBD5E1) : const Color(0xFFE2E8F0)),
+                          width: isDefault ? 1.5 : 1.0,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF0F172A).withValues(alpha: isHovered ? 0.06 : 0.025),
+                            blurRadius: isHovered ? 14 : 8,
+                            offset: Offset(0, isHovered ? 4 : 2),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: typeBg,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(typeIcon, color: typeColor, size: 20),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  label,
-                                  style: AppTextStyles.bodyLarge(color: AppColors.textPrimary, weight: FontWeight.bold),
-                                ),
-                                if (isDefault) ...[
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.success.withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(6),
+                                Row(
+                                  children: [
+                                    Text(
+                                      label,
+                                      style: AppTextStyles.bodyLarge(color: AppColors.textPrimary, weight: FontWeight.bold),
                                     ),
-                                    child: Text(
-                                      'DEFAULT',
-                                      style: AppTextStyles.bodySmall(color: AppColors.success, weight: FontWeight.bold).copyWith(fontSize: 8),
+                                    if (isDefault) ...[
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.success.withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          'DEFAULT',
+                                          style: AppTextStyles.bodySmall(color: AppColors.success, weight: FontWeight.bold).copyWith(fontSize: 9),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  '$houseNo, $area',
+                                  style: AppTextStyles.bodyMedium(color: AppColors.textPrimary),
+                                ),
+                                Text(
+                                  '$city - $pincode',
+                                  style: AppTextStyles.bodySmall(color: AppColors.textSecondary),
+                                ),
+                                if (!isDefault) ...[
+                                  const SizedBox(height: 10),
+                                  MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: InkWell(
+                                      onTap: () => _setDefaultAddress(index),
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFECFDF5),
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                                        ),
+                                        child: Text(
+                                          'Set as Default',
+                                          style: AppTextStyles.bodySmall(color: AppColors.kUserPrimary, weight: FontWeight.bold),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
                               ],
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '$houseNo, $area',
-                              style: AppTextStyles.bodyMedium(color: AppColors.textPrimary),
-                            ),
-                            Text(
-                              '$city - $pincode',
-                              style: AppTextStyles.bodySmall(color: AppColors.textSecondary),
-                            ),
-                            if (!isDefault) ...[
-                              const SizedBox(height: 12),
-                              InkWell(
-                                onTap: () => _setDefaultAddress(index),
-                                child: Text(
-                                  'Set as Default',
-                                  style: AppTextStyles.bodySmall(color: AppColors.kUserPrimary, weight: FontWeight.bold),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 8),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline_rounded, color: AppColors.danger, size: 20),
+                            onPressed: () => _deleteAddress(addr),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded, color: AppColors.danger, size: 20),
-                        onPressed: () => _deleteAddress(addr),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               );
             },
           );

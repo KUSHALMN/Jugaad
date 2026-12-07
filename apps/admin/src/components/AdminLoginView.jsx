@@ -93,8 +93,16 @@ export default function AdminLoginView({
       <div className="w-full lg:w-[40%] flex flex-col justify-center px-6 sm:px-16 lg:px-20 bg-zinc-950/80 backdrop-blur-md relative z-20">
         <div className="w-full max-w-md mx-auto">
           <div className="mb-10 text-left">
-            <div className="inline-flex p-3.5 bg-gradient-to-br from-orange-500/20 to-emerald-500/20 border border-orange-500/30 rounded-2xl text-orange-400 mb-6 shadow-[0_4px_20px_rgba(249,115,22,0.15)]">
-              <Shield className="w-6 h-6 animate-pulse" />
+            <div className="inline-flex items-center gap-3 mb-6">
+              <img
+                src="/jugaad_logo.png"
+                alt="Jugaad Logo"
+                className="w-12 h-12 rounded-2xl border border-orange-500/35 shadow-[0_4px_20px_rgba(249,115,22,0.2)] object-cover"
+              />
+              <div>
+                <span className="text-xs font-mono uppercase tracking-widest text-emerald-400">Jugaad Ops</span>
+                <p className="text-xs text-zinc-500">Command Center</p>
+              </div>
             </div>
             <h2 className="text-3xl font-bold text-white tracking-tight mb-2.5">Console Authorization</h2>
             <p className="text-sm text-zinc-400 font-normal">Sign in to control platform parameters and operations.</p>

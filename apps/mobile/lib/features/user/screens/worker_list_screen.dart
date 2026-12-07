@@ -29,6 +29,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
   final Map<String, Map<String, dynamic>> _userCache = {};
   StreamSubscription? _workersSubscription;
   String _selectedCategory = 'All';
+  String _quickSortMode = 'All';
   String _selectedCity = 'Mysuru';
   final List<String> _cities = ['Mysuru', 'Bengaluru', 'All Cities'];
   final List<String> _categories = [
@@ -392,7 +393,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
     }
 
     if (_searchQuery.trim().isEmpty) {
-      _filteredWorkersCache = categoryFiltered;
+      _filteredWorkersCache = _applyQuickFilter(categoryFiltered);
       _isAreaBusyFallback = false;
       return;
     }
@@ -725,8 +726,54 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                 },
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
 
+            // 1-Tap Quick-Filter Strip (Top Rated / Instant 15m / Lowest Price)
+            SizedBox(
+              height: 34,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                children: ['All', 'Top Rated 4.8★+', 'Instant 15m', 'Lowest Price'].map((mode) {
+                  final selected = _quickSortMode == mode;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() {
+                            _quickSortMode = mode;
+                            _updateFilteredWorkers();
+                          });
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: selected ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: selected ? const Color(0xFF0F172A) : const Color(0xFFE2E8F0),
+                            ),
+                          ),
+                          child: Text(
+                            mode,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: selected ? Colors.white : const Color(0xFF475569),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 8),
             if (_isAreaBusyFallback && !_isLoading)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -790,12 +837,35 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                           itemBuilder: (context, index) {
                             final worker = _filteredWorkersCache[index];
                             final phone = (worker['phone'] ?? _userCache[worker['id']]?['phone'] ?? '').toString();
-                            return _WorkerCard(
-                              key: ValueKey(worker['id']),
-                              worker: worker,
-                              userData: _userCache[worker['id']] ?? {},
-                              onTap: () => _showWorkerDetailsBottomSheet(worker),
-                              onCall: () => _makeCall(phone),
+                            bool isHovered = false;
+                            return StatefulBuilder(
+                              builder: (context, setHover) => MouseRegion(
+                                cursor: SystemMouseCursors.click,
+                                onEnter: (_) => setHover(() => isHovered = true),
+                                onExit: (_) => setHover(() => isHovered = false),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 160),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: isHovered
+                                        ? [
+                                            BoxShadow(
+                                              color: const Color(0xFF059669).withValues(alpha: 0.14),
+                                              blurRadius: 16,
+                                              offset: const Offset(0, 6),
+                                            ),
+                                          ]
+                                        : null,
+                                  ),
+                                  child: _WorkerCard(
+                                    key: ValueKey(worker['id']),
+                                    worker: worker,
+                                    userData: _userCache[worker['id']] ?? {},
+                                    onTap: () => _showWorkerDetailsBottomSheet(worker),
+                                    onCall: () => _makeCall(phone),
+                                  ),
+                                ),
+                              ),
                             );
                           },
                         ),
@@ -804,6 +874,21 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
         ),
       ),
     );
+  }
+
+  List<Map<String, dynamic>> _applyQuickFilter(List<Map<String, dynamic>> input) {
+    final list = List<Map<String, dynamic>>.from(input);
+    if (_quickSortMode == 'Top Rated 4.8★+') {
+      final filtered = list.where((w) => ((w['rating'] as num?)?.toDouble() ?? 4.5) >= 4.8).toList();
+      filtered.sort((a, b) => ((b['rating'] as num?)?.toDouble() ?? 0).compareTo((a['rating'] as num?)?.toDouble() ?? 0));
+      return filtered.isNotEmpty ? filtered : list;
+    }
+    if (_quickSortMode == 'Instant 15m') {
+      list.sort((a, b) => ((a['eta_mins'] as num?)?.toInt() ?? 15).compareTo((b['eta_mins'] as num?)?.toInt() ?? 15));
+    } else if (_quickSortMode == 'Lowest Price') {
+      list.sort((a, b) => ((a['hourly_rate'] as num?)?.toDouble() ?? 349).compareTo((b['hourly_rate'] as num?)?.toDouble() ?? 349));
+    }
+    return list;
   }
 
   Widget _buildHeaderKpiPill({
