@@ -1905,43 +1905,105 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
 
   /// Compact Today's Shift Summary Header Pills (Mint, Sky, Amber)
   Widget _buildTodaysShiftKpiRow() {
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: _todayEarnings),
-            duration: const Duration(milliseconds: 800),
-            curve: Curves.easeOutCubic,
-            builder: (context, animatedEarnings, _) => _buildShiftKpiPill(
-              icon: Icons.account_balance_wallet_rounded,
-              iconColor: const Color(0xFF059669),
-              bgColor: const Color(0xFFECFDF5),
-              borderColor: const Color(0xFFA7F3D0),
-              value: '₹${animatedEarnings.toInt()}',
-              label: "Today's Earnings",
+        Row(
+          children: [
+            Expanded(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: _todayEarnings),
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeOutCubic,
+                builder: (context, animatedEarnings, _) => _buildShiftKpiPill(
+                  icon: Icons.account_balance_wallet_rounded,
+                  iconColor: const Color(0xFF059669),
+                  bgColor: const Color(0xFFECFDF5),
+                  borderColor: const Color(0xFFA7F3D0),
+                  value: '₹${animatedEarnings.toInt()}',
+                  label: "Today's Earnings",
+                ),
+              ),
             ),
-          ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildShiftKpiPill(
+                icon: Icons.schedule_rounded,
+                iconColor: const Color(0xFF059669),
+                bgColor: const Color(0xFFECFDF5),
+                borderColor: const Color(0xFFBFDBFE),
+                value: _isOnline ? '4h 20m' : 'Paused',
+                label: 'Active Hours',
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildShiftKpiPill(
+                icon: Icons.verified_rounded,
+                iconColor: const Color(0xFFD97706),
+                bgColor: const Color(0xFFFFFBEB),
+                borderColor: const Color(0xFFFDE68A),
+                value: '98%',
+                label: 'Acceptance',
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _buildShiftKpiPill(
-            icon: Icons.schedule_rounded,
-            iconColor: const Color(0xFF059669),
-            bgColor: const Color(0xFFECFDF5),
-            borderColor: const Color(0xFFBFDBFE),
-            value: _isOnline ? '4h 20m' : 'Paused',
-            label: 'Active Hours',
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _buildShiftKpiPill(
-            icon: Icons.verified_rounded,
-            iconColor: const Color(0xFFD97706),
-            bgColor: const Color(0xFFFFFBEB),
-            borderColor: const Color(0xFFFDE68A),
-            value: '98%',
-            label: 'Acceptance',
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hourly Shift Pace',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF0F172A),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _isOnline
+                          ? '₹${(_todayEarnings > 0 ? (_todayEarnings / 4.3).round() : 320)}/hr avg • Peak window active'
+                          : 'Go online to resume hourly pace',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF059669),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.0, end: 1.0),
+                duration: const Duration(milliseconds: 750),
+                curve: Curves.easeOutCubic,
+                builder: (context, progress, _) => SizedBox(
+                  width: 96,
+                  height: 30,
+                  child: CustomPaint(
+                    painter: _ShiftPaceSparklinePainter(
+                      progress: progress,
+                      isOnline: _isOnline,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -3847,6 +3909,56 @@ class _ConfettiParticle {
     required this.rotation,
     required this.rotationSpeed,
   });
+}
+
+class _ShiftPaceSparklinePainter extends CustomPainter {
+  final double progress;
+  final bool isOnline;
+
+  _ShiftPaceSparklinePainter({required this.progress, required this.isOnline});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const samples = [0.22, 0.45, 0.36, 0.68, 0.58, 0.85, 0.94];
+    final lineColor = isOnline ? const Color(0xFF059669) : const Color(0xFF94A3B8);
+    final points = <Offset>[];
+    final maxIdx = ((samples.length - 1) * progress).clamp(0.0, samples.length - 1.0);
+
+    for (int i = 0; i <= maxIdx.floor(); i++) {
+      final x = (i / (samples.length - 1)) * size.width;
+      final y = size.height - (samples[i] * (size.height - 6)) - 3;
+      points.add(Offset(x, y));
+    }
+
+    if (points.length < 2) return;
+
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (int i = 1; i < points.length; i++) {
+      path.lineTo(points[i].dx, points[i].dy);
+    }
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = lineColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    final last = points.last;
+    canvas.drawCircle(
+      last,
+      5.5,
+      Paint()..color = lineColor.withValues(alpha: 0.22),
+    );
+    canvas.drawCircle(last, 3.0, Paint()..color = lineColor);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShiftPaceSparklinePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.isOnline != isOnline;
 }
 
 class _ConfettiPainter extends CustomPainter {
