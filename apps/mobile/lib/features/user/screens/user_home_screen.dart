@@ -1736,7 +1736,9 @@ class _LiveNearbyProsRadarPill extends ConsumerWidget {
 
     return Align(
       alignment: Alignment.centerLeft,
-      child: MouseRegion(
+      child: Tooltip(
+        message: 'Tap to browse available technicians nearby',
+        child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: InkWell(
           onTap: () {
@@ -1788,6 +1790,7 @@ class _LiveNearbyProsRadarPill extends ConsumerWidget {
             ),
           ),
         ),
+      ),
       ),
     ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.1, end: 0);
   }
