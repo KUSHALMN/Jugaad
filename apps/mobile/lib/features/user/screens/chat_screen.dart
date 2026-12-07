@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/services/auth_service.dart';
@@ -953,10 +954,9 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildLoadingView() {
-    return const Center(
-      child: CircularProgressIndicator(
-        valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-      ),
+    return const Padding(
+      padding: EdgeInsets.all(16.0),
+      child: ShimmerList(itemCount: 6),
     );
   }
 

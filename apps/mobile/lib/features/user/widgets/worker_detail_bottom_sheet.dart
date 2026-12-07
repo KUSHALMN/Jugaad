@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 
 class WorkerDetailBottomSheet extends StatefulWidget {
   final String workerId;
@@ -93,10 +94,8 @@ class _WorkerDetailBottomSheetState extends State<WorkerDetailBottomSheet> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Padding(
-              padding: EdgeInsets.all(40.0),
-              child: Center(
-                child: CircularProgressIndicator(color: AppColors.kUserPrimary),
-              ),
+              padding: EdgeInsets.all(20.0),
+              child: ShimmerList(itemCount: 3),
             );
           }
 

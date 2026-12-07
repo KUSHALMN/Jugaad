@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/config/supabase_config.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -1362,10 +1363,10 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                             const SizedBox(height: 12),
 
                             if (reviewsLoading)
-                              const Center(child: Padding(
-                                padding: EdgeInsets.all(16.0),
-                                child: CircularProgressIndicator(),
-                              ))
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 8.0),
+                                child: ShimmerList(itemCount: 2),
+                              )
                             else if (reviews.isEmpty)
                               Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 16.0),

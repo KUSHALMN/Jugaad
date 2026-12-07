@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -271,9 +272,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
                 borderRadius: BorderRadius.circular(12),
                 child: CachedNetworkImage(
                   imageUrl: docUrl,
-                  placeholder: (context, url) => const SizedBox(
+                  placeholder: (context, url) => const ShimmerCard(
                     height: 200,
-                    child: Center(child: CircularProgressIndicator()),
+                    borderRadius: 12,
+                    margin: EdgeInsets.zero,
                   ),
                   errorWidget: (context, url, error) => const SizedBox(
                     height: 150,
@@ -323,7 +325,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Padding(
+              padding: EdgeInsets.all(16.0),
+              child: ShimmerList(itemCount: 5),
+            )
           : _errorMessage != null
               ? Center(
                   child: Padding(

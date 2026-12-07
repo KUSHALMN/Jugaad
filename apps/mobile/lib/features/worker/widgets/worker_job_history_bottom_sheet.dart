@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 
 class WorkerJobHistoryBottomSheet extends StatefulWidget {
   const WorkerJobHistoryBottomSheet({super.key});
@@ -90,8 +91,9 @@ class _WorkerJobHistoryBottomSheetState extends State<WorkerJobHistoryBottomShee
               future: _historyFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.kWorkerPrimary),
+                  return const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: ShimmerList(itemCount: 4),
                   );
                 }
 

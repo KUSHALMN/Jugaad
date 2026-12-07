@@ -11,6 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/features/user/screens/user_home_screen.dart';
 import 'package:jugaad_mvp/core/theme/user_app_theme.dart';
 import 'package:jugaad_mvp/core/localization/app_localizations.dart';
+import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:jugaad_mvp/core/utils/jugaad_haptics.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
 import 'package:jugaad_mvp/core/services/device_context_service.dart';
@@ -1953,8 +1954,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
     if (_jobData == null) {
       return const Scaffold(
         backgroundColor: UserAppTheme.background,
-        body: Center(
-          child: CircularProgressIndicator(color: UserAppTheme.primaryColor),
+        body: SafeArea(
+          child: ShimmerPageSkeleton(listCount: 4),
         ),
       );
     }

@@ -309,3 +309,24 @@ class ShimmerCategoryGrid extends StatelessWidget {
     );
   }
 }
+
+/// Full-page skeleton shimmer loader for screens with header + hero card + list items
+class ShimmerPageSkeleton extends StatelessWidget {
+  final int listCount;
+  const ShimmerPageSkeleton({super.key, this.listCount = 4});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const ShimmerCard(height: 112, borderRadius: 20, margin: EdgeInsets.only(bottom: 16)),
+          ShimmerList(itemCount: listCount),
+        ],
+      ),
+    );
+  }
+}
