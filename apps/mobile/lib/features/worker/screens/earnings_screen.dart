@@ -772,6 +772,69 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
               _buildBreakdownStat('Net Take-Home', '₹${netTakeHome.toStringAsFixed(0)}', const Color(0xFF059669)),
             ],
           ),
+          const SizedBox(height: 12),
+          // Animated proportional 90% Take-Home vs 10% Platform Fee split bar
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.0, end: 1.0),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.easeOutCubic,
+            builder: (context, t, _) {
+              final takeHomeFlex = ((90 * t).round()).clamp(1, 90);
+              final feeFlex = ((10 * t).round()).clamp(1, 10);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      height: 8,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: takeHomeFlex,
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [Color(0xFF059669), Color(0xFF34D399)],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          Expanded(
+                            flex: feeFlex,
+                            child: Container(color: const Color(0xFFF59E0B)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '90% Partner Take-Home',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF059669),
+                        ),
+                      ),
+                      Text(
+                        '10% Platform Fee',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFFD97706),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
@@ -1834,11 +1897,29 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                     color: const Color(0xFF64748B),
                   ),
                 ),
+                const SizedBox(height: 7),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.0, end: 0.75),
+                  duration: const Duration(milliseconds: 650),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, progress, _) => ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 5,
+                      backgroundColor: const Color(0xFFFED7AA),
+                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFEA580C)),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
+          const SizedBox(width: 12),
           // Sparkle rays and Orange Bonus Pill Button
-          InkWell(
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: InkWell(
             onTap: _showStreakBonusDialog,
             borderRadius: BorderRadius.circular(20),
             child: Container(
@@ -1870,6 +1951,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                 ],
               ),
             ),
+          ),
           ),
         ],
       ),
