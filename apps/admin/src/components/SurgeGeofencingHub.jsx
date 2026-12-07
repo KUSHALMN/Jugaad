@@ -404,6 +404,43 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
             </div>
           </div>
 
+          {/* Live Zone Demand Pressure Bars */}
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+              <span>Live Zone Pressure</span>
+              <span className="inline-flex items-center gap-1 text-emerald-600">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                LIVE
+              </span>
+            </div>
+            {zones.slice(0, 4).map((z) => {
+              const pressure = Math.min(100, Math.round((z.unfulfilledSearches / Math.max(1, z.activeWorkers * 2)) * 100));
+              return (
+                <div
+                  key={z.id}
+                  onClick={() => setSelectedZoneId(z.id)}
+                  title={`${z.name}: ${pressure}% load (${z.multiplier}x)`}
+                  className="space-y-1 cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-zinc-700 group-hover:text-zinc-950 truncate pr-2">{z.name}</span>
+                    <span className={`font-mono font-bold ${z.multiplier >= 1.5 ? 'text-rose-600' : z.multiplier >= 1.25 ? 'text-amber-600' : 'text-emerald-700'}`}>
+                      {z.multiplier}x
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-zinc-100 overflow-hidden">
+                    <div
+                      style={{ width: `${Math.max(10, pressure)}%` }}
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        z.multiplier >= 1.5 ? 'bg-rose-500' : z.multiplier >= 1.25 ? 'bg-amber-500' : 'bg-emerald-500'
+                      }`}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
           <div className="p-2.5 rounded-xl bg-zinc-50 border border-zinc-100 text-[11px] text-zinc-600">
             Click any map zone circle or drag a slider below to rebalance hyperlocal incentives.
           </div>

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
@@ -131,14 +132,40 @@ class PaymentHistoryScreen extends StatelessWidget {
                       style: AppTextStyles.bodySmall(color: AppColors.textSecondary, weight: FontWeight.bold).copyWith(letterSpacing: 1.0),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      '₹${totalSpent.toStringAsFixed(0)}',
-                      style: AppTextStyles.heading1(color: AppColors.kUserPrimary),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.0, end: totalSpent),
+                      duration: const Duration(milliseconds: 750),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, animatedTotal, _) => Text(
+                        '₹${animatedTotal.toStringAsFixed(0)}',
+                        style: AppTextStyles.heading1(color: AppColors.kUserPrimary),
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Across ${paidDocs.length} completed transactions',
                       style: AppTextStyles.bodySmall(color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 14),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      duration: const Duration(milliseconds: 700),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, progress, _) => SizedBox(
+                        height: 36,
+                        width: double.infinity,
+                        child: CustomPaint(
+                          painter: _SpendSparklinePainter(
+                            amounts: paidDocs
+                                .take(8)
+                                .map((d) => (d['amount'] as num? ?? 0).toDouble())
+                                .toList()
+                                .reversed
+                                .toList(),
+                            progress: progress,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -233,7 +260,7 @@ class PaymentHistoryScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                    );
+                    ).animate(delay: (index.clamp(0, 8) * 45).ms).fadeIn(duration: 280.ms).slideY(begin: 0.08, end: 0);
                   },
                 ),
             ],
@@ -242,4 +269,52 @@ class PaymentHistoryScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SpendSparklinePainter extends CustomPainter {
+  final List<double> amounts;
+  final double progress;
+
+  _SpendSparklinePainter({required this.amounts, required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final samples = amounts.length >= 2 ? amounts : <double>[250, 420, 380, 620, 540];
+    double maxVal = 1;
+    for (final v in samples) {
+      if (v > maxVal) maxVal = v;
+    }
+
+    final points = <Offset>[];
+    final maxIdx = ((samples.length - 1) * progress).clamp(0.0, samples.length - 1.0);
+    for (int i = 0; i <= maxIdx.floor(); i++) {
+      final x = (i / (samples.length - 1)) * size.width;
+      final y = size.height - ((samples[i] / maxVal) * (size.height - 8)) - 4;
+      points.add(Offset(x, y));
+    }
+    if (points.length < 2) return;
+
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (int i = 1; i < points.length; i++) {
+      path.lineTo(points[i].dx, points[i].dy);
+    }
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFF059669)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    final last = points.last;
+    canvas.drawCircle(last, 5.5, Paint()..color = const Color(0xFF10B981).withValues(alpha: 0.22));
+    canvas.drawCircle(last, 3.0, Paint()..color = const Color(0xFF059669));
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpendSparklinePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.amounts.length != amounts.length;
 }

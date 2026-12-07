@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class JugaadTrustMatrix extends StatelessWidget {
@@ -165,7 +166,7 @@ class JugaadTrustMatrix extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ).animate().fadeIn(duration: 340.ms).slideY(begin: 0.05, end: 0);
   }
 
   Widget _buildTrustItem({
@@ -175,47 +176,62 @@ class JugaadTrustMatrix extends StatelessWidget {
     required String title,
     required String description,
   }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 34,
-          height: 34,
+    bool isHovered = false;
+    return StatefulBuilder(
+      builder: (context, setHover) => MouseRegion(
+        onEnter: (_) => setHover(() => isHovered = true),
+        onExit: (_) => setHover(() => isHovered = false),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: iconColor.withValues(alpha: 0.15)),
+            color: isHovered ? const Color(0xFFF8FAFC) : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
           ),
-          alignment: Alignment.center,
-          child: Icon(icon, color: iconColor, size: 18),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: GoogleFonts.plusJakartaSans(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12.5,
-                  color: const Color(0xFF0F172A),
-                  letterSpacing: -0.2,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: iconColor.withValues(alpha: 0.15)),
                 ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: iconColor, size: 18),
               ),
-              const SizedBox(height: 2),
-              Text(
-                description,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10.5,
-                  color: const Color(0xFF64748B),
-                  height: 1.25,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                        color: const Color(0xFF0F172A),
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      description,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10.5,
+                        color: const Color(0xFF64748B),
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

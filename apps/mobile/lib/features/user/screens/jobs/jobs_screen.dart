@@ -195,8 +195,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen>
                     ],
                   );
 
-                  final kpiPills = Row(
-                    mainAxisSize: MainAxisSize.min,
+                  final kpiPills = Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -208,20 +209,39 @@ class _JobsScreenState extends ConsumerState<JobsScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.bolt_rounded, color: Color(0xFF16A34A), size: 16),
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: activeCount > 0 ? const Color(0xFF10B981) : const Color(0xFF94A3B8),
+                                shape: BoxShape.circle,
+                                boxShadow: activeCount > 0
+                                    ? [
+                                        BoxShadow(
+                                          color: const Color(0xFF10B981).withValues(alpha: 0.45),
+                                          blurRadius: 6,
+                                          spreadRadius: 1,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                            ),
                             const SizedBox(width: 6),
-                            Text(
-                              '$activeCount Active',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF15803D),
+                            TweenAnimationBuilder<int>(
+                              tween: IntTween(begin: 0, end: activeCount),
+                              duration: const Duration(milliseconds: 500),
+                              builder: (context, count, _) => Text(
+                                '$count Active',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF15803D),
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(

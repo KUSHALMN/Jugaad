@@ -530,6 +530,42 @@ export default function CustomersManager({ session }) {
         </div>
       )}
 
+      {/* Repeat vs New Customer Retention Split Bar */}
+      {(() => {
+        const total = users.length || 1;
+        const repeatCount = users.filter(u => (u.total_bookings || 0) >= 2).length;
+        const newCount = Math.max(0, users.length - repeatCount);
+        const repeatPct = Math.round((repeatCount / total) * 100);
+        const newPct = 100 - repeatPct;
+        const avgSpend = users.length
+          ? Math.round(users.reduce((s, u) => s + (u.total_spent || 0), 0) / users.length)
+          : 0;
+        return (
+          <div className="jugaad-glass rounded-[18px] p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-zinc-900">Customer Retention &amp; Tier Mix</span>
+              <div className="flex items-center gap-3 text-[11px] font-semibold">
+                <span className="text-emerald-700">Repeat Bookers: {repeatCount} ({repeatPct}%)</span>
+                <span className="text-indigo-600">New Users: {newCount} ({newPct}%)</span>
+                <span className="text-zinc-600 font-mono">Avg Spend: ₹{avgSpend.toLocaleString()}</span>
+              </div>
+            </div>
+            <div className="h-3 w-full rounded-full bg-zinc-100 overflow-hidden flex gap-0.5 p-0.5 border border-zinc-200/70">
+              <div
+                title={`Repeat Bookers: ${repeatPct}%`}
+                style={{ width: `${Math.max(4, repeatPct)}%` }}
+                className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-700"
+              />
+              <div
+                title={`New Users: ${newPct}%`}
+                style={{ width: `${Math.max(4, newPct)}%` }}
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-700"
+              />
+            </div>
+          </div>
+        );
+      })()}
+
       {/* KPI Headline Cards matching Mockup Glass Design */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="jugaad-glass rounded-[20px] p-5 flex items-center gap-4 hover:scale-[1.01] transition-all">
