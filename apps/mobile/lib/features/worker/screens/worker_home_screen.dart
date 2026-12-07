@@ -1988,7 +1988,9 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                 ),
               ),
               const SizedBox(width: 12),
-              TweenAnimationBuilder<double>(
+              Tooltip(
+                message: 'Live hourly shift earning trend',
+                child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0.0, end: 1.0),
                 duration: const Duration(milliseconds: 750),
                 curve: Curves.easeOutCubic,
@@ -2002,6 +2004,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                     ),
                   ),
                 ),
+              ),
               ),
             ],
           ),
