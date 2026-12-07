@@ -16,6 +16,8 @@ class RoleSelectScreen extends StatefulWidget {
 
 class _RoleSelectScreenState extends State<RoleSelectScreen> {
   PortalMode? _hoveredMode;
+  String _selectedCity = 'Mysuru';
+  static const List<String> _cities = ['Mysuru', 'Bengaluru', 'Mandya'];
 
   void _selectRole(BuildContext context, PortalMode mode) {
     HapticFeedback.lightImpact();
@@ -28,7 +30,14 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isWide = screenWidth >= 960;
 
-    return Scaffold(
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.digit1): () => _selectRole(context, PortalMode.user),
+        const SingleActivator(LogicalKeyboardKey.digit2): () => _selectRole(context, PortalMode.worker),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
       backgroundColor: const Color(0xFFFBFBF9), // Serene clean warm canvas
       body: SafeArea(
         child: Stack(
@@ -199,6 +208,8 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
           ],
         ),
       ),
+    ),
+    ),
     );
   }
 
@@ -213,26 +224,40 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 32,
-              height: 32,
-              decoration: const BoxDecoration(
-                color: Color(0xFF059669),
-                shape: BoxShape.circle,
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-              alignment: Alignment.center,
-              child: const Icon(Icons.person_pin_circle_rounded, color: Colors.white, size: 20),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: Image.asset(
+                  'assets/images/jugaad_app_logo.png',
+                  width: 34,
+                  height: 34,
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
-            const SizedBox(width: 8.0),
+            const SizedBox(width: 9.0),
             RichText(
               text: TextSpan(
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 22.0,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
+                  fontSize: 21.0,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.6,
                 ),
                 children: const [
-                  TextSpan(text: 'JUG', style: TextStyle(color: Color(0xFF059669))),
-                  TextSpan(text: 'AAD', style: TextStyle(color: Color(0xFFEA580C))),
+                  TextSpan(text: 'Jugaad', style: TextStyle(color: Color(0xFF0F172A))),
+                  TextSpan(text: '.', style: TextStyle(color: Color(0xFF059669))),
                 ],
               ),
             ),
@@ -253,36 +278,71 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
   }
 
   Widget _buildLocationPill() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20.0),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: PopupMenuButton<String>(
+        initialValue: _selectedCity,
+        tooltip: 'Switch city',
+        onSelected: (city) {
+          HapticFeedback.selectionClick();
+          setState(() => _selectedCity = city);
+        },
+        itemBuilder: (context) => _cities
+            .map(
+              (c) => PopupMenuItem<String>(
+                value: c,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.location_on_rounded,
+                      size: 15,
+                      color: c == _selectedCity ? const Color(0xFF059669) : const Color(0xFF94A3B8),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      c,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: c == _selectedCity ? FontWeight.w800 : FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+            .toList(),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20.0),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.location_on_rounded, color: Color(0xFF059669), size: 15),
-          const SizedBox(width: 4.0),
-          Text(
-            'Mysuru',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 12.0,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF0F172A),
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.location_on_rounded, color: Color(0xFF059669), size: 15),
+              const SizedBox(width: 4.0),
+              Text(
+                _selectedCity,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12.0,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(width: 2.0),
+              const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B), size: 16),
+            ],
           ),
-          const SizedBox(width: 2.0),
-          const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B), size: 16),
-        ],
+        ),
       ),
     );
   }
@@ -450,14 +510,20 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
               ),
             ),
             Container(
-              width: 34,
-              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFF0FDF4),
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFDCFCE7)),
+                color: const Color(0xFFECFDF5),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFA7F3D0)),
               ),
-              child: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF059669), size: 16),
+              child: Text(
+                '~15m Arrival',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF047857),
+                ),
+              ),
             ),
           ],
         ),
@@ -465,7 +531,7 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
         const SizedBox(height: 8),
 
         Text(
-          'Find trusted local professionals for home repairs, electrical, plumbing, cleaning, carpentry and more.',
+          'Book verified electricians, plumbers, AC pros & carpenters in $_selectedCity.',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12.5,
             color: const Color(0xFF64748B),
@@ -476,17 +542,14 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
 
         const SizedBox(height: 14),
 
-        // Category Tag Chips
+        // Category Tag Chips (3 clean minimal pills)
         Wrap(
           spacing: 6,
           runSpacing: 6,
           children: [
-            _buildFeatureChip(icon: Icons.home_repair_service_rounded, label: 'Home repairs'),
             _buildFeatureChip(icon: Icons.bolt_rounded, label: 'Electrical', iconColor: const Color(0xFFD97706)),
-            _buildFeatureChip(icon: Icons.cleaning_services_rounded, label: 'Cleaning', iconColor: const Color(0xFF059669)),
             _buildFeatureChip(icon: Icons.water_drop_rounded, label: 'Plumbing', iconColor: const Color(0xFF0284C7)),
-            _buildFeatureChip(icon: Icons.handyman_rounded, label: 'Carpentry', iconColor: const Color(0xFFD97706)),
-            _buildFeatureChip(icon: Icons.more_horiz_rounded, label: 'And more'),
+            _buildFeatureChip(icon: Icons.ac_unit_rounded, label: 'AC & Appliances', iconColor: const Color(0xFF059669)),
           ],
         ),
 
@@ -657,14 +720,20 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
               ),
             ),
             Container(
-              width: 34,
-              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF7ED),
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFFFEDD5)),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFED7AA)),
               ),
-              child: const Icon(Icons.arrow_forward_rounded, color: Color(0xFFEA580C), size: 16),
+              child: Text(
+                'Daily Payouts',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFFC2410C),
+                ),
+              ),
             ),
           ],
         ),
@@ -672,7 +741,7 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
         const SizedBox(height: 8),
 
         Text(
-          'Receive verified job requests in your area, set your own hours, and withdraw your earnings easily.',
+          'Accept nearby jobs in $_selectedCity, manage your shift, and withdraw earnings via UPI.',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12.5,
             color: const Color(0xFF64748B),
@@ -683,16 +752,14 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
 
         const SizedBox(height: 14),
 
-        // Perk Tag Chips
+        // Perk Tag Chips (3 clean minimal pills)
         Wrap(
           spacing: 6,
           runSpacing: 6,
           children: [
-            _buildFeatureChip(icon: Icons.access_time_rounded, label: 'Flexible hours', iconColor: const Color(0xFFEA580C)),
-            _buildFeatureChip(icon: Icons.trending_up_rounded, label: 'Earn daily', iconColor: const Color(0xFFEA580C)),
-            _buildFeatureChip(icon: Icons.business_center_rounded, label: 'Get job requests', iconColor: const Color(0xFFEA580C)),
-            _buildFeatureChip(icon: Icons.security_rounded, label: 'Build your reputation', iconColor: const Color(0xFFEA580C)),
-            _buildFeatureChip(icon: Icons.groups_rounded, label: 'Grow your business', iconColor: const Color(0xFFEA580C)),
+            _buildFeatureChip(icon: Icons.access_time_rounded, label: 'Flexible shifts', iconColor: const Color(0xFFEA580C)),
+            _buildFeatureChip(icon: Icons.trending_up_rounded, label: 'Surge bonuses', iconColor: const Color(0xFFEA580C)),
+            _buildFeatureChip(icon: Icons.verified_user_rounded, label: 'Instant UPI', iconColor: const Color(0xFFEA580C)),
           ],
         ),
 
