@@ -28,6 +28,7 @@ class PostJobStep3Screen extends ConsumerStatefulWidget {
 
 class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
   bool _isPosting = false;
+  String? _selectedArrivalNote;
   bool _showSearchOverlay = false;
 
   String _formatScheduledAt(DateTime? dt) {
@@ -767,38 +768,98 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 960),
-                child: Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
+                    // 1-Tap Arrival Instructions + Free-Cancel Guarantee
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(
-                          isEmergency ? 'Estimate (+₹150 SOS)' : tr.estimatedCost,
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF64748B),
-                          ),
-                        ),
-                        Text(
-                          '₹${service.priceMin.toInt() + (isEmergency ? 150 : 0)} – ₹${service.priceMax.toInt() + (isEmergency ? 150 : 0)}',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF0F172A),
-                          ),
+                        ...['Call on arrival', 'Check at gate', 'Ring bell'].map((note) {
+                          final active = _selectedArrivalNote == note;
+                          return MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: GestureDetector(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() => _selectedArrivalNote = active ? null : note);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: active ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: active ? const Color(0xFF059669) : const Color(0xFFE2E8F0),
+                                  ),
+                                ),
+                                child: Text(
+                                  active ? '✓ $note' : note,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: active ? const Color(0xFF047857) : const Color(0xFF475569),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.verified_user_rounded, size: 13, color: Color(0xFF059669)),
+                            SizedBox(width: 4),
+                            Text(
+                              'Free cancellation before technician arrives',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF059669),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      child: ConfirmScaleButton(
-                        onPressed: isLocationEmpty ? null : _postJob,
-                        text: btnText,
-                        disabled: isLocationEmpty,
-                        loading: _isPosting,
-                      ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              isEmergency ? 'Estimate (+₹150 SOS)' : tr.estimatedCost,
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF64748B),
+                              ),
+                            ),
+                            Text(
+                              '₹${service.priceMin.toInt() + (isEmergency ? 150 : 0)} – ₹${service.priceMax.toInt() + (isEmergency ? 150 : 0)}',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF0F172A),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: ConfirmScaleButton(
+                            onPressed: isLocationEmpty ? null : _postJob,
+                            text: btnText,
+                            disabled: isLocationEmpty,
+                            loading: _isPosting,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

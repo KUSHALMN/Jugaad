@@ -6,9 +6,11 @@ import {
   ShieldAlert, 
   Search, 
   ShieldCheck, 
-  Ban
+  Ban,
+  Download
 } from 'lucide-react';
 import { supabase } from '../supabaseClient';
+import { downloadCsv } from '../utils/csvExport';
 
 const INITIAL_DISPUTES = [
   {
@@ -233,6 +235,15 @@ export default function DisputesManager({ liveJobs = [] }) {
         }
 
         setActionFeedback(`Penalty strike recorded against ${selectedDispute.worker}. Total active strikes: ${nextStrikes}/3.`);
+      } else if (actionType === 'partial_credit') {
+        const creditAmt = Math.round((selectedDispute.amount || 0) * 0.5);
+        setDisputes(prev => prev.map(d => d.id === selectedDispute.id ? { ...d, status: 'resolved' } : d));
+        setSelectedDispute(prev => ({ ...prev, status: 'resolved' }));
+        setActionFeedback(`50% courtesy credit (₹${creditAmt}) issued to ${selectedDispute.customer} and dispute marked resolved.`);
+      } else if (actionType === 'escalate') {
+        setDisputes(prev => prev.map(d => d.id === selectedDispute.id ? { ...d, status: 'escalated' } : d));
+        setSelectedDispute(prev => ({ ...prev, status: 'escalated' }));
+        setActionFeedback(`Ticket ${selectedDispute.id} escalated to Senior Ops Lead for priority review.`);
       } else if (actionType === 'resolve') {
         setDisputes(prev => prev.map(d => d.id === selectedDispute.id ? { ...d, status: 'resolved' } : d));
         setSelectedDispute(prev => ({ ...prev, status: 'resolved' }));
@@ -328,6 +339,32 @@ export default function DisputesManager({ liveJobs = [] }) {
             <option value="resolved">Resolved</option>
             <option value="refunded">Refunded</option>
           </select>
+
+          <button
+            type="button"
+            onClick={() => {
+              downloadCsv(
+                `jugaad-disputes-${new Date().toISOString().slice(0, 10)}.csv`,
+                ['Ticket ID', 'Job ID', 'Customer', 'Worker', 'Trade', 'Category', 'Amount (INR)', 'Status'],
+                filteredDisputes.map((d) => [
+                  d.id,
+                  d.jobId,
+                  d.customer,
+                  d.worker,
+                  d.trade,
+                  d.category,
+                  d.amount,
+                  d.status,
+                ])
+              );
+              setActionFeedback(`Exported ${filteredDisputes.length} dispute record(s) to CSV.`);
+              setTimeout(() => setActionFeedback(null), 3500);
+            }}
+            className="px-3 py-1.5 text-xs font-semibold rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center space-x-1.5 transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
         </div>
       </div>
 
@@ -456,8 +493,36 @@ export default function DisputesManager({ liveJobs = [] }) {
                 </div>
               </div>
 
-              {/* Decision Actions */}
+              {/* 1-Tap Resolution Presets */}
               <div className="pt-2 border-t border-zinc-100 space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mr-1">Quick Presets:</span>
+                  <button
+                    type="button"
+                    disabled={isProcessing}
+                    onClick={() => handleAction('full_refund')}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    Full Refund
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isProcessing}
+                    onClick={() => handleAction('partial_credit')}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    50% Credit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isProcessing}
+                    onClick={() => handleAction('escalate')}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    Escalate
+                  </button>
+                </div>
+
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => handleAction('full_refund')}

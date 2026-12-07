@@ -396,25 +396,29 @@ class _PayoutSettingsScreenState extends State<PayoutSettingsScreen> {
               runSpacing: 8,
               children: _popularHandles.map((handle) {
                 final isSelected = _upiController.text.endsWith(handle);
-                return InkWell(
-                  onTap: () => _applyHandle(handle),
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFFE8F5E9) : Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: isSelected ? const Color(0xFF0D7844) : const Color(0xFFE2E8F0),
-                        width: isSelected ? 1.5 : 1,
+                return MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: InkWell(
+                    onTap: () => _applyHandle(handle),
+                    borderRadius: BorderRadius.circular(10),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isSelected ? const Color(0xFFE8F5E9) : Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: isSelected ? const Color(0xFF0D7844) : const Color(0xFFE2E8F0),
+                          width: isSelected ? 1.5 : 1,
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      handle,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                        color: isSelected ? const Color(0xFF0D7844) : const Color(0xFF334155),
+                      child: Text(
+                        handle,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                          color: isSelected ? const Color(0xFF0D7844) : const Color(0xFF334155),
+                        ),
                       ),
                     ),
                   ),

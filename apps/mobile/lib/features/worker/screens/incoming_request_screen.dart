@@ -257,14 +257,14 @@ class _IncomingRequestScreenState extends State<IncomingRequestScreen>
     }
   }
 
-  Future<void> _passJob() async {
+  Future<void> _passJob({String reason = 'declined'}) async {
     try {
       try {
         await _dispatchService.respondJobRequest(widget.jobId, action: 'reject');
       } catch (_) {
-        await _dispatchService.rejectJob(widget.jobId, reason: 'declined');
+        await _dispatchService.rejectJob(widget.jobId, reason: reason);
       }
-      print('[INCOMING] Reject result: 200');
+      print('[INCOMING] Reject result: 200 (reason: $reason)');
     } catch (e) {
       print('[INCOMING] Error rejecting job: $e');
     }
@@ -273,7 +273,9 @@ class _IncomingRequestScreenState extends State<IncomingRequestScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Request declined — waiting for next job',
+            reason == 'declined'
+                ? 'Request declined — waiting for next job'
+                : 'Skipped ($reason) — waiting for next job',
             style: WorkerAppTheme.body(
                 color: Colors.white, weight: FontWeight.w600),
           ),
@@ -817,9 +819,43 @@ class _IncomingRequestScreenState extends State<IncomingRequestScreen>
                   ),
                 ),
                 const SizedBox(height: 10),
+                // 1-Tap Quick-Decline Reason Chips
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.center,
+                  children: ['Too Far', 'On Another Job', 'Missing Tools'].map((reason) {
+                    return MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: InkWell(
+                        onTap: _isActioning ? null : () => _passJob(reason: reason),
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF2F2),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: WorkerAppTheme.urgentRed.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Text(
+                            reason,
+                            style: WorkerAppTheme.label(
+                              color: WorkerAppTheme.urgentRed,
+                              size: 11.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 10),
+
                 // Skip Button
                 GestureDetector(
-                  onTap: _isActioning ? null : _passJob,
+                  onTap: _isActioning ? null : () => _passJob(),
                   child: Container(
                     height: 44,
                     width: double.infinity,
