@@ -1,4 +1,6 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
@@ -198,9 +200,15 @@ class BookingsHistoryScreen extends StatelessWidget {
           return ListView.builder(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.all(16.0),
-            itemCount: sortedDocs.length,
+            itemCount: sortedDocs.length + 1,
             itemBuilder: (context, index) {
-              final b = sortedDocs[index];
+              if (index == 0) {
+                return _buildSpendingDonutCard(sortedDocs)
+                    .animate()
+                    .fadeIn(duration: 320.ms)
+                    .slideY(begin: 0.05, end: 0);
+              }
+              final b = sortedDocs[index - 1];
               final service = b['skill_required'] as String? ?? 'Service';
               final status = b['status'] as String? ?? 'pending';
               final dateStr = _formatDate(b['scheduled_at']);
@@ -241,11 +249,173 @@ class BookingsHistoryScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-              );
+              ).animate(delay: ((index - 1).clamp(0, 8) * 45).ms).fadeIn(duration: 280.ms).slideY(begin: 0.08, end: 0);
             },
           );
         },
       ),
     );
   }
+
+  Widget _buildSpendingDonutCard(List<Map<String, dynamic>> bookings) {
+    double totalSpend = 0;
+    int electricalCount = 0;
+    int plumbingCount = 0;
+    int acCount = 0;
+    int otherCount = 0;
+
+    for (final b in bookings) {
+      totalSpend += (b['amount'] as num? ?? 0).toDouble();
+      final s = (b['skill_required'] as String? ?? '').toLowerCase();
+      if (s.contains('electr') || s.contains('fan') || s.contains('mcb')) {
+        electricalCount++;
+      } else if (s.contains('plumb') || s.contains('pipe') || s.contains('tap') || s.contains('water')) {
+        plumbingCount++;
+      } else if (s.contains('ac') || s.contains('geyser') || s.contains('appli')) {
+        acCount++;
+      } else {
+        otherCount++;
+      }
+    }
+
+    final segments = <_DonutSegment>[
+      if (electricalCount > 0) _DonutSegment('Electrical', electricalCount.toDouble(), const Color(0xFF059669)),
+      if (plumbingCount > 0) _DonutSegment('Plumbing', plumbingCount.toDouble(), const Color(0xFF2563EB)),
+      if (acCount > 0) _DonutSegment('AC / Appliances', acCount.toDouble(), const Color(0xFFF59E0B)),
+      if (otherCount > 0) _DonutSegment('General', otherCount.toDouble(), const Color(0xFF8B5CF6)),
+    ];
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.0, end: 1.0),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.easeOutCubic,
+            builder: (context, progress, _) => SizedBox(
+              width: 78,
+              height: 78,
+              child: CustomPaint(
+                painter: _CategoryDonutPainter(
+                  segments: segments,
+                  progress: progress,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${bookings.length}',
+                        style: AppTextStyles.heading3(color: AppColors.textPrimary),
+                      ),
+                      Text(
+                        'Jobs',
+                        style: AppTextStyles.bodySmall(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Total Spend: ₹${totalSpend.toStringAsFixed(0)}',
+                  style: AppTextStyles.bodyLarge(color: AppColors.textPrimary, weight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: segments
+                      .map(
+                        (seg) => Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(color: seg.color, shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${seg.label} (${seg.value.toInt()})',
+                              style: AppTextStyles.bodySmall(color: AppColors.textSecondary),
+                            ),
+                          ],
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DonutSegment {
+  final String label;
+  final double value;
+  final Color color;
+  const _DonutSegment(this.label, this.value, this.color);
+}
+
+class _CategoryDonutPainter extends CustomPainter {
+  final List<_DonutSegment> segments;
+  final double progress;
+
+  _CategoryDonutPainter({required this.segments, required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = segments.fold<double>(0, (sum, s) => sum + s.value);
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) / 2) - 6;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final trackPaint = Paint()
+      ..color = const Color(0xFFF1F5F9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 9;
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (total <= 0) return;
+
+    double startAngle = -math.pi / 2;
+    for (final seg in segments) {
+      final sweep = (seg.value / total) * (2 * math.pi) * progress;
+      final segPaint = Paint()
+        ..color = seg.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 9
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(rect, startAngle, math.max(0.0, sweep - 0.08), false, segPaint);
+      startAngle += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CategoryDonutPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.segments.length != segments.length;
 }
