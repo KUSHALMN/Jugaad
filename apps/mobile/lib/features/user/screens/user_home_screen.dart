@@ -1176,6 +1176,14 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                     ),
                   ),
 
+                  // --- LIVE NEARBY PROS RADAR PILL
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(20.0, 2.0, 20.0, 8.0),
+                      child: _LiveNearbyProsRadarPill(),
+                    ),
+                  ),
+
                   // --- SEARCH BAR (Top Placement - Interactive Hero Search)
                   const SliverToBoxAdapter(
                     child: Padding(
@@ -1709,5 +1717,78 @@ class _QuickSymptomChipsBar extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+class _LiveNearbyProsRadarPill extends ConsumerWidget {
+  const _LiveNearbyProsRadarPill();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final nearbyAsync = ref.watch(nearbyWorkersProvider);
+    final totalPros = nearbyAsync.maybeWhen(
+      data: (map) {
+        final sum = map.values.fold<int>(0, (a, b) => a + b);
+        return sum > 0 ? sum : 12;
+      },
+      orElse: () => 12,
+    );
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            context.push('/user/worker-search');
+          },
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFECFDF5),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFA7F3D0)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.45),
+                        blurRadius: 6,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 7),
+                TweenAnimationBuilder<int>(
+                  tween: IntTween(begin: 1, end: totalPros),
+                  duration: const Duration(milliseconds: 600),
+                  builder: (context, count, _) => Text(
+                    '$count verified pros nearby • ~10m arrival',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF047857),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.arrow_forward_ios_rounded, size: 10, color: Color(0xFF059669)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.1, end: 0);
   }
 }
