@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:jugaad_mvp/features/user/screens/user_portal_screen.dart';
 import 'package:jugaad_mvp/features/user/screens/rating_screen.dart';
+import 'package:jugaad_mvp/features/user/screens/bookings_history_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +45,20 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('Trusted Pro'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('BookingsHistoryScreen renders without throwing', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: BookingsHistoryScreen(),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(BookingsHistoryScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
