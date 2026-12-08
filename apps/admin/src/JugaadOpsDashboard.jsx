@@ -2015,6 +2015,7 @@ export default function JugaadOpsDashboard() {
               <div className="flex flex-wrap items-center gap-2">
                 {[
                   { id: 'all', label: 'All Jobs' },
+                  { id: 'sla', label: 'SLA > 60s' },
                   { id: 'emergency', label: 'Emergency' },
                   { id: 'video', label: 'Has 30s Video' },
                   { id: 'open', label: 'Open / Unmatched' },
@@ -2070,6 +2071,10 @@ export default function JugaadOpsDashboard() {
                               (jobsQuickFilter === 'emergency' && (job.job_type === 'emergency' || (job.surcharge_amount || 0) > 0)) ||
                               (jobsQuickFilter === 'video' && Boolean(job.diagnosis_video_url || job.video_url)) ||
                               (jobsQuickFilter === 'open' && (job.status === 'open' || job.status === 'pending')) ||
+                              (jobsQuickFilter === 'sla' &&
+                                (job.status === 'pending' || job.status === 'open' || job.status === 'searching') &&
+                                job.created_at &&
+                                Date.now() - new Date(job.created_at).getTime() > 60000) ||
                               (jobsQuickFilter === 'completed' && job.status === 'completed');
                             return matchesSearch && matchesCat && matchesStatus && matchesQuick;
                           });
