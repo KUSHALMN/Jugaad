@@ -195,12 +195,15 @@ class WorkerGatePassDialog extends StatelessWidget {
                             size: 18,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            isVerified ? 'Aadhaar & KYC Verified' : 'KYC Verification Pending',
-                            style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
+                          Flexible(
+                            child: Text(
+                              isVerified ? 'Aadhaar & KYC Verified' : 'KYC Verification Pending',
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ],
