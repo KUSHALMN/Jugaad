@@ -263,6 +263,7 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
   const [selectedApp, setSelectedApp] = useState(PENDING_APPLICATIONS[0]);
   const [searchQuery, setSearchQuery] = useState('');
   const [cityFilter, setCityFilter] = useState('All');
+  const [highMatchOnly, setHighMatchOnly] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(100);
   const [rotation, setRotation] = useState(0);
   const [highContrast, setHighContrast] = useState(false);
@@ -318,6 +319,9 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
     const q = searchQuery.trim().toLowerCase();
     return applications.filter((app) => {
       if (cityFilter !== 'All' && (app.city || '').toLowerCase() !== cityFilter.toLowerCase()) {
+        return false;
+      }
+      if (highMatchOnly && (app.heuristics?.nameMatchScore || 0) < 90) {
         return false;
       }
       if (!q) return true;
@@ -425,6 +429,17 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
               {city}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setHighMatchOnly(prev => !prev)}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer border ${
+              highMatchOnly
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+            }`}
+          >
+            90%+ Match
+          </button>
         </div>
       </div>
 
