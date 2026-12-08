@@ -106,10 +106,14 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
       final cleanSkill = jobState.skill.trim().toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
       final normalizedSkill = (cleanSkill == 'home_repairs') ? 'home_repair' : cleanSkill;
 
+      final combinedDescription = _selectedArrivalNote != null
+          ? '${jobState.description.trim()} [Arrival Note: $_selectedArrivalNote]'
+          : jobState.description;
+
       final videoSession = VideoDiagnosisSession.instance;
       final res = await ApiService().createJob({
         'skill': normalizedSkill,
-        'description': jobState.description,
+        'description': combinedDescription,
         'lat': jobState.lat,
         'lng': jobState.lng,
         'urgency': jobState.urgency,
