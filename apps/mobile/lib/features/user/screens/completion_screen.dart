@@ -572,42 +572,45 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
                     const SizedBox(height: 18),
 
                     // 1-Tap Copy Digital Receipt
-                    MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          HapticFeedback.selectionClick();
-                          final receipt =
-                              'JUGAAD DIGITAL RECEIPT\n'
-                              'Job ID: ${widget.jobId}\n'
-                              'Technician: ${widget.workerName}\n'
-                              'Duration: ${widget.durationMinutes} mins\n'
-                              'Appreciation Tip: ₹$_selectedTip\n'
-                              'Status: Completed & Verified';
-                          Clipboard.setData(ClipboardData(text: receipt));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Digital receipt copied to clipboard!'),
-                              backgroundColor: Color(0xFF059669),
-                              behavior: SnackBarBehavior.floating,
-                              duration: Duration(seconds: 2),
+                    Tooltip(
+                      message: 'Copy formatted job receipt to clipboard',
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            final receipt =
+                                'JUGAAD DIGITAL RECEIPT\n'
+                                'Job ID: ${widget.jobId}\n'
+                                'Technician: ${widget.workerName}\n'
+                                'Duration: ${widget.durationMinutes} mins\n'
+                                'Appreciation Tip: ₹$_selectedTip\n'
+                                'Status: Completed & Verified';
+                            Clipboard.setData(ClipboardData(text: receipt));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Digital receipt copied to clipboard!'),
+                                backgroundColor: Color(0xFF059669),
+                                behavior: SnackBarBehavior.floating,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.receipt_long_rounded, size: 17, color: Color(0xFF059669)),
+                          label: Text(
+                            'Copy Digital Receipt',
+                            style: UserAppTheme.body(
+                              size: 13.5,
+                              weight: FontWeight.w700,
+                              color: const Color(0xFF059669),
                             ),
-                          );
-                        },
-                        icon: const Icon(Icons.receipt_long_rounded, size: 17, color: Color(0xFF059669)),
-                        label: Text(
-                          'Copy Digital Receipt',
-                          style: UserAppTheme.body(
-                            size: 13.5,
-                            weight: FontWeight.w700,
-                            color: const Color(0xFF059669),
                           ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(46),
-                          side: const BorderSide(color: Color(0xFFA7F3D0), width: 1.3),
-                          backgroundColor: const Color(0xFFECFDF5),
-                          shape: RoundedRectangleBorder(borderRadius: UserAppTheme.buttonBorderRadius),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(46),
+                            side: const BorderSide(color: Color(0xFFA7F3D0), width: 1.3),
+                            backgroundColor: const Color(0xFFECFDF5),
+                            shape: RoundedRectangleBorder(borderRadius: UserAppTheme.buttonBorderRadius),
+                          ),
                         ),
                       ),
                     ),
