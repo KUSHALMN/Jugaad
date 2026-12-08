@@ -583,6 +583,14 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
           ),
           const SizedBox(width: 6),
           chip(
+            icon: Icons.map_rounded,
+            label: 'Maps',
+            color: const Color(0xFF0F766E),
+            bgColor: const Color(0xFFF0FDFA),
+            onTap: _openInMaps,
+          ),
+          const SizedBox(width: 6),
+          chip(
             icon: Icons.chat_bubble_rounded,
             label: 'Chat',
             color: const Color(0xFF4338CA),
