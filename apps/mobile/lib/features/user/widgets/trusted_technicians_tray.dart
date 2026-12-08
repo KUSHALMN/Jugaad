@@ -143,6 +143,7 @@ class TrustedTechniciansTray extends ConsumerWidget {
     bool isHovered = false;
     return StatefulBuilder(
       builder: (context, setLocal) => MouseRegion(
+        cursor: SystemMouseCursors.click,
         onEnter: (_) => setLocal(() => isHovered = true),
         onExit: (_) => setLocal(() => isHovered = false),
         child: AnimatedContainer(
