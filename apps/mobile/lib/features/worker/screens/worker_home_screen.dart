@@ -514,6 +514,15 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
     });
   }
 
+  void _extendBreak5Min() {
+    HapticFeedback.selectionClick();
+    if (mounted) {
+      setState(() {
+        _breakSecondsLeft += 5 * 60;
+      });
+    }
+  }
+
   void _resumeFromBreak() {
     HapticFeedback.mediumImpact();
     _breakTimer?.cancel();
@@ -1442,6 +1451,25 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                                         color: Colors.white,
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: _extendBreak5Min,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      margin: const EdgeInsets.only(right: 6),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.2),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        '+5m',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                       ),
                                     ),
                                   ),
