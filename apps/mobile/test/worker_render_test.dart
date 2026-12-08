@@ -8,6 +8,8 @@ import 'package:jugaad_mvp/features/worker/worker_shell.dart';
 import 'package:jugaad_mvp/features/worker/screens/worker_home_screen.dart';
 import 'package:jugaad_mvp/features/worker/screens/worker_portal_screen.dart';
 import 'package:jugaad_mvp/core/theme/worker_app_theme.dart';
+import 'package:jugaad_mvp/features/worker/widgets/demand_hotspot_radar_card.dart';
+import 'package:jugaad_mvp/features/worker/widgets/worker_gate_pass_dialog.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -136,6 +138,42 @@ void main() {
     // Dispose widget so repeating animation controller is stopped
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 100));
+  });
+
+  testWidgets('DemandHotspotRadarCard renders Tactical HUD and surge pills', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: DemandHotspotRadarCard(
+              currentLat: 12.31,
+              currentLng: 76.65,
+              isAnimated: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Live Demand Radar'), findsOneWidget);
+    expect(find.text('TARGET LOCKED'), findsOneWidget);
+  });
+
+  testWidgets('WorkerGatePassDialog renders Aadhaar Verified badge', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: WorkerGatePassDialog(
+            workerName: 'Ramesh Kumar',
+            trade: 'Electrician',
+            jobId: 'job_12345678',
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('JUGAAD VERIFIED PARTNER'), findsOneWidget);
+    expect(find.text('Aadhaar & KYC Verified'), findsOneWidget);
   });
 }
 
