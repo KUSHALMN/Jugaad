@@ -260,8 +260,39 @@ class BookingsHistoryScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      StatusBadge(
-                        status: _getBadgeStatus(status),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          StatusBadge(
+                            status: _getBadgeStatus(status),
+                          ),
+                          if (status.toLowerCase() == 'completed') ...[
+                            const SizedBox(height: 8),
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: InkWell(
+                                onTap: () => context.push('/user/worker-search?service=${Uri.encodeComponent(service)}'),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFECFDF5),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                                  ),
+                                  child: Text(
+                                    'Rebook →',
+                                    style: AppTextStyles.bodySmall(
+                                      color: AppColors.kUserPrimary,
+                                      weight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),
