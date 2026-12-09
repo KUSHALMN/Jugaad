@@ -202,19 +202,15 @@ class _InteractiveHomeSearchBarState extends ConsumerState<_InteractiveHomeSearc
     final hint = hints[_currentIndex % hints.length];
 
     return Container(
-      height: 52.0,
+      height: 50.0,
       padding: const EdgeInsets.symmetric(horizontal: 14.0),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(
-          color: const Color(0xFFE2E8F0),
-          width: 1.2,
-        ),
+        borderRadius: BorderRadius.circular(28.0),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x080F172A),
-            blurRadius: 16,
+            color: Color(0x18000000),
+            blurRadius: 14,
             offset: Offset(0, 4),
           ),
         ],
@@ -225,23 +221,14 @@ class _InteractiveHomeSearchBarState extends ConsumerState<_InteractiveHomeSearc
             cursor: SystemMouseCursors.click,
             child: GestureDetector(
               onTap: _submitSearch,
-              child: Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.search_rounded,
-                  color: Color(0xFF1D4ED8),
-                  size: 18,
-                ),
+              child: const Icon(
+                Icons.search_rounded,
+                color: Color(0xFF475569),
+                size: 22,
               ),
             ),
           ),
-          const SizedBox(width: 12.0),
+          const SizedBox(width: 10.0),
           Expanded(
             child: TextField(
               controller: _controller,
@@ -1184,12 +1171,190 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                     ),
                   ),
 
-                  // --- SEARCH BAR (Top Placement - Interactive Hero Search)
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 10.0),
-                      child: _InteractiveHomeSearchBar(),
-                    ),
+                  // --- SEARCH & MINIMAL HERO POSTER SECTION ---
+                  SliverToBoxAdapter(
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF0D9488), Color(0xFF065F46)],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF065F46).withValues(alpha: 0.22),
+                            blurRadius: 18,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(14.0, 14.0, 14.0, 10.0),
+                            child: _InteractiveHomeSearchBar(),
+                          ),
+                          MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: GestureDetector(
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                context.push('/user/book');
+                              },
+                              child: SizedBox(
+                                height: 178,
+                                width: double.infinity,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Image.asset(
+                                      'assets/images/jugaad_hero_banner.jpg',
+                                      fit: BoxFit.cover,
+                                      alignment: Alignment.centerRight,
+                                      errorBuilder: (_, _, _) => Container(
+                                        color: const Color(0xFF065F46),
+                                      ),
+                                    ),
+                                    // Subtle left gradient for crisp text contrast
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            const Color(0xFF064E3B).withValues(alpha: 0.92),
+                                            const Color(0xFF065F46).withValues(alpha: 0.55),
+                                            Colors.transparent,
+                                          ],
+                                          stops: const [0.0, 0.48, 0.85],
+                                          begin: Alignment.centerLeft,
+                                          end: Alignment.centerRight,
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          Expanded(
+                                            flex: 6,
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                  decoration: BoxDecoration(
+                                                    color: const Color(0xFFFEF08A),
+                                                    borderRadius: BorderRadius.circular(20),
+                                                  ),
+                                                  child: Text(
+                                                    '⚡ IN 20 MINS',
+                                                    style: GoogleFonts.plusJakartaSans(
+                                                      fontSize: 9.5,
+                                                      fontWeight: FontWeight.w900,
+                                                      color: const Color(0xFF0F172A),
+                                                      letterSpacing: 0.5,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 6),
+                                                Text(
+                                                  'FIX IT\nFAST.',
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 30,
+                                                    height: 0.95,
+                                                    fontWeight: FontWeight.w900,
+                                                    color: const Color(0xFFECFCCB),
+                                                    letterSpacing: -1.0,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 8),
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: const Color(0xFF0F172A),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                  child: Text(
+                                                    'HOME REPAIRS & PROS',
+                                                    style: GoogleFonts.plusJakartaSans(
+                                                      fontSize: 10,
+                                                      fontWeight: FontWeight.w800,
+                                                      color: Colors.white,
+                                                      letterSpacing: 0.6,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          // Minimal circular price callout badge
+                                          Container(
+                                            width: 68,
+                                            height: 68,
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFF0F172A),
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: Colors.white.withValues(alpha: 0.25),
+                                                width: 1.5,
+                                              ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black.withValues(alpha: 0.25),
+                                                  blurRadius: 10,
+                                                  offset: const Offset(0, 4),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                  '₹199',
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w900,
+                                                    color: Colors.white,
+                                                    height: 1.0,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  '₹299',
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: const Color(0xFF94A3B8),
+                                                    decoration: TextDecoration.lineThrough,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  'VISIT',
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 8.5,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: const Color(0xFF34D399),
+                                                    letterSpacing: 0.5,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const Spacer(flex: 3),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ).animate().fadeIn(duration: 320.ms).slideY(begin: 0.04, end: 0),
                   ),
 
                   // --- 1-TAP QUICK SYMPTOM CHIPS (Instant Problem Discovery)
