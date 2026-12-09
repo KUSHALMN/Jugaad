@@ -536,7 +536,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                               child: Text(
                                 'Clear all',
                                 style: GoogleFonts.plusJakartaSans(
-                                  color: const Color(0xFF1A56DB),
+                                  color: const Color(0xFF065F46),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
                                 ),
@@ -568,9 +568,10 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                             stream: SupabaseService().notificationsStream(uid),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
-                                return const Padding(
-                                  padding: EdgeInsets.all(16),
-                                  child: ShimmerList(itemCount: 3),
+                                return SingleChildScrollView(
+                                  controller: scrollController,
+                                  padding: const EdgeInsets.all(16),
+                                  child: const ShimmerList(itemCount: 3),
                                 );
                               }
                               final list = snapshot.data ?? [];
