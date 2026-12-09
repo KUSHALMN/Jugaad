@@ -1267,7 +1267,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                       ),
                                     ),
                                     Text(
-                                      'Calculate exact repair cost before booking • Zero surprises',
+                                      'Inspection fee waived on repair • Zero surprise quotes',
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 10.5,
                                         color: const Color(0xFF059669),
@@ -1285,6 +1285,132 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                               duration: 1400.ms,
                               color: Colors.white.withValues(alpha: 0.45),
                             ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  // --- JUGAAD HOME PASS (₹299/yr Subscription Lock-In)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 0.0),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: InkWell(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            showDialog(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                title: Row(
+                                  children: [
+                                    const Icon(Icons.bolt_rounded, color: Color(0xFFEA580C), size: 22),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Jugaad Home Pass • ₹299/yr',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                content: Text(
+                                  '• ₹0 Visit & Inspection Charges all year\n'
+                                  '• Priority < 20-Min Urgent Dispatch\n'
+                                  '• 1 Free Seasonal AC / Geyser Health Check\n'
+                                  '• 30-Day Workmanship Warranty on every job',
+                                  style: GoogleFonts.plusJakartaSans(fontSize: 13, height: 1.55),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(ctx).pop(),
+                                    child: const Text('Close'),
+                                  ),
+                                  FilledButton(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: const Color(0xFF059669),
+                                    ),
+                                    onPressed: () {
+                                      Navigator.of(ctx).pop();
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Jugaad Home Pass priority waitlist joined!'),
+                                          backgroundColor: Color(0xFF059669),
+                                          behavior: SnackBarBehavior.floating,
+                                        ),
+                                      );
+                                    },
+                                    child: const Text('Activate ₹299/yr'),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: const Color(0xFF334155)),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEA580C).withValues(alpha: 0.2),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFFFB923C), size: 16),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Jugaad Home Pass • ₹299/yr',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      Text(
+                                        '₹0 visit fee • Priority < 20-min dispatch • Free seasonal checkup',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 10.5,
+                                          color: const Color(0xFF94A3B8),
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF059669),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    'VIEW',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
