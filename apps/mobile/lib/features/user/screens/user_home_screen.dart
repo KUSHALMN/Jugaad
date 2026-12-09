@@ -562,49 +562,54 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                   const SizedBox(height: 10),
                   const Divider(height: 1, color: Color(0xFFE2E8F0)),
                   Expanded(
-                    child: uid == null
-                        ? _buildEmptyNotifications()
-                        : StreamBuilder<List<Map<String, dynamic>>>(
-                            stream: SupabaseService().notificationsStream(uid),
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState == ConnectionState.waiting) {
-                                return SingleChildScrollView(
-                                  controller: scrollController,
-                                  padding: const EdgeInsets.all(16),
-                                  child: const ShimmerList(itemCount: 3),
-                                );
-                              }
-                              final list = snapshot.data ?? [];
-                              if (list.isEmpty) {
-                                return _buildEmptyNotifications();
-                              }
-
-                              return ListView.separated(
+                    child: StatefulBuilder(
+                      builder: (context, setSheetState) {
+                        if (uid == null) {
+                          return _buildStaticDemoNotifications(scrollController);
+                        }
+                        return StreamBuilder<List<Map<String, dynamic>>>(
+                          stream: SupabaseService().notificationsStream(uid),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState == ConnectionState.waiting) {
+                              return SingleChildScrollView(
                                 controller: scrollController,
-                                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                                itemCount: list.length,
-                                separatorBuilder: (context, index) => const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final item = list[index];
-                                  final type = item['type'] as String? ?? 'general';
-                                  final title = item['title'] as String? ?? 'Notification';
-                                  final body = item['body'] as String? ?? '';
-                                  final createdAtStr = item['created_at'] as String?;
-                                  final isNew = !(item['sent'] as bool? ?? false);
-
-                                  return _buildNotificationCard(
-                                    icon: _getNotificationIcon(type),
-                                    iconColor: _getNotificationColor(type),
-                                    iconBgColor: _getNotificationBgColor(type),
-                                    title: title,
-                                    body: body,
-                                    time: _formatNotificationTime(createdAtStr),
-                                    isNew: isNew,
-                                  );
-                                },
+                                padding: const EdgeInsets.all(16),
+                                child: const ShimmerList(itemCount: 3),
                               );
-                            },
-                          ),
+                            }
+                            final list = snapshot.data ?? [];
+                            if (list.isEmpty) {
+                              return _buildStaticDemoNotifications(scrollController);
+                            }
+
+                            return ListView.separated(
+                              controller: scrollController,
+                              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                              itemCount: list.length,
+                              separatorBuilder: (context, index) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final item = list[index];
+                                final type = item['type'] as String? ?? 'general';
+                                final title = item['title'] as String? ?? 'Notification';
+                                final body = item['body'] as String? ?? '';
+                                final createdAtStr = item['created_at'] as String?;
+                                final isNew = !(item['sent'] as bool? ?? false);
+
+                                return _buildNotificationCard(
+                                  icon: _getNotificationIcon(type),
+                                  iconColor: _getNotificationColor(type),
+                                  iconBgColor: _getNotificationBgColor(type),
+                                  title: title,
+                                  body: body,
+                                  time: _formatNotificationTime(createdAtStr),
+                                  isNew: isNew,
+                                );
+                              },
+                            );
+                          },
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
@@ -615,42 +620,63 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
     );
   }
 
-  Widget _buildEmptyNotifications() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF1F5F9),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.notifications_off_outlined,
-              color: Color(0xFF94A3B8),
-              size: 36,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'No notifications yet',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF475569),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'We will notify you when something important happens.',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 12,
-              color: const Color(0xFF94A3B8),
-            ),
-          ),
-        ],
-      ),
+  Widget _buildStaticDemoNotifications(ScrollController scrollController) {
+    final demoItems = [
+      {
+        'icon': Icons.bolt_rounded,
+        'iconColor': const Color(0xFF065F46),
+        'iconBg': const Color(0xFFECFDF5),
+        'title': 'Electrician Confirmed • ~12m ETA',
+        'body': 'Ramesh K. accepted your MCB repair request in Mysuru and is en route.',
+        'time': '5m ago',
+        'isNew': true,
+      },
+      {
+        'icon': Icons.verified_user_rounded,
+        'iconColor': const Color(0xFF065F46),
+        'iconBg': const Color(0xFFECFDF5),
+        'title': 'Gate ID Pass & Start PIN Ready',
+        'body': 'Share Start PIN 4829 with Ramesh K. upon arrival to begin service.',
+        'time': '24m ago',
+        'isNew': true,
+      },
+      {
+        'icon': Icons.local_offer_rounded,
+        'iconColor': const Color(0xFFEA580C),
+        'iconBg': const Color(0xFFFFF7ED),
+        'title': "Today's Offer: ₹0 First Service Visit",
+        'body': 'Inspection fee waived on your first AC, Plumbing, or Electrical booking.',
+        'time': '2h ago',
+        'isNew': false,
+      },
+      {
+        'icon': Icons.receipt_long_rounded,
+        'iconColor': const Color(0xFF065F46),
+        'iconBg': const Color(0xFFECFDF5),
+        'title': '30-Day Workmanship Warranty Active',
+        'body': 'Your digital receipt & warranty coverage for Tap Valve Replacement are saved.',
+        'time': 'Yesterday',
+        'isNew': false,
+      },
+    ];
+
+    return ListView.separated(
+      controller: scrollController,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      itemCount: demoItems.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final item = demoItems[index];
+        return _buildNotificationCard(
+          icon: item['icon'] as IconData,
+          iconColor: item['iconColor'] as Color,
+          iconBgColor: item['iconBg'] as Color,
+          title: item['title'] as String,
+          body: item['body'] as String,
+          time: item['time'] as String,
+          isNew: item['isNew'] as bool,
+        );
+      },
     );
   }
 
