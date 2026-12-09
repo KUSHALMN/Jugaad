@@ -571,6 +571,34 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
                     
                     const SizedBox(height: 18),
 
+                    // 30-Day In-App Service Warranty Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0FDF4),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFBBF7D0)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 18),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '30-Day Jugaad Workmanship Warranty active • Free re-visit covered on in-app bookings.',
+                              style: UserAppTheme.body(
+                                size: 11.5,
+                                weight: FontWeight.w600,
+                                color: const Color(0xFF065F46),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
                     // 1-Tap Copy Digital Receipt
                     Tooltip(
                       message: 'Copy formatted job receipt to clipboard',
@@ -585,6 +613,7 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
                                 'Technician: ${widget.workerName}\n'
                                 'Duration: ${widget.durationMinutes} mins\n'
                                 'Appreciation Tip: ₹$_selectedTip\n'
+                                'Warranty: 30-Day In-App Coverage (Free Re-Visit on Jugaad)\n'
                                 'Status: Completed & Verified';
                             Clipboard.setData(ClipboardData(text: receipt));
                             ScaffoldMessenger.of(context).showSnackBar(
