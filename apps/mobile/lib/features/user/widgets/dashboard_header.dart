@@ -384,7 +384,7 @@ class DashboardHeader extends ConsumerWidget {
                               ),
                             const SizedBox(width: 4),
                             ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 120),
+                              constraints: const BoxConstraints(maxWidth: 88),
                               child: Text(
                                 userLocation.shortName,
                                 style: GoogleFonts.plusJakartaSans(

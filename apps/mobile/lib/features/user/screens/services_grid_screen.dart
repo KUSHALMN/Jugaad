@@ -282,9 +282,11 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
                         alignment: WrapAlignment.spaceBetween,
                         children: [
                           // Category Pills with live counts
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: _categories.map((category) {
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: _categories.map((category) {
                               final isSelected = _selectedCategory == category;
                               final count = category == 'All'
                                   ? baseList.length
@@ -367,6 +369,7 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
                                 ),
                               );
                             }).toList(),
+                          ),
                           ),
 
                           // Search input
@@ -532,19 +535,22 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
     } else if (screenWidth >= 650) {
       crossAxisCount = 2;
       childAspectRatio = 1.02;
-    } else {
+    } else if (screenWidth >= 460) {
       crossAxisCount = 2;
       childAspectRatio = 0.72;
+    } else {
+      crossAxisCount = 2;
+      childAspectRatio = 0.60;
     }
 
     return GridView.builder(
       key: ValueKey('$_selectedCategory-$_searchQuery'),
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      padding: EdgeInsets.fromLTRB(screenWidth < 460 ? 12 : 20, 4, screenWidth < 460 ? 12 : 20, 24),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
-        mainAxisSpacing: 16.0,
-        crossAxisSpacing: 16.0,
+        mainAxisSpacing: screenWidth < 460 ? 12.0 : 16.0,
+        crossAxisSpacing: screenWidth < 460 ? 12.0 : 16.0,
         childAspectRatio: childAspectRatio,
       ),
       itemCount: services.length,
@@ -782,7 +788,7 @@ class _ServiceCardItemState extends State<_ServiceCardItem> {
                   Expanded(
                     flex: 10,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -792,7 +798,7 @@ class _ServiceCardItemState extends State<_ServiceCardItem> {
                                 child: Text(
                                   service.title,
                                   style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 15.5,
+                                    fontSize: 14.5,
                                     fontWeight: FontWeight.w800,
                                     color: const Color(0xFF0F172A),
                                     letterSpacing: -0.35,
@@ -802,10 +808,10 @@ class _ServiceCardItemState extends State<_ServiceCardItem> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 4),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 7, vertical: 2.5),
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF1F5F9),
                                   borderRadius: BorderRadius.circular(6),
@@ -813,7 +819,7 @@ class _ServiceCardItemState extends State<_ServiceCardItem> {
                                 child: Text(
                                   service.category,
                                   style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 10,
+                                    fontSize: 9.5,
                                     fontWeight: FontWeight.w700,
                                     color: const Color(0xFF475569),
                                   ),
@@ -821,21 +827,21 @@ class _ServiceCardItemState extends State<_ServiceCardItem> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           Text(
                             meta.tagline,
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w500,
                               color: const Color(0xFF64748B),
-                              height: 1.3,
+                              height: 1.25,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const Spacer(),
                           const Divider(
-                            height: 14,
+                            height: 10,
                             thickness: 1,
                             color: Color(0xFFF1F5F9),
                           ),
@@ -844,70 +850,77 @@ class _ServiceCardItemState extends State<_ServiceCardItem> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Starts at',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF94A3B8),
-                                    ),
-                                  ),
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.baseline,
-                                    textBaseline: TextBaseline.alphabetic,
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        '₹${service.priceMin.toInt()}',
+                                        'Starts at',
                                         style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w800,
-                                          color: const Color(0xFF0F172A),
-                                          letterSpacing: -0.3,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        '– ₹${service.priceMax.toInt()}',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11,
+                                          fontSize: 9.5,
                                           fontWeight: FontWeight.w600,
                                           color: const Color(0xFF94A3B8),
                                         ),
                                       ),
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.baseline,
+                                        textBaseline: TextBaseline.alphabetic,
+                                        children: [
+                                          Text(
+                                            '₹${service.priceMin.toInt()}',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w800,
+                                              color: const Color(0xFF0F172A),
+                                              letterSpacing: -0.3,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 3),
+                                          Text(
+                                            '– ₹${service.priceMax.toInt()}',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: const Color(0xFF94A3B8),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ],
                                   ),
-                                ],
+                                ),
                               ),
+                              const SizedBox(width: 6),
                               AnimatedContainer(
                                 duration: const Duration(milliseconds: 160),
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
+                                    horizontal: 9, vertical: 7),
                                 decoration: BoxDecoration(
                                   color: _isHovered
                                       ? accentColor
-                                      : const Color(0xFF0F172A),
+                                      : const Color(0xFF065F46),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'Book Now',
+                                      'Book',
                                       style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 11.5,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         color: Colors.white,
                                       ),
                                     ),
-                                    const SizedBox(width: 4),
+                                    const SizedBox(width: 3),
                                     const Icon(
                                       Icons.arrow_forward_rounded,
-                                      size: 12.5,
+                                      size: 12,
                                       color: Colors.white,
                                     ),
                                   ],

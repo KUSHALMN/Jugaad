@@ -2212,12 +2212,14 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                 children: [
                                   const Icon(Icons.verified_outlined, size: 13.5, color: Color(0xFF0F3D2E)),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    '₹0 inspection fee on your first booking',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: isStandaloneCard ? 12 : 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF0F3D2E),
+                                  Flexible(
+                                    child: Text(
+                                      '₹0 inspection fee on your first booking',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: isStandaloneCard ? 12 : 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFF0F3D2E),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -2227,12 +2229,14 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                 children: [
                                   const Icon(Icons.access_time_rounded, size: 13.5, color: Color(0xFF0F3D2E)),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    '20-min arrival',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: isStandaloneCard ? 12 : 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF0F3D2E),
+                                  Flexible(
+                                    child: Text(
+                                      '20-min arrival',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: isStandaloneCard ? 12 : 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFF0F3D2E),
+                                      ),
                                     ),
                                   ),
                                 ],
