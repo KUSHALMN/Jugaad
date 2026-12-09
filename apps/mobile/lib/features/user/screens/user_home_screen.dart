@@ -27,7 +27,6 @@ import '../../../core/services/platform_config_service.dart';
 import '../widgets/home_categories_grid.dart';
 import '../widgets/spotlight_carousel.dart';
 import '../widgets/jugaad_trust_matrix.dart';
-import '../widgets/symptom_discovery_carousel.dart';
 import '../widgets/live_activity_island.dart';
 import '../widgets/jugaad_stories_tray.dart';
 import '../widgets/rate_card_calculator_sheet.dart';
@@ -1336,13 +1335,6 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                     ),
                   ),
 
-                  // --- IN THE SPOTLIGHT (Minimal Offer Cards Rail) ---
-                  SliverToBoxAdapter(
-                    child: RepaintBoundary(
-                      child: _buildInTheSpotlightSection(context),
-                    ),
-                  ),
-
                   // --- 1-TAP QUICK SYMPTOM CHIPS (Instant Problem Discovery)
                   const SliverToBoxAdapter(
                     child: Padding(
@@ -1574,19 +1566,6 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                     ),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 12.0)),
-
-                  // --- SYMPTOM-FIRST DISCOVERY CAROUSEL (Urban Company Problem Selector)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 20.0),
-                      child: SymptomDiscoveryCarousel(
-                        onSymptomTap: (symptom) {
-                          HapticFeedback.lightImpact();
-                          context.push('/user/worker-search?skill=${symptom.skillTarget}');
-                        },
-                      ),
-                    ),
-                  ),
 
                   // --- CATEGORIES GRID (7 Essential Services)
                   const SliverToBoxAdapter(
@@ -2233,221 +2212,6 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                       ],
                     ),
                   ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInTheSpotlightSection(BuildContext context) {
-    final spotlightItems = [
-      {
-        'badge': 'Save ₹200',
-        'badgeBg': const Color(0xFF059669),
-        'badgeText': Colors.white,
-        'title': 'AC Deep Jet-Wash',
-        'subtitle': 'Zero mess • 30-day warranty',
-        'query': 'AC Service',
-        'bg': const [Color(0xFF0F172A), Color(0xFF1E293B)],
-        'textColor': Colors.white,
-        'subColor': const Color(0xFFCBD5E1),
-        'ctaBg': Colors.white,
-        'ctaText': const Color(0xFF0F172A),
-        'icon': Icons.ac_unit_rounded,
-        'iconColor': const Color(0xFF38BDF8),
-      },
-      {
-        'badge': '20-Min Arrival',
-        'badgeBg': const Color(0xFFD97706),
-        'badgeText': Colors.white,
-        'title': 'MCB & Wiring Safety',
-        'subtitle': 'Inspection waived on repair',
-        'query': 'Electrician',
-        'bg': const [Color(0xFFFFFBEB), Color(0xFFFEF3C7)],
-        'textColor': const Color(0xFF0F172A),
-        'subColor': const Color(0xFF78350F),
-        'ctaBg': const Color(0xFF0F172A),
-        'ctaText': Colors.white,
-        'icon': Icons.bolt_rounded,
-        'iconColor': const Color(0xFFD97706),
-      },
-      {
-        'badge': '₹0 First Visit',
-        'badgeBg': const Color(0xFF059669),
-        'badgeText': Colors.white,
-        'title': 'Tap, Pipe & Geyser',
-        'subtitle': 'Verified pros • MRP parts receipt',
-        'query': 'Plumber',
-        'bg': const [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
-        'textColor': const Color(0xFF064E3B),
-        'subColor': const Color(0xFF047857),
-        'ctaBg': const Color(0xFF065F46),
-        'ctaText': Colors.white,
-        'icon': Icons.plumbing_rounded,
-        'iconColor': const Color(0xFF059669),
-      },
-    ];
-
-    final isDesktop = MediaQuery.sizeOf(context).width >= 820;
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(isDesktop ? 20 : 16, 4, isDesktop ? 20 : 16, 10),
-          child: Text(
-            'In the spotlight',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF0F172A),
-              letterSpacing: -0.3,
-            ),
-          ),
-        ),
-        if (isDesktop)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-            child: Row(
-              children: List.generate(spotlightItems.length, (i) {
-                return Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(right: i == spotlightItems.length - 1 ? 0 : 14),
-                    child: _buildSpotlightCard(context, spotlightItems[i]),
-                  ),
-                );
-              }),
-            ),
-          )
-        else
-          SizedBox(
-            height: 166,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              itemCount: spotlightItems.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => SizedBox(
-                width: 280,
-                child: _buildSpotlightCard(context, spotlightItems[i]),
-              ),
-            ),
-          ),
-      ],
-    );
-
-    if (!isDesktop) return content;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1180),
-        child: content,
-      ),
-    );
-  }
-
-  Widget _buildSpotlightCard(BuildContext context, Map<String, dynamic> item) {
-    final bgColors = item['bg'] as List<Color>;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          context.push('/user/worker-search?service=${Uri.encodeComponent(item['query'] as String)}');
-        },
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: bgColors,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: Colors.black.withValues(alpha: 0.06),
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: item['badgeBg'] as Color,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        item['badge'] as String,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
-                          color: item['badgeText'] as Color,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      item['title'] as String,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: item['textColor'] as Color,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item['subtitle'] as String,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: item['subColor'] as Color,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: item['ctaBg'] as Color,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        'Book now',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: item['ctaText'] as Color,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: (item['iconColor'] as Color).withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  item['icon'] as IconData,
-                  color: item['iconColor'] as Color,
-                  size: 26,
                 ),
               ),
             ],
