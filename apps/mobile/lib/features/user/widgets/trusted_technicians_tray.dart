@@ -61,15 +61,15 @@ class TrustedTechniciansTray extends ConsumerWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF7ED),
+                  color: const Color(0xFFECFDF5),
                   borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: const Color(0xFFFED7AA)),
+                  border: Border.all(color: const Color(0xFFBBF7D0)),
                 ),
                 alignment: Alignment.center,
                 child: const Icon(
                   Icons.workspace_premium_rounded,
                   size: 21,
-                  color: Color(0xFFEA580C),
+                  color: Color(0xFF065F46),
                 ),
               ),
               const SizedBox(width: 11),
@@ -155,7 +155,7 @@ class TrustedTechniciansTray extends ConsumerWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isHovered ? const Color(0xFFEA580C) : const Color(0xFFE2E8F0),
+              color: isHovered ? const Color(0xFF059669) : const Color(0xFFE2E8F0),
               width: isHovered ? 1.4 : 1.1,
             ),
             boxShadow: [
@@ -180,13 +180,13 @@ class TrustedTechniciansTray extends ConsumerWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF7ED),
+                      color: const Color(0xFFECFDF5),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
                       worker['icon'] as IconData,
-                      color: const Color(0xFFEA580C),
+                      color: const Color(0xFF065F46),
                       size: 22,
                     ),
                   ),
@@ -213,7 +213,7 @@ class TrustedTechniciansTray extends ConsumerWidget {
                             const Icon(
                               Icons.verified_rounded,
                               size: 14,
-                              color: Color(0xFFEA580C),
+                              color: Color(0xFF059669),
                             ),
                           ],
                         ),
@@ -278,7 +278,7 @@ class TrustedTechniciansTray extends ConsumerWidget {
               // Bottom row: ETA + Available Now + Book Now CTA
               Row(
                 children: [
-                  const Icon(Icons.location_on_rounded, size: 13, color: Color(0xFFEA580C)),
+                  const Icon(Icons.location_on_rounded, size: 13, color: Color(0xFF065F46)),
                   const SizedBox(width: 3),
                   Text(
                     worker['eta'] as String,
@@ -312,7 +312,7 @@ class TrustedTechniciansTray extends ConsumerWidget {
                   ),
                   const SizedBox(width: 6),
                   SizedBox(
-                    height: 30,
+                    height: 32,
                     child: ElevatedButton(
                       onPressed: () {
                         AppHaptics.mediumSnap();
@@ -320,13 +320,13 @@ class TrustedTechniciansTray extends ConsumerWidget {
                         context.push('/user/worker-search?service=$query');
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFEA580C),
+                        backgroundColor: const Color(0xFF065F46),
                         foregroundColor: Colors.white,
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(9),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         elevation: 0,
                       ),
