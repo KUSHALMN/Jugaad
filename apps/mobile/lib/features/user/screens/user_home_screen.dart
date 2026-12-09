@@ -1171,20 +1171,20 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                     ),
                   ),
 
-                  // --- SEARCH & MINIMAL HERO POSTER SECTION ---
+                  // --- SEARCH & MINIMAL TODAY'S OFFER BANNER ---
                   SliverToBoxAdapter(
                     child: Container(
                       margin: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [Color(0xFF0D9488), Color(0xFF065F46)],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(24),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF065F46).withValues(alpha: 0.22),
+                            color: const Color(0xFF065F46).withValues(alpha: 0.20),
                             blurRadius: 18,
                             offset: const Offset(0, 8),
                           ),
@@ -1204,148 +1204,113 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                 HapticFeedback.lightImpact();
                                 context.push('/user/book');
                               },
-                              child: SizedBox(
-                                height: 178,
+                              child: Container(
                                 width: double.infinity,
-                                child: Stack(
-                                  fit: StackFit.expand,
+                                margin: const EdgeInsets.fromLTRB(14.0, 0.0, 14.0, 14.0),
+                                padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 16.0),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.16),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Image.asset(
-                                      'assets/images/jugaad_hero_banner.jpg',
-                                      fit: BoxFit.cover,
-                                      alignment: Alignment.centerRight,
-                                      errorBuilder: (_, _, _) => Container(
-                                        color: const Color(0xFF065F46),
-                                      ),
-                                    ),
-                                    // Subtle left gradient for crisp text contrast
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            const Color(0xFF064E3B).withValues(alpha: 0.92),
-                                            const Color(0xFF065F46).withValues(alpha: 0.55),
-                                            Colors.transparent,
-                                          ],
-                                          stops: const [0.0, 0.48, 0.85],
-                                          begin: Alignment.centerLeft,
-                                          end: Alignment.centerRight,
-                                        ),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Expanded(
-                                            flex: 6,
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                  decoration: BoxDecoration(
-                                                    color: const Color(0xFFFEF08A),
-                                                    borderRadius: BorderRadius.circular(20),
-                                                  ),
-                                                  child: Text(
-                                                    '⚡ IN 20 MINS',
-                                                    style: GoogleFonts.plusJakartaSans(
-                                                      fontSize: 9.5,
-                                                      fontWeight: FontWeight.w900,
-                                                      color: const Color(0xFF0F172A),
-                                                      letterSpacing: 0.5,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 6),
-                                                Text(
-                                                  'FIX IT\nFAST.',
-                                                  style: GoogleFonts.plusJakartaSans(
-                                                    fontSize: 30,
-                                                    height: 0.95,
-                                                    fontWeight: FontWeight.w900,
-                                                    color: const Color(0xFFECFCCB),
-                                                    letterSpacing: -1.0,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 8),
-                                                Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                                  decoration: BoxDecoration(
-                                                    color: const Color(0xFF0F172A),
-                                                    borderRadius: BorderRadius.circular(8),
-                                                  ),
-                                                  child: Text(
-                                                    'HOME REPAIRS & PROS',
-                                                    style: GoogleFonts.plusJakartaSans(
-                                                      fontSize: 10,
-                                                      fontWeight: FontWeight.w800,
-                                                      color: Colors.white,
-                                                      letterSpacing: 0.6,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          // Minimal circular price callout badge
                                           Container(
-                                            width: 68,
-                                            height: 68,
+                                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF0F172A),
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: Colors.white.withValues(alpha: 0.25),
-                                                width: 1.5,
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black.withValues(alpha: 0.25),
-                                                  blurRadius: 10,
-                                                  offset: const Offset(0, 4),
-                                                ),
-                                              ],
+                                              color: const Color(0xFFFEF08A),
+                                              borderRadius: BorderRadius.circular(20),
                                             ),
-                                            child: Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                Text(
-                                                  '₹199',
-                                                  style: GoogleFonts.plusJakartaSans(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w900,
-                                                    color: Colors.white,
-                                                    height: 1.0,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  '₹299',
-                                                  style: GoogleFonts.plusJakartaSans(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: const Color(0xFF94A3B8),
-                                                    decoration: TextDecoration.lineThrough,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  'VISIT',
-                                                  style: GoogleFonts.plusJakartaSans(
-                                                    fontSize: 8.5,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: const Color(0xFF34D399),
-                                                    letterSpacing: 0.5,
-                                                  ),
-                                                ),
-                                              ],
+                                            child: Text(
+                                              "TODAY'S OFFER",
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 9.5,
+                                                fontWeight: FontWeight.w900,
+                                                color: const Color(0xFF0F172A),
+                                                letterSpacing: 0.7,
+                                              ),
                                             ),
                                           ),
-                                          const Spacer(flex: 3),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            'First Service Visit Free',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 21,
+                                              height: 1.15,
+                                              fontWeight: FontWeight.w800,
+                                              color: Colors.white,
+                                              letterSpacing: -0.4,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '₹0 inspection fee on your first booking • 20-min arrival',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w500,
+                                              color: const Color(0xFFD1FAE5),
+                                            ),
+                                          ),
                                         ],
                                       ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                                          textBaseline: TextBaseline.alphabetic,
+                                          children: [
+                                            Text(
+                                              '₹0',
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 24,
+                                                fontWeight: FontWeight.w900,
+                                                color: const Color(0xFFFEF08A),
+                                                height: 1.0,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Text(
+                                              '₹199',
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.white.withValues(alpha: 0.65),
+                                                decoration: TextDecoration.lineThrough,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(20),
+                                          ),
+                                          child: Text(
+                                            'Book Now →',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: const Color(0xFF065F46),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
