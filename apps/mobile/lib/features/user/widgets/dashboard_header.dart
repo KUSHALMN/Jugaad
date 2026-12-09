@@ -341,9 +341,10 @@ class DashboardHeader extends ConsumerWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => _showLocationSheet(context, ref),
+                    Flexible(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => _showLocationSheet(context, ref),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
@@ -383,8 +384,7 @@ class DashboardHeader extends ConsumerWidget {
                                 size: 14,
                               ),
                             const SizedBox(width: 4),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 88),
+                            Flexible(
                               child: Text(
                                 userLocation.shortName,
                                 style: GoogleFonts.plusJakartaSans(
@@ -405,6 +405,7 @@ class DashboardHeader extends ConsumerWidget {
                           ],
                         ),
                       ),
+                    ),
                     ),
                   ],
                 ),

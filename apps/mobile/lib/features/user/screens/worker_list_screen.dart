@@ -1969,8 +1969,7 @@ class _WorkerCardState extends State<_WorkerCard> {
                           children: [
                             const Icon(Icons.location_on_outlined, color: Color(0xFF64748B), size: 14),
                             const SizedBox(width: 4),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: isWide ? 280 : 220),
+                            Flexible(
                               child: Text(
                                 area,
                                 style: GoogleFonts.plusJakartaSans(
