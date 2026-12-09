@@ -228,8 +228,13 @@ class BookingsHistoryScreen extends StatelessWidget {
               final b = sortedDocs[index - 1];
               final service = b['skill_required'] as String? ?? 'Service';
               final status = b['status'] as String? ?? 'pending';
+              final workerName = (b['worker_name'] as String? ?? '').trim();
               final dateStr = _formatDate(b['scheduled_at']);
               final amount = (b['amount'] as num? ?? 0.0).toDouble();
+              final isCompleted = status.toLowerCase() == 'completed';
+              final rebookLabel = workerName.isNotEmpty
+                  ? 'Rebook ${workerName.split(' ').first} →'
+                  : 'Rebook →';
 
               return Container(
                 margin: const EdgeInsets.only(bottom: 12.0),
@@ -267,25 +272,53 @@ class BookingsHistoryScreen extends StatelessWidget {
                           StatusBadge(
                             status: _getBadgeStatus(status),
                           ),
-                          if (status.toLowerCase() == 'completed') ...[
-                            const SizedBox(height: 8),
-                            MouseRegion(
-                              cursor: SystemMouseCursors.click,
-                              child: InkWell(
-                                onTap: () => context.push('/user/worker-search?service=${Uri.encodeComponent(service)}'),
-                                borderRadius: BorderRadius.circular(10),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFECFDF5),
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: const Color(0xFFA7F3D0)),
-                                  ),
-                                  child: Text(
-                                    'Rebook →',
-                                    style: AppTextStyles.bodySmall(
-                                      color: AppColors.kUserPrimary,
-                                      weight: FontWeight.bold,
+                          if (isCompleted) ...[
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF0FDF4),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: const Color(0xFFBBF7D0)),
+                              ),
+                              child: Text(
+                                '30d Warranty',
+                                style: AppTextStyles.bodySmall(
+                                  color: const Color(0xFF047857),
+                                  weight: FontWeight.w700,
+                                ).copyWith(fontSize: 10),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Tooltip(
+                              message: workerName.isNotEmpty
+                                  ? 'Priority 1-tap rebook with $workerName (0% extra surge)'
+                                  : '1-tap rebook this service',
+                              child: MouseRegion(
+                                cursor: SystemMouseCursors.click,
+                                child: InkWell(
+                                  onTap: () {
+                                    final workerQuery = workerName.isNotEmpty
+                                        ? '&preferredWorker=${Uri.encodeComponent(workerName)}'
+                                        : '';
+                                    context.push(
+                                      '/user/worker-search?service=${Uri.encodeComponent(service)}$workerQuery',
+                                    );
+                                  },
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFECFDF5),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                                    ),
+                                    child: Text(
+                                      rebookLabel,
+                                      style: AppTextStyles.bodySmall(
+                                        color: AppColors.kUserPrimary,
+                                        weight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
