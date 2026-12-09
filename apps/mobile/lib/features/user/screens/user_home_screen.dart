@@ -1173,10 +1173,11 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
 
                   // --- RESPONSIVE HERO (Mobile Full-Bleed Teal | Desktop 2-Col Split) ---
                   SliverToBoxAdapter(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final isDesktop = constraints.maxWidth >= 820;
-                        if (!isDesktop) {
+                    child: RepaintBoundary(
+                      child: Builder(
+                        builder: (context) {
+                          final isDesktop = MediaQuery.sizeOf(context).width >= 820;
+                          if (!isDesktop) {
                           return Container(
                             margin: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
                             decoration: BoxDecoration(
@@ -1332,11 +1333,14 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                         ).animate().fadeIn(duration: 320.ms).slideY(begin: 0.04, end: 0);
                       },
                     ),
+                    ),
                   ),
 
                   // --- IN THE SPOTLIGHT (Minimal Offer Cards Rail) ---
                   SliverToBoxAdapter(
-                    child: _buildInTheSpotlightSection(context),
+                    child: RepaintBoundary(
+                      child: _buildInTheSpotlightSection(context),
+                    ),
                   ),
 
                   // --- 1-TAP QUICK SYMPTOM CHIPS (Instant Problem Discovery)
@@ -2187,64 +2191,60 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
       },
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 820;
-        final content = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(isDesktop ? 20 : 16, 4, isDesktop ? 20 : 16, 10),
-              child: Text(
-                'In the spotlight',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF0F172A),
-                  letterSpacing: -0.3,
-                ),
-              ),
+    final isDesktop = MediaQuery.sizeOf(context).width >= 820;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(isDesktop ? 20 : 16, 4, isDesktop ? 20 : 16, 10),
+          child: Text(
+            'In the spotlight',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF0F172A),
+              letterSpacing: -0.3,
             ),
-            if (isDesktop)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                child: Row(
-                  children: List.generate(spotlightItems.length, (i) {
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: i == spotlightItems.length - 1 ? 0 : 14),
-                        child: _buildSpotlightCard(context, spotlightItems[i]),
-                      ),
-                    );
-                  }),
-                ),
-              )
-            else
-              SizedBox(
-                height: 146,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  itemCount: spotlightItems.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, i) => SizedBox(
-                    width: 280,
+          ),
+        ),
+        if (isDesktop)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: Row(
+              children: List.generate(spotlightItems.length, (i) {
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: i == spotlightItems.length - 1 ? 0 : 14),
                     child: _buildSpotlightCard(context, spotlightItems[i]),
                   ),
-                ),
+                );
+              }),
+            ),
+          )
+        else
+          SizedBox(
+            height: 166,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              itemCount: spotlightItems.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => SizedBox(
+                width: 280,
+                child: _buildSpotlightCard(context, spotlightItems[i]),
               ),
-          ],
-        );
-
-        if (!isDesktop) return content;
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1180),
-            child: content,
+            ),
           ),
-        );
-      },
+      ],
+    );
+
+    if (!isDesktop) return content;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1180),
+        child: content,
+      ),
     );
   }
 
@@ -2259,7 +2259,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
         },
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: bgColors,
