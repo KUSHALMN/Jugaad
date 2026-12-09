@@ -1890,6 +1890,26 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
       }
       return;
     }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Row(
+            children: [
+              Icon(Icons.shield_rounded, color: Colors.white, size: 16),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Connecting via Jugaad Privacy Relay (Personal number masked)...',
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: Color(0xFF0F172A),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
     final url = Uri.parse('tel:$phone');
 
     if (await canLaunchUrl(url)) {
