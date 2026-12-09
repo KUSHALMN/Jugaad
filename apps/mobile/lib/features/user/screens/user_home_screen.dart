@@ -898,11 +898,16 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                   // --- HEADER (RepaintBoundary for isolated rasterization)
                   SliverToBoxAdapter(
                     child: RepaintBoundary(
-                      child: DashboardHeader(
-                        name: userNameAsync.value ?? (AuthService().currentUser?.displayName?.split(' ').first ?? 'User'),
-                        notificationCount: _notificationCount,
-                        bellShakeAnimation: _bellShakeAnimation,
-                        onNotificationTap: _onNotificationTap,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1180),
+                          child: DashboardHeader(
+                            name: userNameAsync.value ?? (AuthService().currentUser?.displayName?.split(' ').first ?? 'User'),
+                            notificationCount: _notificationCount,
+                            bellShakeAnimation: _bellShakeAnimation,
+                            onNotificationTap: _onNotificationTap,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -1163,10 +1168,15 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                   ),
 
                   // --- LIVE NEARBY PROS RADAR PILL
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(20.0, 2.0, 20.0, 8.0),
-                      child: _LiveNearbyProsRadarPill(),
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1180),
+                        child: const Padding(
+                          padding: EdgeInsets.fromLTRB(20.0, 2.0, 20.0, 8.0),
+                          child: _LiveNearbyProsRadarPill(),
+                        ),
+                      ),
                     ),
                   ),
 

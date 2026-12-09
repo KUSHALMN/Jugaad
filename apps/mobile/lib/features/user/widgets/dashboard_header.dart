@@ -372,19 +372,19 @@ class DashboardHeader extends ConsumerWidget {
                                   height: 11,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 1.8,
-                                    color: Color(0xFF2563EB),
+                                    color: Color(0xFF065F46),
                                   ),
                                 ),
                               )
                             else
                               Icon(
                                 userLocation.isGpsDetected ? Icons.gps_fixed_rounded : Icons.location_on_rounded,
-                                color: const Color(0xFF2563EB),
+                                color: const Color(0xFF065F46),
                                 size: 14,
                               ),
                             const SizedBox(width: 4),
                             ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 100),
+                              constraints: const BoxConstraints(maxWidth: 120),
                               child: Text(
                                 userLocation.shortName,
                                 style: GoogleFonts.plusJakartaSans(
@@ -396,38 +396,11 @@ class DashboardHeader extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            const SizedBox(width: 4),
+                            const SizedBox(width: 2),
                             const Icon(
                               Icons.keyboard_arrow_down_rounded,
                               color: Color(0xFF64748B),
                               size: 16,
-                            ),
-                            const SizedBox(width: 4),
-                            Container(
-                              width: 3,
-                              height: 3,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFCBD5E1),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF22C55E),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              "Online",
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10.5,
-                                color: const Color(0xFF16A34A),
-                                fontWeight: FontWeight.w700,
-                              ),
                             ),
                           ],
                         ),
@@ -492,46 +465,7 @@ class DashboardHeader extends ConsumerWidget {
                       );
                     }
 
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFA7F3D0)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF10B981),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF10B981).withValues(alpha: 0.5),
-                                  blurRadius: 4,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'Live in ${userLocation.city.isNotEmpty ? userLocation.city : "Mysuru"} • 38 verified technicians nearby',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF047857),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
+                    return const SizedBox.shrink();
                   },
                 ),
               ],
@@ -566,7 +500,7 @@ class DashboardHeader extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.translate_rounded, size: 14, color: Color(0xFF2563EB)),
+                      const Icon(Icons.translate_rounded, size: 14, color: Color(0xFF065F46)),
                       const SizedBox(width: 5),
                       Text(
                         activeLang.label,
