@@ -470,6 +470,12 @@ export default function SurgeGeofencingHub({ session, onConfigUpdated }) {
                 <div className="flex items-center space-x-2">
                   <MapPin className="w-3.5 h-3.5 text-zinc-400" />
                   <span className="font-semibold text-xs text-zinc-900">{z.name}</span>
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold">
+                    &lt; 20m SLA
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[9px] font-bold">
+                    RWA Gate-Pass
+                  </span>
                 </div>
                 <span className="text-[10px] text-zinc-400 block ml-5 mt-0.5">PostGIS Polygon #GEOFENCE_{z.id.toUpperCase()}</span>
               </div>
