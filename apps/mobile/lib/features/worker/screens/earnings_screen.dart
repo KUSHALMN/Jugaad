@@ -1721,8 +1721,8 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
           Expanded(
             child: _buildStatCard(
               icon: Icons.track_changes_rounded,
-              iconBg: const Color(0xFFFFF7ED),
-              iconColor: const Color(0xFFEA580C),
+              iconBg: const Color(0xFFECFDF5),
+              iconColor: const Color(0xFF065F46),
               value: '₹${_dailyTarget.toInt()}',
               title: 'Daily target',
               onTap: _showTargetConfigDialog,
@@ -1732,8 +1732,8 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
           Expanded(
             child: _buildStatCard(
               icon: Icons.bar_chart_rounded,
-              iconBg: const Color(0xFFF0FDF4),
-              iconColor: const Color(0xFF059669),
+              iconBg: const Color(0xFFECFDF5),
+              iconColor: const Color(0xFF065F46),
               value: '$pctAchieved%',
               title: 'Target completed',
               onTap: _showTargetConfigDialog,
@@ -1747,8 +1747,8 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
       children: [
         _buildStatCard(
           icon: Icons.track_changes_rounded,
-          iconBg: const Color(0xFFFFF7ED),
-          iconColor: const Color(0xFFEA580C),
+          iconBg: const Color(0xFFECFDF5),
+          iconColor: const Color(0xFF065F46),
           value: '₹${_dailyTarget.toInt()}',
           title: 'Daily target',
           onTap: _showTargetConfigDialog,
@@ -1756,8 +1756,8 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
         const SizedBox(height: 12),
         _buildStatCard(
           icon: Icons.bar_chart_rounded,
-          iconBg: const Color(0xFFF0FDF4),
-          iconColor: const Color(0xFF059669),
+          iconBg: const Color(0xFFECFDF5),
+          iconColor: const Color(0xFF065F46),
           value: '$pctAchieved%',
           title: 'Target completed',
           onTap: _showTargetConfigDialog,

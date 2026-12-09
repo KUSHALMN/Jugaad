@@ -2545,7 +2545,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                 ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
                 : Text(
                     day[0],
-                    style: TextStyle(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: isToday ? const Color(0xFFF97316) : const Color(0xFF64748B),
@@ -3072,7 +3072,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                         color: const Color(0xFFFFF7ED),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.location_on_rounded, color: Color(0xFFEA580C), size: 18),
+                      child: const Icon(Icons.location_on_rounded, color: Color(0xFF065F46), size: 18),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -3445,7 +3445,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                   icon: Icons.account_balance_wallet_rounded,
                   label: 'UPI Ledger',
                   sublabel: 'Payouts',
-                  iconColor: const Color(0xFF059669),
+                  iconColor: const Color(0xFF065F46),
                   iconBg: const Color(0xFFECFDF5),
                   onTap: () => WorkerDashboardSheets.showBankAndUpi(context),
                 ),
@@ -3456,8 +3456,8 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                   icon: Icons.description_rounded,
                   label: 'KYC Docs',
                   sublabel: 'Badges',
-                  iconColor: const Color(0xFFEA580C),
-                  iconBg: const Color(0xFFFFF7ED),
+                  iconColor: const Color(0xFF065F46),
+                  iconBg: const Color(0xFFECFDF5),
                   onTap: () => WorkerDashboardSheets.showDocuments(context),
                 ),
               ),
@@ -3467,8 +3467,8 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                   icon: Icons.radar_rounded,
                   label: 'Radius',
                   sublabel: '${_serviceRadius}km range',
-                  iconColor: const Color(0xFF7C3AED),
-                  iconBg: const Color(0xFFF5F3FF),
+                  iconColor: const Color(0xFF065F46),
+                  iconBg: const Color(0xFFECFDF5),
                   onTap: () => WorkerDashboardSheets.showServiceArea(
                     context,
                     currentRadius: _serviceRadius,

@@ -5,11 +5,11 @@ import 'package:google_fonts/google_fonts.dart';
 class WorkerAppTheme {
   // --- COLORS (Jugaad Brand: Obsidian & Signal Emerald) ---
   static const Color obsidian = Color(0xFF0F172A); // Deep Obsidian Slate
-  static const Color primaryGreen = Color(0xFF059669); // Signal Emerald
+  static const Color primaryGreen = Color(0xFF065F46); // Forest Green
   static const Color deepGreen = Color(0xFF064E3B);
   static const Color mintWash = Color(0xFFECFDF5);
   static const Color mintAccent = Color(0xFFA7F3D0);
-  static const Color accentOrange = Color(0xFFF59E0B); // Safety Amber
+  static const Color accentOrange = Color(0xFFEA580C); // Reserved for Offers & Alerts
   static const Color background = Color(0xFFF8FAFC);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color textPrimary = Color(0xFF0F172A);
@@ -69,8 +69,8 @@ class WorkerAppTheme {
   ];
 
   // --- BUTTONS ---
-  static const double buttonHeight = 56.0;
-  static final BorderRadius buttonBorderRadius = BorderRadius.circular(14.0);
+  static const double buttonHeight = 48.0;
+  static final BorderRadius buttonBorderRadius = BorderRadius.circular(12.0);
 
   // --- TYPOGRAPHY (Plus Jakarta Sans) ---
   static TextStyle display({
