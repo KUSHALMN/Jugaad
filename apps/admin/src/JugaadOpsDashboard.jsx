@@ -22,7 +22,8 @@ import {
   ShieldCheck,
   BarChart3,
   Download,
-  Video
+  Video,
+  Menu
 } from 'lucide-react';
 import { supabase } from './supabaseClient';
 import { API_ENDPOINTS } from './apiConfig';
@@ -238,6 +239,19 @@ export default function JugaadOpsDashboard() {
   const [commandQuery, setCommandQuery] = useState('');
 
   const [activeTab, setActiveTab] = useState('Dashboard');
+  const [showMobileNav, setShowMobileNav] = useState(false);
+  const adminTabs = [
+    { id: 'Dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'Jobs', label: 'Jobs', icon: CheckSquare },
+    { id: 'Workers', label: 'Workers', icon: UserCheck },
+    { id: 'Users', label: 'Users', icon: Users },
+    { id: 'Analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'Radar', label: 'Radar Map', icon: Radio },
+    { id: 'Disputes', label: 'Disputes', icon: ShieldAlert },
+    { id: 'Surge', label: 'Surge Hub', icon: Zap },
+    { id: 'KYC', label: 'KYC Suite', icon: ShieldCheck },
+    { id: 'Ops', label: 'Operations', icon: Sliders }
+  ];
   const [isLoading, setIsLoading] = useState(true);
   const [bellAlert, setBellAlert] = useState(true);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -1279,18 +1293,26 @@ export default function JugaadOpsDashboard() {
           document.body
         )}
         {/* === TOP NAVBAR === */}
-        <header className="sticky top-0 z-40 bg-white/75 border-b border-orange-200/60 backdrop-blur-xl shadow-[0_4px_24px_rgba(234,88,12,0.05)]">
-          <div className="max-w-[1440px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
-            {/* Logo Section */}
-            <div className="flex items-center space-x-3 shrink-0">
-              <div className="p-2 bg-gradient-to-br from-orange-500 to-emerald-600 rounded-xl text-white shadow-md shadow-orange-500/20">
+        <header className="sticky top-0 z-40 bg-white/85 border-b border-zinc-200/80 backdrop-blur-xl shadow-[0_4px_20px_rgba(15,23,42,0.04)]">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+            {/* Logo Section + Mobile Drawer Toggle */}
+            <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowMobileNav(true)}
+                className="md:hidden p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-4.5 h-4.5" />
+              </button>
+              <div className="p-2 bg-gradient-to-br from-emerald-700 to-emerald-900 rounded-xl text-white shadow-md shadow-emerald-900/15">
                 <Shield className="w-5 h-5" />
               </div>
               <div className="whitespace-nowrap">
                 <h1 className="text-sm font-bold text-zinc-950 tracking-tight leading-none mb-0.5">
                   Jugaad Ops
                 </h1>
-                <span className="text-[10px] font-bold text-orange-600 uppercase tracking-widest leading-none">
+                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest leading-none">
                   Admin Console
                 </span>
               </div>
@@ -1298,18 +1320,7 @@ export default function JugaadOpsDashboard() {
 
             {/* Nav Tabs for Desktop */}
             <nav className="hidden md:flex items-center space-x-0.5 overflow-x-auto no-scrollbar flex-1 min-w-0 justify-start px-1">
-              {[
-                { id: 'Dashboard', label: 'Dashboard', icon: LayoutDashboard },
-                { id: 'Jobs', label: 'Jobs', icon: CheckSquare },
-                { id: 'Workers', label: 'Workers', icon: UserCheck },
-                { id: 'Users', label: 'Users', icon: Users },
-                { id: 'Analytics', label: 'Analytics', icon: BarChart3 },
-                { id: 'Radar', label: 'Radar Map', icon: Radio },
-                { id: 'Disputes', label: 'Disputes', icon: ShieldAlert },
-                { id: 'Surge', label: 'Surge Hub', icon: Zap },
-                { id: 'KYC', label: 'KYC Suite', icon: ShieldCheck },
-                { id: 'Ops', label: 'Operations', icon: Sliders }
-              ].map((tab) => {
+              {adminTabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
                 return (
@@ -1321,10 +1332,10 @@ export default function JugaadOpsDashboard() {
                       setCategoryFilter('all');
                       setStatusFilter('all');
                     }}
-                    className={`whitespace-nowrap shrink-0 flex items-center space-x-1 px-2 py-1.5 rounded-xl text-[11.5px] font-semibold transition-all ${
+                    className={`whitespace-nowrap shrink-0 flex items-center space-x-1 px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold transition-all ${
                       isActive 
-                        ? 'bg-orange-500 text-white shadow-md shadow-orange-500/25' 
-                        : 'text-zinc-600 hover:text-orange-600 hover:bg-orange-50/70'
+                        ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/20' 
+                        : 'text-zinc-600 hover:text-emerald-800 hover:bg-emerald-50/70'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1510,15 +1521,15 @@ export default function JugaadOpsDashboard() {
         </header>
 
         {/* === MAIN CONTENT === */}
-        <main className="max-w-7xl mx-auto px-6 py-8 space-y-8 pb-24 md:pb-8">
+        <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-6 sm:space-y-8 pb-24 md:pb-8">
           
           {/* ================= TAB: DASHBOARD ================= */}
           {activeTab === 'Dashboard' && (
-            <div className="space-y-8 animate-fade-in">
+            <div className="space-y-6 sm:space-y-8 animate-fade-in">
               {/* Header block */}
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between border-b border-zinc-200/80 pb-6 mb-2">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between border-b border-zinc-200/80 pb-5 sm:pb-6 mb-2">
                 <div>
-                  <h2 className="text-[36px] font-semibold text-zinc-950 tracking-tight">
+                  <h2 className="text-2xl sm:text-[36px] font-semibold text-zinc-950 tracking-tight">
                     {(() => {
                       const hour = new Date().getHours();
                       if (hour < 12) return 'Good Morning, Admin';
@@ -2613,27 +2624,66 @@ export default function JugaadOpsDashboard() {
         </div>
       )}
 
-      {/* === BOTTOM NAVIGATION BAR (MOBILE ONLY) === */}
-      <footer className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-zinc-200/80 backdrop-blur-md bg-white/95 md:hidden">
-        <div className="max-w-md mx-auto h-16 relative flex justify-around items-center">
-          
-          {/* Tab sliding underline indicator */}
-          <div 
-            className="absolute top-0 h-0.5 bg-orange-600 transition-all duration-300 ease-out"
-            style={{
-              width: '25%',
-              left: `${['Dashboard', 'Jobs', 'Workers', 'Ops'].indexOf(activeTab) * 25}%`
-            }}
+      {/* === MOBILE NAVIGATION DRAWER (ALL 10 ADMIN MODULES) === */}
+      {showMobileNav && (
+        <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">
+          <div
+            className="absolute inset-0 bg-zinc-950/40 backdrop-blur-xs"
+            onClick={() => setShowMobileNav(false)}
           />
+          <div className="relative bg-white rounded-t-3xl border-t border-zinc-200 p-5 pb-8 shadow-2xl animate-fade-in">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-sm font-extrabold text-zinc-950">Admin Modules</h3>
+                <p className="text-[11px] text-zinc-500">Jump to any operations view</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMobileNav(false)}
+                className="p-1.5 rounded-xl bg-zinc-100 text-zinc-600 hover:text-zinc-950"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {adminTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setSearchQuery('');
+                      setCategoryFilter('all');
+                      setStatusFilter('all');
+                      setShowMobileNav(false);
+                    }}
+                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all ${
+                      isActive
+                        ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                        : 'bg-zinc-50 text-zinc-700 border-zinc-200/80 hover:bg-emerald-50 hover:text-emerald-800'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
-          {/* Navigation Items */}
+      {/* === BOTTOM NAVIGATION BAR (MOBILE ONLY) === */}
+      <footer className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-200/80 backdrop-blur-md bg-white/95 md:hidden">
+        <div className="max-w-md mx-auto h-16 relative flex justify-around items-center px-1">
           {[
-            { id: 'Dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+            { id: 'Dashboard', icon: LayoutDashboard, label: 'Home' },
             { id: 'Jobs', icon: CheckSquare, label: 'Jobs' },
             { id: 'Workers', icon: UserCheck, label: 'Workers' },
-            { id: 'Users', icon: Users, label: 'Users' },
-            { id: 'Analytics', icon: BarChart3, label: 'Analytics' },
-            { id: 'Ops', icon: Sliders, label: 'Operations' }
+            { id: 'Disputes', icon: ShieldAlert, label: 'Disputes' },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -2645,21 +2695,34 @@ export default function JugaadOpsDashboard() {
                   setSearchQuery('');
                   setCategoryFilter('all');
                   setStatusFilter('all');
+                  setShowMobileNav(false);
                 }}
-                className={`flex flex-col items-center justify-center w-full h-full relative transition-colors duration-200 ${
-                  isActive ? 'text-orange-600' : 'text-zinc-500 hover:text-zinc-900'
+                className={`flex flex-col items-center justify-center flex-1 h-full relative transition-colors duration-200 ${
+                  isActive ? 'text-emerald-700' : 'text-zinc-500 hover:text-zinc-900'
                 }`}
               >
+                {isActive && (
+                  <span className="w-8 h-0.5 rounded-full bg-emerald-700 absolute top-0" />
+                )}
                 <Icon className={`w-5 h-5 transition-transform duration-200 ${isActive ? 'scale-110' : 'scale-100'}`} />
-                <span className="text-[10px] font-medium mt-1 tracking-tight">
+                <span className="text-[10px] font-semibold mt-1 tracking-tight">
                   {tab.label}
                 </span>
-                {isActive && (
-                  <span className="w-1 h-1 rounded-full bg-orange-600 absolute bottom-1" />
-                )}
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setShowMobileNav(true)}
+            className={`flex flex-col items-center justify-center flex-1 h-full relative transition-colors duration-200 ${
+              showMobileNav || !['Dashboard', 'Jobs', 'Workers', 'Disputes'].includes(activeTab)
+                ? 'text-emerald-700'
+                : 'text-zinc-500 hover:text-zinc-900'
+            }`}
+          >
+            <Menu className="w-5 h-5" />
+            <span className="text-[10px] font-semibold mt-1 tracking-tight">More</span>
+          </button>
         </div>
       </footer>
 
