@@ -73,10 +73,9 @@ class _SpotlightCarouselState extends ConsumerState<SpotlightCarousel>
 
   void _startAutoPlay() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted || _isHovered || _isDragging) return;
-      final route = ModalRoute.of(context);
-      if (route != null && !route.isCurrent) return;
+    _timer = Timer.periodic(const Duration(milliseconds: 3500), (_) {
+      if (!mounted || _isDragging || _isHovered) return;
+      if (!TickerMode.valuesOf(context).enabled) return;
 
       if (_pageController.hasClients && _pageController.positions.length == 1) {
         final nextPage = (_currentPage + 1) % _bannerPaths.length;
@@ -84,7 +83,7 @@ class _SpotlightCarouselState extends ConsumerState<SpotlightCarousel>
           _pageController
               .animateToPage(
                 nextPage,
-                duration: const Duration(milliseconds: 650),
+                duration: const Duration(milliseconds: 750),
                 curve: Curves.easeInOutCubic,
               )
               .catchError((_) {});
@@ -370,10 +369,12 @@ class _SpotlightCarouselState extends ConsumerState<SpotlightCarousel>
               },
               child: NotificationListener<ScrollNotification>(
                 onNotification: (notification) {
-                  if (notification is ScrollStartNotification) {
+                  // Only pause auto-transition for actual user drag gestures,
+                  // not programmatic animateToPage() transitions.
+                  if (notification is ScrollStartNotification && notification.dragDetails != null) {
                     _isDragging = true;
                     _timer?.cancel();
-                  } else if (notification is ScrollEndNotification) {
+                  } else if (notification is ScrollEndNotification && _isDragging) {
                     _isDragging = false;
                     _restartAutoPlayWithDelay(4);
                   }
