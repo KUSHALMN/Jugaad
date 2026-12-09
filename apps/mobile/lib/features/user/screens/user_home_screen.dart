@@ -1352,22 +1352,29 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+                                colors: [Color(0xFFF59E0B), Color(0xFFEA580C)],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: const Color(0xFF334155)),
+                              border: Border.all(color: const Color(0xFFFBBF24), width: 1.2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFEA580C).withValues(alpha: 0.22),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
                             child: Row(
                               children: [
                                 Container(
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEA580C).withValues(alpha: 0.2),
+                                    color: Colors.white.withValues(alpha: 0.22),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFFFB923C), size: 16),
+                                  child: const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 16),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -1386,7 +1393,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                         '₹0 visit fee • Priority < 20-min dispatch • Free seasonal checkup',
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 10.5,
-                                          color: const Color(0xFF94A3B8),
+                                          color: const Color(0xFFFFFBEB),
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -1394,9 +1401,9 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                   ),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF059669),
+                                    color: Colors.white,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
@@ -1404,7 +1411,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w800,
-                                      color: Colors.white,
+                                      color: const Color(0xFFEA580C),
                                     ),
                                   ),
                                 ),
