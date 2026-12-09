@@ -6,10 +6,16 @@ class UserAppTheme {
   // --- COLORS (Jugaad Brand: Obsidian & Signal Emerald) ---
   static const Color obsidian = Color(0xFF0F172A); // Deep Obsidian Slate
   static const Color primaryColor = Color(0xFF059669); // Signal Emerald
+  static const Color forestGreen = Color(0xFF065F46); // Primary Forest Green
+  static const Color forestDark = Color(0xFF064E3B);
+  static const Color forestDeepText = Color(0xFF0F3D2E);
   static const Color primaryBlue = primaryColor; // Backward-compatible alias
   static const Color primaryGreen = primaryColor; // Signal Emerald
   static const Color mintWash = Color(0xFFECFDF5); // Soft Emerald Tint
+  static const Color mintSoft = Color(0xFFDCFCE7);
+  static const Color mintBorder = Color(0xFFBBF7D0);
   static const Color accentOrange = Color(0xFFF59E0B); // Safety Amber
+  static const Color offerOrange = Color(0xFFEA580C); // Reserved for Offers & Alerts
   static const Color skyAccent = accentOrange; // Backward-compatible alias
   static const Color background = Color(0xFFF8FAFC);
   static const Color surface = Color(0xFFFFFFFF);

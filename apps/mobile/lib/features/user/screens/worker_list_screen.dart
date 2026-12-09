@@ -1896,12 +1896,16 @@ class _WorkerCardState extends State<_WorkerCard> {
                           decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF94A3B8)),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          '$jobs completed jobs',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF475569),
+                        Flexible(
+                          child: Text(
+                            '$jobs completed jobs',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF475569),
+                            ),
                           ),
                         ),
                       ],
@@ -1927,12 +1931,16 @@ class _WorkerCardState extends State<_WorkerCard> {
                               children: [
                                 Icon(skillIcon, size: 12, color: const Color(0xFF475569)),
                                 const SizedBox(width: 4),
-                                Text(
-                                  s,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: const Color(0xFF334155),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
+                                Flexible(
+                                  child: Text(
+                                    s,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: const Color(0xFF334155),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1954,12 +1962,16 @@ class _WorkerCardState extends State<_WorkerCard> {
                           children: [
                             const Icon(Icons.work_outline_rounded, color: Color(0xFF64748B), size: 14),
                             const SizedBox(width: 4),
-                            Text(
-                              '$exp Experience',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF475569),
+                            Flexible(
+                              child: Text(
+                                '$exp Experience',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: const Color(0xFF475569),
+                                ),
                               ),
                             ),
                           ],
@@ -2121,17 +2133,29 @@ class _WorkerCardState extends State<_WorkerCard> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          '₹$rate/hr',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                            color: const Color(0xFF0F172A),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '₹$rate/hr',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                                color: const Color(0xFF0F172A),
+                              ),
+                            ),
                           ),
                         ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
+                        const SizedBox(width: 8),
+                        Flexible(
+                          flex: 2,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
                             InkWell(
                               onTap: widget.onCall,
                               borderRadius: BorderRadius.circular(12),
@@ -2176,7 +2200,9 @@ class _WorkerCardState extends State<_WorkerCard> {
                                 ],
                               ),
                             ),
-                          ],
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),

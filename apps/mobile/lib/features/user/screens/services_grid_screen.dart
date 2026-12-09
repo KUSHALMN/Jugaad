@@ -209,7 +209,10 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     Text(
                                       tr.allServices,
@@ -220,7 +223,6 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
                                         letterSpacing: -0.6,
                                       ),
                                     ),
-                                    const SizedBox(width: 10),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 4),
