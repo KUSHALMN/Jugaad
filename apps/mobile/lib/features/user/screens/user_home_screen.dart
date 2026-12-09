@@ -1171,155 +1171,172 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                     ),
                   ),
 
-                  // --- SEARCH & MINIMAL TODAY'S OFFER BANNER ---
+                  // --- RESPONSIVE HERO (Mobile Full-Bleed Teal | Desktop 2-Col Split) ---
                   SliverToBoxAdapter(
-                    child: Container(
-                      margin: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF0D9488), Color(0xFF065F46)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF065F46).withValues(alpha: 0.20),
-                            blurRadius: 18,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.fromLTRB(14.0, 14.0, 14.0, 10.0),
-                            child: _InteractiveHomeSearchBar(),
-                          ),
-                          MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                              onTap: () {
-                                HapticFeedback.lightImpact();
-                                context.push('/user/book');
-                              },
-                              child: Container(
-                                width: double.infinity,
-                                margin: const EdgeInsets.fromLTRB(14.0, 0.0, 14.0, 14.0),
-                                padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 16.0),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.16),
-                                  ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isDesktop = constraints.maxWidth >= 820;
+                        if (!isDesktop) {
+                          return Container(
+                            margin: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF0D9488), Color(0xFF065F46)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF065F46).withValues(alpha: 0.20),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 8),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFFEF08A),
-                                              borderRadius: BorderRadius.circular(20),
-                                            ),
-                                            child: Text(
-                                              "TODAY'S OFFER",
-                                              style: GoogleFonts.plusJakartaSans(
-                                                fontSize: 9.5,
-                                                fontWeight: FontWeight.w900,
-                                                color: const Color(0xFF0F172A),
-                                                letterSpacing: 0.7,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            'First Service Visit Free',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 21,
-                                              height: 1.15,
-                                              fontWeight: FontWeight.w800,
-                                              color: Colors.white,
-                                              letterSpacing: -0.4,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            '₹0 inspection fee on your first booking • 20-min arrival',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w500,
-                                              color: const Color(0xFFD1FAE5),
-                                            ),
-                                          ),
-                                        ],
+                              ],
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Column(
+                              children: [
+                                const Padding(
+                                  padding: EdgeInsets.fromLTRB(14.0, 14.0, 14.0, 10.0),
+                                  child: _InteractiveHomeSearchBar(),
+                                ),
+                                _buildTodaysOfferBannerCard(
+                                  context,
+                                  margin: const EdgeInsets.fromLTRB(14.0, 0.0, 14.0, 14.0),
+                                  isStandaloneCard: false,
+                                ),
+                              ],
+                            ),
+                          ).animate().fadeIn(duration: 320.ms).slideY(begin: 0.04, end: 0);
+                        }
+
+                        // Desktop / Wide Web Layout (mirrors reference video)
+                        return Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1180),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(20.0, 8.0, 20.0, 18.0),
+                              child: Column(
+                                children: [
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(maxWidth: 720),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(28),
+                                        border: Border.all(color: const Color(0xFFE2E8F0)),
                                       ),
+                                      child: const _InteractiveHomeSearchBar(),
                                     ),
-                                    const SizedBox(width: 14),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      mainAxisSize: MainAxisSize.min,
+                                  ),
+                                  const SizedBox(height: 18),
+                                  IntrinsicHeight(
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: [
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                                          textBaseline: TextBaseline.alphabetic,
-                                          children: [
-                                            Text(
-                                              '₹0',
-                                              style: GoogleFonts.plusJakartaSans(
-                                                fontSize: 24,
-                                                fontWeight: FontWeight.w900,
-                                                color: const Color(0xFFFEF08A),
-                                                height: 1.0,
-                                              ),
+                                        // Left Column: Quick Category Picker Card
+                                        Expanded(
+                                          flex: 5,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(18),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(22),
+                                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: Color(0x060F172A),
+                                                  blurRadius: 14,
+                                                  offset: Offset(0, 4),
+                                                ),
+                                              ],
                                             ),
-                                            const SizedBox(width: 5),
-                                            Text(
-                                              '₹199',
-                                              style: GoogleFonts.plusJakartaSans(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.white.withValues(alpha: 0.65),
-                                                decoration: TextDecoration.lineThrough,
-                                              ),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                  'What do you need fixed today?',
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: const Color(0xFF0F172A),
+                                                    letterSpacing: -0.2,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 12),
+                                                Row(
+                                                  children: [
+                                                    _buildDesktopQuickTile(
+                                                      context,
+                                                      icon: Icons.ac_unit_rounded,
+                                                      label: 'AC & Cooling',
+                                                      color: const Color(0xFF0284C7),
+                                                      bg: const Color(0xFFF0F9FF),
+                                                      query: 'AC Service',
+                                                    ),
+                                                    const SizedBox(width: 10),
+                                                    _buildDesktopQuickTile(
+                                                      context,
+                                                      icon: Icons.bolt_rounded,
+                                                      label: 'Electrician',
+                                                      color: const Color(0xFFD97706),
+                                                      bg: const Color(0xFFFFFBEB),
+                                                      query: 'Electrician',
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 10),
+                                                Row(
+                                                  children: [
+                                                    _buildDesktopQuickTile(
+                                                      context,
+                                                      icon: Icons.plumbing_rounded,
+                                                      label: 'Plumber',
+                                                      color: const Color(0xFF059669),
+                                                      bg: const Color(0xFFECFDF5),
+                                                      query: 'Plumber',
+                                                    ),
+                                                    const SizedBox(width: 10),
+                                                    _buildDesktopQuickTile(
+                                                      context,
+                                                      icon: Icons.cleaning_services_rounded,
+                                                      label: 'Deep Clean',
+                                                      color: const Color(0xFF7C3AED),
+                                                      bg: const Color(0xFFF5F3FF),
+                                                      query: 'Cleaning',
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
                                             ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(20),
                                           ),
-                                          child: Text(
-                                            'Book Now →',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w800,
-                                              color: const Color(0xFF065F46),
-                                            ),
+                                        ),
+                                        const SizedBox(width: 18),
+                                        // Right Column: Rounded Today's Offer Hero Card
+                                        Expanded(
+                                          flex: 7,
+                                          child: _buildTodaysOfferBannerCard(
+                                            context,
+                                            margin: EdgeInsets.zero,
+                                            isStandaloneCard: true,
                                           ),
                                         ),
                                       ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    ).animate().fadeIn(duration: 320.ms).slideY(begin: 0.04, end: 0),
+                        ).animate().fadeIn(duration: 320.ms).slideY(begin: 0.04, end: 0);
+                      },
+                    ),
+                  ),
+
+                  // --- IN THE SPOTLIGHT (Minimal Offer Cards Rail) ---
+                  SliverToBoxAdapter(
+                    child: _buildInTheSpotlightSection(context),
                   ),
 
                   // --- 1-TAP QUICK SYMPTOM CHIPS (Instant Problem Discovery)
@@ -1914,6 +1931,427 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopQuickTile(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color bg,
+    required String query,
+  }) {
+    return Expanded(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            context.push('/user/worker-search?service=${Uri.encodeComponent(query)}');
+          },
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(icon, color: color, size: 18),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF0F172A),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTodaysOfferBannerCard(
+    BuildContext context, {
+    required EdgeInsets margin,
+    required bool isStandaloneCard,
+  }) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          context.push('/user/book');
+        },
+        child: Container(
+          width: double.infinity,
+          margin: margin,
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 18.0),
+          decoration: BoxDecoration(
+            gradient: isStandaloneCard
+                ? const LinearGradient(
+                    colors: [Color(0xFF0D9488), Color(0xFF065F46)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+            color: isStandaloneCard ? null : Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(isStandaloneCard ? 22 : 18),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: isStandaloneCard ? 0.12 : 0.16),
+            ),
+            boxShadow: isStandaloneCard
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF065F46).withValues(alpha: 0.22),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF08A),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        "TODAY'S OFFER",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFF0F172A),
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'First Service Visit Free',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: isStandaloneCard ? 24 : 20,
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      '₹0 inspection fee on your first booking • 20-min arrival',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: isStandaloneCard ? 12.5 : 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFFD1FAE5),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        '₹0',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: isStandaloneCard ? 28 : 24,
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFFFEF08A),
+                          height: 1.0,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        '₹199',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.65),
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      'Book Now →',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF065F46),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInTheSpotlightSection(BuildContext context) {
+    final spotlightItems = [
+      {
+        'badge': 'Save ₹200',
+        'badgeBg': const Color(0xFF059669),
+        'badgeText': Colors.white,
+        'title': 'AC Deep Jet-Wash',
+        'subtitle': 'Zero mess • 30-day warranty',
+        'query': 'AC Service',
+        'bg': const [Color(0xFF0F172A), Color(0xFF1E293B)],
+        'textColor': Colors.white,
+        'subColor': const Color(0xFFCBD5E1),
+        'ctaBg': Colors.white,
+        'ctaText': const Color(0xFF0F172A),
+        'icon': Icons.ac_unit_rounded,
+        'iconColor': const Color(0xFF38BDF8),
+      },
+      {
+        'badge': '20-Min Arrival',
+        'badgeBg': const Color(0xFFD97706),
+        'badgeText': Colors.white,
+        'title': 'MCB & Wiring Safety',
+        'subtitle': 'Inspection waived on repair',
+        'query': 'Electrician',
+        'bg': const [Color(0xFFFFFBEB), Color(0xFFFEF3C7)],
+        'textColor': const Color(0xFF0F172A),
+        'subColor': const Color(0xFF78350F),
+        'ctaBg': const Color(0xFF0F172A),
+        'ctaText': Colors.white,
+        'icon': Icons.bolt_rounded,
+        'iconColor': const Color(0xFFD97706),
+      },
+      {
+        'badge': '₹0 First Visit',
+        'badgeBg': const Color(0xFF059669),
+        'badgeText': Colors.white,
+        'title': 'Tap, Pipe & Geyser',
+        'subtitle': 'Verified pros • MRP parts receipt',
+        'query': 'Plumber',
+        'bg': const [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
+        'textColor': const Color(0xFF064E3B),
+        'subColor': const Color(0xFF047857),
+        'ctaBg': const Color(0xFF065F46),
+        'ctaText': Colors.white,
+        'icon': Icons.plumbing_rounded,
+        'iconColor': const Color(0xFF059669),
+      },
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 820;
+        final content = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(isDesktop ? 20 : 16, 4, isDesktop ? 20 : 16, 10),
+              child: Text(
+                'In the spotlight',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF0F172A),
+                  letterSpacing: -0.3,
+                ),
+              ),
+            ),
+            if (isDesktop)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                child: Row(
+                  children: List.generate(spotlightItems.length, (i) {
+                    return Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(right: i == spotlightItems.length - 1 ? 0 : 14),
+                        child: _buildSpotlightCard(context, spotlightItems[i]),
+                      ),
+                    );
+                  }),
+                ),
+              )
+            else
+              SizedBox(
+                height: 146,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  itemCount: spotlightItems.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, i) => SizedBox(
+                    width: 280,
+                    child: _buildSpotlightCard(context, spotlightItems[i]),
+                  ),
+                ),
+              ),
+          ],
+        );
+
+        if (!isDesktop) return content;
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1180),
+            child: content,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSpotlightCard(BuildContext context, Map<String, dynamic> item) {
+    final bgColors = item['bg'] as List<Color>;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          context.push('/user/worker-search?service=${Uri.encodeComponent(item['query'] as String)}');
+        },
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: bgColors,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: Colors.black.withValues(alpha: 0.06),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: item['badgeBg'] as Color,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        item['badge'] as String,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          color: item['badgeText'] as Color,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      item['title'] as String,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: item['textColor'] as Color,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item['subtitle'] as String,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: item['subColor'] as Color,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: item['ctaBg'] as Color,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'Book now',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: item['ctaText'] as Color,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: (item['iconColor'] as Color).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  item['icon'] as IconData,
+                  color: item['iconColor'] as Color,
+                  size: 26,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
