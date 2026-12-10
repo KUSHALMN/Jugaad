@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.9.0] - 2026-12-10
+### Changed
+- **Animated Hero Offer Carousel**: Upgraded `TodaysOfferBanner` into a 3-slide auto-advancing promo carousel with story-style progress pills, rotating curved text stamp, `₹199 → ₹0` price reveal, dark studio-curtain `20 Minutes` arrival slide, and kinetic service category switcher.
+- **Admin Ops Dashboard**: Updated `JugaadOpsDashboard.jsx` and `index.css` styling and layout refinements.
+- **Dev Watcher**: Updated `scripts/watch_flutter.py` configuration.
+
+---
+
 ## [1.8.0] - 2026-11-25
 ### Added
 - **User Account Profile Redesign**: Upgraded `UserPortalScreen` with soft-mint hero card, Mysuru cityscape watermark, avatar camera edit badge, `Edit Profile` pill, and `Total Bookings` / `Your Rating` KPI cards.
