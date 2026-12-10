@@ -2736,6 +2736,10 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                 ),
                 // 1. Top Mint-Green Header Card
                 _buildTopMatchHeaderCard(),
+                const SizedBox(height: 12),
+
+                // 1b. Live Arrival Timeline Stepper
+                _buildArrivalTimelineStepper(eta: eta),
                 const SizedBox(height: 14),
 
                 // 2. Main White Presentation Card
@@ -3134,6 +3138,125 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         ),
       ),
     );
+  }
+
+  // ── LIVE ARRIVAL TIMELINE STEPPER ────────────────────────────
+  Widget _buildArrivalTimelineStepper({required String eta}) {
+    final steps = [
+      ('Matched', true, false),
+      ('On the Way ($eta min)', true, true),
+      ('Arrived', false, false),
+      ('Inspection', false, false),
+      ('Completed', false, false),
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: List.generate(steps.length, (i) {
+          final (label, reached, isCurrent) = steps[i];
+          final isLast = i == steps.length - 1;
+          return Expanded(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          if (i > 0)
+                            Expanded(
+                              child: Container(
+                                height: 2.5,
+                                color: reached
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFE2E8F0),
+                              ),
+                            )
+                          else
+                            const Spacer(),
+                          Container(
+                            width: isCurrent ? 14 : 10,
+                            height: isCurrent ? 14 : 10,
+                            decoration: BoxDecoration(
+                              color: reached
+                                  ? const Color(0xFF059669)
+                                  : const Color(0xFFE2E8F0),
+                              shape: BoxShape.circle,
+                              border: isCurrent
+                                  ? Border.all(
+                                      color: const Color(0xFFA7F3D0),
+                                      width: 3,
+                                    )
+                                  : null,
+                            ),
+                          )
+                              .animate(
+                                onPlay: isCurrent
+                                    ? (c) => c.repeat(reverse: true)
+                                    : null,
+                              )
+                              .scale(
+                                begin: const Offset(1.0, 1.0),
+                                end: isCurrent
+                                    ? const Offset(1.22, 1.22)
+                                    : const Offset(1.0, 1.0),
+                                duration: 850.ms,
+                              ),
+                          if (!isLast)
+                            Expanded(
+                              child: Container(
+                                height: 2.5,
+                                color: (i + 1 < steps.length && steps[i + 1].$2)
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFE2E8F0),
+                              ),
+                            )
+                          else
+                            const Spacer(),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
+                          fontSize: 10,
+                          fontWeight: isCurrent
+                              ? FontWeight.w800
+                              : (reached ? FontWeight.w600 : FontWeight.w500),
+                          color: isCurrent
+                              ? const Color(0xFF059669)
+                              : (reached
+                                  ? const Color(0xFF0F172A)
+                                  : const Color(0xFF94A3B8)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    ).animate().fadeIn(duration: 280.ms).slideY(begin: 0.04, end: 0);
   }
 
   // ── TOP MINT GREEN STATUS CARD ───────────────────────────────
