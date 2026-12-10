@@ -28,6 +28,7 @@ import {
 import { supabase } from './supabaseClient';
 import { API_ENDPOINTS } from './apiConfig';
 import RadarMapModal from './components/RadarMapModal';
+import CommandCenterVisuals, { MiniSparkline } from './components/CommandCenterVisuals';
 import DisputesManager from './components/DisputesManager';
 import SurgeGeofencingHub from './components/SurgeGeofencingHub';
 import EnhancedKycAudit from './components/EnhancedKycAudit';
@@ -1566,19 +1567,37 @@ export default function JugaadOpsDashboard() {
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                   {/* KPI: Jobs */}
                   <div className="jugaad-glass rounded-[22px] p-5 border-orange-200/60 transition-all duration-150 ease-out hover:scale-[1.01]">
-                    <span className="text-xs font-semibold text-orange-600 uppercase tracking-wider block">Jobs</span>
-                    <h3 className="text-[28px] font-bold text-zinc-900 mt-2 leading-none">
-                      <AnimatedCounter value={stats.activeJobs} />
-                    </h3>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+                        <span className="text-xs font-semibold text-orange-600 uppercase tracking-wider">Jobs</span>
+                      </div>
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">+18%</span>
+                    </div>
+                    <div className="flex items-end justify-between mt-2">
+                      <h3 className="text-[28px] font-bold text-zinc-900 leading-none">
+                        <AnimatedCounter value={stats.activeJobs} />
+                      </h3>
+                      <MiniSparkline points={[8, 12, 10, 16, 15, 20, Math.max(stats.activeJobs, 22)]} color="#f97316" id="jobs" />
+                    </div>
                     <span className="text-xs text-zinc-500 mt-2 block">Active matching queue</span>
                   </div>
 
                   {/* KPI: Workers */}
                   <div className="jugaad-glass rounded-[22px] p-5 border-emerald-200/60 transition-all duration-150 ease-out hover:scale-[1.01]">
-                    <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider block">Workers</span>
-                    <h3 className="text-[28px] font-bold text-zinc-900 mt-2 leading-none">
-                      <AnimatedCounter value={stats.onlineWorkers || allWorkers.length || 21} />
-                    </h3>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Workers</span>
+                      </div>
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">+12%</span>
+                    </div>
+                    <div className="flex items-end justify-between mt-2">
+                      <h3 className="text-[28px] font-bold text-zinc-900 leading-none">
+                        <AnimatedCounter value={stats.onlineWorkers || allWorkers.length || 21} />
+                      </h3>
+                      <MiniSparkline points={[14, 15, 17, 16, 19, 20, stats.onlineWorkers || allWorkers.length || 21]} color="#10b981" id="workers" />
+                    </div>
                     <span className="text-xs text-zinc-500 mt-2 block">
                       {allWorkers.length > 0 ? `${allWorkers.length} active service partners` : 'Online service providers'}
                     </span>
@@ -1586,19 +1605,31 @@ export default function JugaadOpsDashboard() {
 
                   {/* KPI: Revenue */}
                   <div className="jugaad-glass rounded-[22px] p-5 border-emerald-200/60 transition-all duration-150 ease-out hover:scale-[1.01]">
-                    <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider block">Revenue</span>
-                    <h3 className="text-[28px] font-bold text-emerald-700 mt-2 leading-none">
-                      ₹<AnimatedCounter value={stats.emergencyRevenue} />
-                    </h3>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Revenue</span>
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">+24%</span>
+                    </div>
+                    <div className="flex items-end justify-between mt-2">
+                      <h3 className="text-[28px] font-bold text-emerald-700 leading-none">
+                        ₹<AnimatedCounter value={stats.emergencyRevenue} />
+                      </h3>
+                      <MiniSparkline points={[1800, 2100, 2400, 2250, 2900, 3400, stats.emergencyRevenue || 3850]} color="#059669" id="rev" />
+                    </div>
                     <span className="text-xs text-zinc-500 mt-2 block">Total platform bookings</span>
                   </div>
 
                   {/* KPI: Response */}
                   <div className="jugaad-glass rounded-[22px] p-5 border-orange-200/60 transition-all duration-150 ease-out hover:scale-[1.01]">
-                    <span className="text-xs font-semibold text-orange-600 uppercase tracking-wider block">Response Time</span>
-                    <h3 className="text-[28px] font-bold text-orange-600 mt-2 leading-none">
-                      {stats.avgResponseTime.toFixed(1)}m
-                    </h3>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-orange-600 uppercase tracking-wider">Response Time</span>
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">-0.4m</span>
+                    </div>
+                    <div className="flex items-end justify-between mt-2">
+                      <h3 className="text-[28px] font-bold text-orange-600 leading-none">
+                        {stats.avgResponseTime.toFixed(1)}m
+                      </h3>
+                      <MiniSparkline points={[3.2, 2.9, 2.7, 2.5, 2.3, 2.1, stats.avgResponseTime || 1.9]} color="#0ea5e9" id="resp" />
+                    </div>
                     <span className="text-xs text-zinc-500 mt-2 block">Avg dispatch response</span>
                   </div>
                 </div>
@@ -1673,6 +1704,9 @@ export default function JugaadOpsDashboard() {
                   </button>
                 </div>
               </section>
+
+              {/* Command Center Visualizations: Zone Pulse, Live Stream, Funnel & Category Donut */}
+              <CommandCenterVisuals jobs={jobs} allWorkers={allWorkers} />
 
               {/* Section: Active Jobs Table */}
               <section className="space-y-4">
