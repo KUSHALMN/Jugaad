@@ -112,7 +112,7 @@ def main():
             pass
 
     cmd = [flutter_cmd, "run", "-d", target_dev]
-    if target_dev in ("chrome", "edge"):
+    if target_dev in ("chrome", "edge", "web-server"):
         cmd.extend(["--web-port", "3000"])
 
     print("=" * 65)
