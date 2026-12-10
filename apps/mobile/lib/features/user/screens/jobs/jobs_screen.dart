@@ -675,6 +675,52 @@ class _ActiveJobCard extends StatelessWidget {
                   );
                 }),
               ),
+              const SizedBox(height: 10),
+              // Escrow Shield Meter
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.verified_user_rounded, size: 14, color: Color(0xFF059669)),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        status == 'in_progress'
+                            ? 'Escrow Shield: OTP Verified • Protected until completion'
+                            : 'Escrow Shield: Held Safely • Released only after your OTP',
+                        style: GoogleFonts.inter(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF065F46),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDCFCE7),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        status == 'in_progress' ? 'OTP OK' : 'SECURED',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF15803D),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
