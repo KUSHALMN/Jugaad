@@ -6,9 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/user_app_theme.dart';
 
-/// Pro multi-slide animated hero banner carousel inspired by editorial
-/// service-app promos: auto-advancing horizontal slides, story-style progress
-/// pills, kinetic rotating arc labels, rolling counters, and studio lighting.
+/// Pro multi-slide animated hero banner carousel with luxury designer motion:
+/// staggered slide-in choreography, twinkling sparkle particles, rotating
+/// circular seal, volumetric dark-curtain spotlight, and story progress pills.
 class TodaysOfferBanner extends StatefulWidget {
   final EdgeInsets margin;
   final bool isStandaloneCard;
@@ -26,7 +26,7 @@ class TodaysOfferBanner extends StatefulWidget {
 class _TodaysOfferBannerState extends State<TodaysOfferBanner>
     with TickerProviderStateMixin {
   static const int _slideCount = 3;
-  static const Duration _slideDuration = Duration(milliseconds: 4500);
+  static const Duration _slideDuration = Duration(milliseconds: 4800);
 
   late final PageController _pageController;
   late final AnimationController _progressController;
@@ -53,12 +53,12 @@ class _TodaysOfferBannerState extends State<TodaysOfferBanner>
 
     _ambientController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 8),
+      duration: const Duration(seconds: 9),
     )..repeat();
 
     _sheenController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 4200),
+      duration: const Duration(milliseconds: 3800),
     )..repeat();
 
     _progressController.forward();
@@ -77,7 +77,7 @@ class _TodaysOfferBannerState extends State<TodaysOfferBanner>
     if (!mounted) return;
     _pageController.animateToPage(
       index,
-      duration: const Duration(milliseconds: 560),
+      duration: const Duration(milliseconds: 580),
       curve: Curves.easeInOutCubic,
     );
   }
@@ -137,8 +137,8 @@ class _TodaysOfferBannerState extends State<TodaysOfferBanner>
               borderRadius: borderRadius,
               boxShadow: [
                 BoxShadow(
-                  color: Color(_isHovered ? 0x22065F46 : 0x12065F46),
-                  blurRadius: _isHovered ? 24 : 16,
+                  color: Color(_isHovered ? 0x24065F46 : 0x12065F46),
+                  blurRadius: _isHovered ? 26 : 16,
                   offset: Offset(0, _isHovered ? 10 : 6),
                 ),
               ],
@@ -173,10 +173,46 @@ class _TodaysOfferBannerState extends State<TodaysOfferBanner>
                   ],
                 ),
 
-                // Story-style progress pills at bottom-right (like reference video)
+                // Subtle hover-only left/right arrows on desktop
+                if (widget.isStandaloneCard) ...[
+                  AnimatedOpacity(
+                    opacity: _isHovered ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 180),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: _MiniArrowButton(
+                          icon: Icons.chevron_left_rounded,
+                          isDark: _currentIndex != 0,
+                          onTap: () => _goToSlide(
+                            (_currentIndex - 1 + _slideCount) % _slideCount,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  AnimatedOpacity(
+                    opacity: _isHovered ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 180),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: _MiniArrowButton(
+                          icon: Icons.chevron_right_rounded,
+                          isDark: _currentIndex != 0,
+                          onTap: () => _goToSlide((_currentIndex + 1) % _slideCount),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+
+                // Story-style progress pills at bottom-right
                 Positioned(
                   right: widget.isStandaloneCard ? 20 : 14,
-                  bottom: widget.isStandaloneCard ? 14 : 11,
+                  bottom: widget.isStandaloneCard ? 13 : 10,
                   child: _StoryProgressPills(
                     count: _slideCount,
                     currentIndex: _currentIndex,
@@ -194,8 +230,8 @@ class _TodaysOfferBannerState extends State<TodaysOfferBanner>
   }
 }
 
-/// Slide 1: User's signature "First Service Visit Free" card with kinetic
-/// rotating service ring, animated ₹199 -> ₹0 reveal, and glass sheen.
+/// Slide 1: Mint editorial offer card with staggered reveal, twinkling sparkles,
+/// clean circular rotating seal around ₹0, and CTA sheen.
 class _FirstOfferSlide extends StatelessWidget {
   final bool isStandaloneCard;
   final AnimationController ambientController;
@@ -214,13 +250,15 @@ class _FirstOfferSlide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCompact = MediaQuery.sizeOf(context).width < 360;
+    final sealSize = isStandaloneCard ? 104.0 : 86.0;
+    final coreSize = isStandaloneCard ? 72.0 : 60.0;
 
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
             UserAppTheme.surface,
-            Color.lerp(UserAppTheme.surface, UserAppTheme.mintWash, 0.42)!,
+            Color.lerp(UserAppTheme.surface, UserAppTheme.mintWash, 0.45)!,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -231,7 +269,7 @@ class _FirstOfferSlide extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Floating ambient mint orbs
+          // Floating ambient mint orbs + twinkling 4-point sparkles
           AnimatedBuilder(
             animation: ambientController,
             builder: (context, _) {
@@ -242,10 +280,10 @@ class _FirstOfferSlide extends StatelessWidget {
                     top: -38 + math.cos(t) * 6,
                     right: -28 + math.sin(t) * 8,
                     child: Container(
-                      width: 122,
-                      height: 122,
+                      width: 128,
+                      height: 128,
                       decoration: BoxDecoration(
-                        color: UserAppTheme.mintSoft.withValues(alpha: 0.8),
+                        color: UserAppTheme.mintSoft.withValues(alpha: 0.85),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -254,14 +292,23 @@ class _FirstOfferSlide extends StatelessWidget {
                     bottom: -44 + math.sin(t) * 5,
                     left: -24 + math.cos(t) * 10,
                     child: Container(
-                      width: 136,
-                      height: 82,
+                      width: 140,
+                      height: 84,
                       decoration: BoxDecoration(
-                        color: UserAppTheme.mintSoft.withValues(alpha: 0.68),
+                        color: UserAppTheme.mintSoft.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(60),
                       ),
                     ),
                   ),
+                  if (!reduceMotion)
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _SparkleFieldPainter(
+                          phase: ambientController.value,
+                          color: const Color(0xFF10B981),
+                        ),
+                      ),
+                    ),
                 ],
               );
             },
@@ -274,21 +321,21 @@ class _FirstOfferSlide extends StatelessWidget {
                 child: AnimatedBuilder(
                   animation: sheenController,
                   builder: (context, _) {
-                    if (sheenController.value > 0.30) return const SizedBox.shrink();
+                    if (sheenController.value > 0.28) return const SizedBox.shrink();
                     final eased = Curves.easeInOutSine.transform(
-                      (sheenController.value / 0.30).clamp(0.0, 1.0),
+                      (sheenController.value / 0.28).clamp(0.0, 1.0),
                     );
                     return FractionalTranslation(
                       translation: Offset(-1.6 + eased * 3.2, 0),
                       child: Transform.rotate(
                         angle: -0.35,
                         child: Container(
-                          width: 90,
+                          width: 95,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
                                 Colors.white.withValues(alpha: 0.0),
-                                Colors.white.withValues(alpha: 0.45),
+                                Colors.white.withValues(alpha: 0.50),
                                 Colors.white.withValues(alpha: 0.0),
                               ],
                             ),
@@ -303,10 +350,10 @@ class _FirstOfferSlide extends StatelessWidget {
 
           Padding(
             padding: EdgeInsets.fromLTRB(
-              isCompact ? 12 : (isStandaloneCard ? 22 : 16),
-              isStandaloneCard ? 18 : 14,
-              isCompact ? 12 : (isStandaloneCard ? 22 : 16),
-              isStandaloneCard ? 22 : 18,
+              isCompact ? 12 : (isStandaloneCard ? 26 : 16),
+              isStandaloneCard ? 16 : 12,
+              isCompact ? 12 : (isStandaloneCard ? 26 : 16),
+              isStandaloneCard ? 18 : 16,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -319,68 +366,122 @@ class _FirstOfferSlide extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: UserAppTheme.mintSoft,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFBBF7D0)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.bolt_rounded, color: Color(0xFF16A34A), size: 13),
-                            const SizedBox(width: 4),
-                            Text(
-                              "TODAY'S OFFER",
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: UserAppTheme.forestDeepText,
-                                letterSpacing: 0.6,
+                      _StaggerReveal(
+                        isActive: isActive,
+                        delayMs: 0,
+                        reduceMotion: reduceMotion,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: UserAppTheme.mintSoft,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFBBF7D0)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AnimatedBuilder(
+                                animation: ambientController,
+                                builder: (context, child) {
+                                  final s = reduceMotion
+                                      ? 1.0
+                                      : 1.0 + 0.16 * math.max(0, math.sin(ambientController.value * 6 * math.pi));
+                                  return Transform.scale(scale: s, child: child);
+                                },
+                                child: const Icon(Icons.bolt_rounded, color: Color(0xFF16A34A), size: 13),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Text(
+                                "TODAY'S OFFER",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: UserAppTheme.forestDeepText,
+                                  letterSpacing: 0.6,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 9),
-                      RichText(
-                        text: TextSpan(
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: isStandaloneCard ? 24 : 19.5,
-                            height: 1.15,
-                            fontWeight: FontWeight.w900,
-                            color: UserAppTheme.forestDeepText,
-                            letterSpacing: -0.5,
-                          ),
-                          children: [
-                            const TextSpan(text: 'First Service Visit '),
-                            TextSpan(
-                              text: 'Free',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: isStandaloneCard ? 24 : 19.5,
-                                fontWeight: FontWeight.w900,
-                                fontStyle: FontStyle.italic,
-                                color: const Color(0xFF16A34A),
-                                decoration: TextDecoration.underline,
-                                decorationColor: const Color(0xFF22C55E),
-                                decorationThickness: 2.2,
-                              ),
+                      const SizedBox(height: 8),
+                      _StaggerReveal(
+                        isActive: isActive,
+                        delayMs: 80,
+                        reduceMotion: reduceMotion,
+                        child: RichText(
+                          text: TextSpan(
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: isStandaloneCard ? 24 : 19,
+                              height: 1.15,
+                              fontWeight: FontWeight.w900,
+                              color: UserAppTheme.forestDeepText,
+                              letterSpacing: -0.5,
                             ),
-                          ],
+                            children: [
+                              const TextSpan(text: 'First Service Visit '),
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.baseline,
+                                baseline: TextBaseline.alphabetic,
+                                child: AnimatedBuilder(
+                                  animation: ambientController,
+                                  builder: (context, child) {
+                                    final glow = reduceMotion
+                                        ? 0.0
+                                        : 0.5 + 0.5 * math.sin(ambientController.value * 4 * math.pi);
+                                    return Container(
+                                      decoration: BoxDecoration(
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: const Color(0xFF22C55E).withValues(alpha: 0.18 * glow),
+                                            blurRadius: 12,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                      ),
+                                      child: child,
+                                    );
+                                  },
+                                  child: Text(
+                                    'Free',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: isStandaloneCard ? 24 : 19,
+                                      height: 1.15,
+                                      fontWeight: FontWeight.w900,
+                                      fontStyle: FontStyle.italic,
+                                      color: const Color(0xFF16A34A),
+                                      decoration: TextDecoration.underline,
+                                      decorationColor: const Color(0xFF22C55E),
+                                      decorationThickness: 2.2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 7),
-                      _IconBullet(
-                        icon: Icons.verified_outlined,
-                        label: '₹0 inspection fee on your first booking',
-                        fontSize: isStandaloneCard ? 12 : 10.8,
+                      _StaggerReveal(
+                        isActive: isActive,
+                        delayMs: 150,
+                        reduceMotion: reduceMotion,
+                        child: _IconBullet(
+                          icon: Icons.verified_outlined,
+                          label: '₹0 inspection fee on your first booking',
+                          fontSize: isStandaloneCard ? 12 : 10.8,
+                        ),
                       ),
                       const SizedBox(height: 3),
-                      _IconBullet(
-                        icon: Icons.access_time_rounded,
-                        label: '20-min arrival',
-                        fontSize: isStandaloneCard ? 12 : 10.8,
+                      _StaggerReveal(
+                        isActive: isActive,
+                        delayMs: 210,
+                        reduceMotion: reduceMotion,
+                        child: _IconBullet(
+                          icon: Icons.access_time_rounded,
+                          label: '20-min arrival',
+                          fontSize: isStandaloneCard ? 12 : 10.8,
+                        ),
                       ),
                     ],
                   ),
@@ -394,78 +495,97 @@ class _FirstOfferSlide extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Kinetic rotating arc stamp around ₹0 price drop
-                        Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            if (!reduceMotion)
+                        // Clean circular designer stamp: outer curved text + inner ₹0 core
+                        SizedBox(
+                          width: sealSize,
+                          height: sealSize,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              if (!reduceMotion)
+                                AnimatedBuilder(
+                                  animation: ambientController,
+                                  builder: (context, _) {
+                                    return Transform.rotate(
+                                      angle: ambientController.value * 2 * math.pi,
+                                      child: CustomPaint(
+                                        size: Size.square(sealSize),
+                                        painter: _CurvedRingTextPainter(
+                                          text: 'ZERO VISIT FEE • INSTANT BOOK • ',
+                                          color: const Color(0xFF15803D).withValues(alpha: 0.62),
+                                          fontSize: isStandaloneCard ? 7.2 : 6.2,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
                               AnimatedBuilder(
                                 animation: ambientController,
-                                builder: (context, _) {
-                                  return Transform.rotate(
-                                    angle: ambientController.value * 2 * math.pi,
-                                    child: CustomPaint(
-                                      size: Size.square(isStandaloneCard ? 94 : 80),
-                                      painter: _CurvedRingTextPainter(
-                                        text: 'ZERO VISIT FEE • INSTANT BOOK • ',
-                                        color: const Color(0xFF16A34A).withValues(alpha: 0.45),
-                                        fontSize: isStandaloneCard ? 7.5 : 6.6,
-                                      ),
-                                    ),
-                                  );
+                                builder: (context, child) {
+                                  final breath = reduceMotion
+                                      ? 1.0
+                                      : 1.0 + 0.035 * math.sin(ambientController.value * 4 * math.pi);
+                                  return Transform.scale(scale: breath, child: child);
                                 },
-                              ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: UserAppTheme.mintWash,
-                                borderRadius: BorderRadius.circular(24),
-                                border: Border.all(color: const Color(0xFFD1FAE5)),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.baseline,
-                                textBaseline: TextBaseline.alphabetic,
-                                children: [
-                                  TweenAnimationBuilder<int>(
-                                    key: ValueKey(isActive),
-                                    tween: IntTween(begin: isActive ? 199 : 0, end: 0),
-                                    duration: Duration(milliseconds: reduceMotion ? 0 : 750),
-                                    curve: Curves.easeOutCubic,
-                                    builder: (context, val, _) {
-                                      return Text(
-                                        '₹$val',
+                                child: Container(
+                                  width: coreSize,
+                                  height: coreSize,
+                                  decoration: BoxDecoration(
+                                    color: UserAppTheme.mintWash,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: const Color(0xFF86EFAC), width: 1.3),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                                        blurRadius: 10,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      TweenAnimationBuilder<int>(
+                                        key: ValueKey(isActive),
+                                        tween: IntTween(begin: isActive ? 199 : 0, end: 0),
+                                        duration: Duration(milliseconds: reduceMotion ? 0 : 750),
+                                        curve: Curves.easeOutCubic,
+                                        builder: (context, val, _) {
+                                          return Text(
+                                            '₹$val',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: isStandaloneCard ? 24 : 20,
+                                              fontWeight: FontWeight.w900,
+                                              color: UserAppTheme.forestDeepText,
+                                              height: 1.0,
+                                              letterSpacing: -0.8,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      Text(
+                                        '₹199',
                                         style: GoogleFonts.plusJakartaSans(
-                                          fontSize: isStandaloneCard ? 30 : 25,
-                                          fontWeight: FontWeight.w900,
-                                          color: UserAppTheme.forestDeepText,
-                                          height: 1.0,
-                                          letterSpacing: -1.0,
+                                          fontSize: isStandaloneCard ? 10.5 : 9.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: UserAppTheme.textSecondary,
+                                          decoration: TextDecoration.lineThrough,
+                                          decorationColor: const Color(0xFFEF4444),
+                                          decorationThickness: 1.8,
+                                          height: 1.1,
                                         ),
-                                      );
-                                    },
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '₹199',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: isStandaloneCard ? 13 : 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: UserAppTheme.textSecondary,
-                                      decoration: TextDecoration.lineThrough,
-                                      decorationColor: const Color(0xFFEF4444),
-                                      decorationThickness: 2.0,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 6),
                         _CtaPill(
                           label: 'Book Now',
                           ambientController: ambientController,
+                          sheenController: sheenController,
                           reduceMotion: reduceMotion,
                           isStandaloneCard: isStandaloneCard,
                         ),
@@ -482,8 +602,8 @@ class _FirstOfferSlide extends StatelessWidget {
   }
 }
 
-/// Slide 2: Dark studio-curtain editorial slide inspired by the
-/// "Celebrating Native RO in 5,00,000 Indian homes" dark pleated backdrop.
+/// Slide 2: Dark studio-curtain editorial slide with volumetric sweeping
+/// spotlight, floating bokeh motes, and rolling 5 -> 20 Minutes counter.
 class _DarkStudioArrivalSlide extends StatelessWidget {
   final bool isStandaloneCard;
   final AnimationController ambientController;
@@ -507,7 +627,6 @@ class _DarkStudioArrivalSlide extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Pleated dark studio curtain ribs
           Positioned.fill(
             child: AnimatedBuilder(
               animation: ambientController,
@@ -516,33 +635,61 @@ class _DarkStudioArrivalSlide extends StatelessWidget {
                     ? 0.0
                     : math.sin(ambientController.value * 2 * math.pi) * 0.05;
                 return CustomPaint(
-                  painter: _CurtainBackdropPainter(lightShift: shift),
+                  painter: _CurtainBackdropPainter(
+                    lightShift: shift,
+                    beamPhase: ambientController.value,
+                  ),
                 );
               },
             ),
           ),
-
-          // Centered studio editorial typography + rolling counter
+          if (!reduceMotion)
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: ambientController,
+                builder: (context, _) => CustomPaint(
+                  painter: _SparkleFieldPainter(
+                    phase: ambientController.value,
+                    color: const Color(0xFFA7F3D0),
+                  ),
+                ),
+              ),
+            ),
           Center(
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: isStandaloneCard ? 28 : 18,
-                vertical: 16,
+                vertical: 14,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Doorstep experts arriving in',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: isStandaloneCard ? 14 : 12,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFFD1FAE5).withValues(alpha: 0.85),
-                      letterSpacing: 0.2,
+                  _StaggerReveal(
+                    isActive: isActive,
+                    delayMs: 0,
+                    reduceMotion: reduceMotion,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFF6EE7B7).withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Text(
+                        'DOORSTEP EXPERTS IN',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: isStandaloneCard ? 10.5 : 9.5,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFFA7F3D0),
+                          letterSpacing: 1.0,
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   TweenAnimationBuilder<int>(
                     key: ValueKey(isActive),
                     tween: IntTween(begin: isActive ? 5 : 20, end: 20),
@@ -573,12 +720,17 @@ class _DarkStudioArrivalSlide extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    'Verified technicians • Live GPS tracking',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: isStandaloneCard ? 13 : 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white.withValues(alpha: 0.72),
+                  _StaggerReveal(
+                    isActive: isActive,
+                    delayMs: 140,
+                    reduceMotion: reduceMotion,
+                    child: Text(
+                      'Verified technicians • Live GPS tracking',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: isStandaloneCard ? 13 : 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: 0.78),
+                      ),
                     ),
                   ),
                 ],
@@ -591,8 +743,8 @@ class _DarkStudioArrivalSlide extends StatelessWidget {
   }
 }
 
-/// Slide 3: Vibrant gradient promo inspired by the "Salon at home" slide
-/// with kinetic cycling service tags (PLUMBING / ELECTRICAL / AC REPAIR / GEYSER).
+/// Slide 3: Vibrant emerald-teal promo with glass sheen, orbiting ripple ring,
+/// and kinetic cycling service badge.
 class _VibrantServicesSlide extends StatelessWidget {
   final bool isStandaloneCard;
   final AnimationController ambientController;
@@ -633,7 +785,6 @@ class _VibrantServicesSlide extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Soft radial highlight behind right emblem
           Positioned(
             right: -30,
             bottom: -30,
@@ -646,13 +797,44 @@ class _VibrantServicesSlide extends StatelessWidget {
               ),
             ),
           ),
-
+          if (!reduceMotion)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: sheenController,
+                  builder: (context, _) {
+                    if (sheenController.value > 0.28) return const SizedBox.shrink();
+                    final eased = Curves.easeInOutSine.transform(
+                      (sheenController.value / 0.28).clamp(0.0, 1.0),
+                    );
+                    return FractionalTranslation(
+                      translation: Offset(-1.6 + eased * 3.2, 0),
+                      child: Transform.rotate(
+                        angle: -0.35,
+                        child: Container(
+                          width: 90,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.white.withValues(alpha: 0.0),
+                                Colors.white.withValues(alpha: 0.22),
+                                Colors.white.withValues(alpha: 0.0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
           Padding(
             padding: EdgeInsets.fromLTRB(
-              isStandaloneCard ? 24 : 16,
-              isStandaloneCard ? 20 : 14,
-              isStandaloneCard ? 24 : 16,
-              isStandaloneCard ? 22 : 18,
+              isStandaloneCard ? 26 : 16,
+              isStandaloneCard ? 18 : 14,
+              isStandaloneCard ? 26 : 16,
+              isStandaloneCard ? 20 : 16,
             ),
             child: Row(
               children: [
@@ -663,55 +845,76 @@ class _VibrantServicesSlide extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'Home fixes made easy',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: isStandaloneCard ? 13 : 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.88),
+                      _StaggerReveal(
+                        isActive: isActive,
+                        delayMs: 0,
+                        reduceMotion: reduceMotion,
+                        child: Text(
+                          'Home fixes made easy',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: isStandaloneCard ? 13 : 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white.withValues(alpha: 0.90),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        'Zero visit fee on\nyour first booking',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: isStandaloneCard ? 23 : 18.5,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          height: 1.15,
-                          letterSpacing: -0.4,
+                      _StaggerReveal(
+                        isActive: isActive,
+                        delayMs: 80,
+                        reduceMotion: reduceMotion,
+                        child: Text(
+                          'Zero visit fee on\nyour first booking',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: isStandaloneCard ? 23 : 18.5,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            height: 1.15,
+                            letterSpacing: -0.4,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Book now',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: isStandaloneCard ? 14 : 12.5,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
+                      _StaggerReveal(
+                        isActive: isActive,
+                        delayMs: 150,
+                        reduceMotion: reduceMotion,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
                           ),
-                          const SizedBox(width: 6),
-                          AnimatedBuilder(
-                            animation: ambientController,
-                            builder: (context, child) {
-                              final dx = reduceMotion
-                                  ? 0.0
-                                  : 3.0 * math.max(0, math.sin(ambientController.value * 4 * math.pi));
-                              return Transform.translate(offset: Offset(dx, 0), child: child);
-                            },
-                            child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 17),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Book now',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: isStandaloneCard ? 13 : 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              AnimatedBuilder(
+                                animation: ambientController,
+                                builder: (context, child) {
+                                  final dx = reduceMotion
+                                      ? 0.0
+                                      : 3.0 * math.max(0, math.sin(ambientController.value * 6 * math.pi));
+                                  return Transform.translate(offset: Offset(dx, 0), child: child);
+                                },
+                                child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 15),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-
-                // Kinetic cycling service stamp on the right (like THREADING -> FACIAL -> WAXING)
                 Expanded(
                   flex: 2,
                   child: AnimatedBuilder(
@@ -722,41 +925,51 @@ class _VibrantServicesSlide extends StatelessWidget {
                           : ((ambientController.value * _services.length).floor()) %
                               _services.length;
                       final (label, icon) = _services[idx];
+                      final ripple = reduceMotion
+                          ? 1.0
+                          : 1.0 + 0.08 * math.sin(ambientController.value * 6 * math.pi);
 
                       return Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 350),
-                            transitionBuilder: (child, anim) => FadeTransition(
-                              opacity: anim,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0, 0.25),
-                                  end: Offset.zero,
-                                ).animate(anim),
-                                child: child,
-                              ),
-                            ),
+                          Transform.scale(
+                            scale: ripple,
                             child: Container(
-                              key: ValueKey(label),
-                              padding: EdgeInsets.all(isStandaloneCard ? 18 : 14),
+                              padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: Colors.white,
                                 shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.18),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.32),
+                                  width: 1.5,
+                                ),
                               ),
-                              child: Icon(
-                                icon,
-                                size: isStandaloneCard ? 38 : 30,
-                                color: UserAppTheme.forestGreen,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 350),
+                                transitionBuilder: (child, anim) => FadeTransition(
+                                  opacity: anim,
+                                  child: ScaleTransition(scale: anim, child: child),
+                                ),
+                                child: Container(
+                                  key: ValueKey(label),
+                                  padding: EdgeInsets.all(isStandaloneCard ? 16 : 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.18),
+                                        blurRadius: 16,
+                                        offset: const Offset(0, 6),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    icon,
+                                    size: isStandaloneCard ? 34 : 28,
+                                    color: UserAppTheme.forestGreen,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -783,6 +996,90 @@ class _VibrantServicesSlide extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Smooth staggered entrance reveal whenever a slide becomes active.
+class _StaggerReveal extends StatelessWidget {
+  final bool isActive;
+  final int delayMs;
+  final bool reduceMotion;
+  final Widget child;
+
+  const _StaggerReveal({
+    required this.isActive,
+    required this.delayMs,
+    required this.reduceMotion,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (reduceMotion) return child;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('${isActive}_$delayMs'),
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: Duration(milliseconds: 420 + delayMs),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, _) {
+        final delayed = ((t * (420 + delayMs) - delayMs) / 420).clamp(0.0, 1.0);
+        return Opacity(
+          opacity: delayed,
+          child: Transform.translate(
+            offset: Offset(0, (1.0 - delayed) * 8.0),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _MiniArrowButton extends StatelessWidget {
+  final IconData icon;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  const _MiniArrowButton({
+    required this.icon,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.18)
+              : Colors.white.withValues(alpha: 0.92),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.30)
+                : UserAppTheme.mintBorder,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: 6,
+            ),
+          ],
+        ),
+        child: Icon(
+          icon,
+          size: 18,
+          color: isDark ? Colors.white : UserAppTheme.forestDeepText,
+        ),
       ),
     );
   }
@@ -888,12 +1185,14 @@ class _IconBullet extends StatelessWidget {
 class _CtaPill extends StatelessWidget {
   final String label;
   final AnimationController ambientController;
+  final AnimationController sheenController;
   final bool reduceMotion;
   final bool isStandaloneCard;
 
   const _CtaPill({
     required this.label,
     required this.ambientController,
+    required this.sheenController,
     required this.reduceMotion,
     required this.isStandaloneCard,
   });
@@ -901,7 +1200,7 @@ class _CtaPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [UserAppTheme.forestGreen, UserAppTheme.forestDark],
@@ -911,33 +1210,63 @@ class _CtaPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: UserAppTheme.forestGreen.withValues(alpha: 0.25),
-            blurRadius: 8,
+            color: UserAppTheme.forestGreen.withValues(alpha: 0.28),
+            blurRadius: 10,
             offset: const Offset(0, 3),
           ),
         ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
+        alignment: Alignment.center,
         children: [
-          Text(
-            label,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: isStandaloneCard ? 12.5 : 11.5,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
+          if (!reduceMotion)
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: sheenController,
+                builder: (context, _) {
+                  if (sheenController.value < 0.45 || sheenController.value > 0.75) {
+                    return const SizedBox.shrink();
+                  }
+                  final t = ((sheenController.value - 0.45) / 0.30).clamp(0.0, 1.0);
+                  return FractionalTranslation(
+                    translation: Offset(-1.5 + t * 3.0, 0),
+                    child: Transform.rotate(
+                      angle: -0.3,
+                      child: Container(
+                        width: 28,
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-          const SizedBox(width: 4),
-          AnimatedBuilder(
-            animation: ambientController,
-            builder: (context, child) {
-              final dx = reduceMotion
-                  ? 0.0
-                  : 2.5 * math.max(0, math.sin(ambientController.value * 4 * math.pi));
-              return Transform.translate(offset: Offset(dx, 0), child: child);
-            },
-            child: const Icon(Icons.arrow_forward_rounded, size: 14, color: Colors.white),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: isStandaloneCard ? 12.5 : 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                AnimatedBuilder(
+                  animation: ambientController,
+                  builder: (context, child) {
+                    final dx = reduceMotion
+                        ? 0.0
+                        : 2.8 * math.max(0, math.sin(ambientController.value * 6 * math.pi));
+                    return Transform.translate(offset: Offset(dx, 0), child: child);
+                  },
+                  child: const Icon(Icons.arrow_forward_rounded, size: 14, color: Colors.white),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -945,7 +1274,7 @@ class _CtaPill extends StatelessWidget {
   }
 }
 
-/// Paints rotating circular stamp typography around the offer price badge.
+/// Paints rotating circular stamp typography cleanly outside the inner core.
 class _CurvedRingTextPainter extends CustomPainter {
   final String text;
   final Color color;
@@ -959,7 +1288,7 @@ class _CurvedRingTextPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final radius = size.width / 2 - 4;
+    final radius = size.width / 2 - 5;
     final center = Offset(size.width / 2, size.height / 2);
     final angleStep = (2 * math.pi) / text.length;
 
@@ -972,7 +1301,7 @@ class _CurvedRingTextPainter extends CustomPainter {
             color: color,
             fontSize: fontSize,
             fontWeight: FontWeight.w900,
-            letterSpacing: 0.4,
+            letterSpacing: 0.5,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -999,11 +1328,54 @@ class _CurvedRingTextPainter extends CustomPainter {
       oldDelegate.fontSize != fontSize;
 }
 
-/// Paints subtle vertical pleated studio curtains for the dark arrival slide.
+/// Paints subtle twinkling 4-point diamond stars in the background.
+class _SparkleFieldPainter extends CustomPainter {
+  final double phase;
+  final Color color;
+
+  static const _points = [
+    Offset(0.18, 0.22),
+    Offset(0.46, 0.16),
+    Offset(0.62, 0.78),
+    Offset(0.32, 0.84),
+    Offset(0.76, 0.24),
+    Offset(0.54, 0.48),
+  ];
+
+  _SparkleFieldPainter({required this.phase, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < _points.length; i++) {
+      final p = _points[i];
+      final twinkle = 0.25 + 0.75 * (0.5 + 0.5 * math.sin((phase * 2 * math.pi) + i * 1.1));
+      final cx = p.dx * size.width;
+      final cy = p.dy * size.height;
+      final r = 3.2 * twinkle;
+
+      final paint = Paint()..color = color.withValues(alpha: 0.28 * twinkle);
+      final path = Path()
+        ..moveTo(cx, cy - r)
+        ..quadraticBezierTo(cx, cy, cx + r, cy)
+        ..quadraticBezierTo(cx, cy, cx, cy + r)
+        ..quadraticBezierTo(cx, cy, cx - r, cy)
+        ..quadraticBezierTo(cx, cy, cx, cy - r)
+        ..close();
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SparkleFieldPainter oldDelegate) =>
+      oldDelegate.phase != phase || oldDelegate.color != color;
+}
+
+/// Paints subtle vertical pleated studio curtains + sweeping spotlight beam.
 class _CurtainBackdropPainter extends CustomPainter {
   final double lightShift;
+  final double beamPhase;
 
-  _CurtainBackdropPainter({required this.lightShift});
+  _CurtainBackdropPainter({required this.lightShift, required this.beamPhase});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1020,7 +1392,11 @@ class _CurtainBackdropPainter extends CustomPainter {
         ..shader = LinearGradient(
           colors: [
             const Color(0xFF060B09),
-            Color.lerp(const Color(0xFF0A1410), const Color(0xFF6EE7B7), highlightAlpha + lightShift.abs())!,
+            Color.lerp(
+              const Color(0xFF0A1410),
+              const Color(0xFF6EE7B7),
+              highlightAlpha + lightShift.abs(),
+            )!,
             const Color(0xFF050807),
           ],
           stops: const [0.0, 0.5, 1.0],
@@ -1029,13 +1405,14 @@ class _CurtainBackdropPainter extends CustomPainter {
       canvas.drawRect(rect, paint);
     }
 
-    // Soft top-center spotlight vignette
+    // Sweeping volumetric spotlight cone
+    final beamX = math.sin(beamPhase * 2 * math.pi) * 0.45;
     final vignette = Paint()
       ..shader = RadialGradient(
-        center: const Alignment(0, -0.35),
+        center: Alignment(beamX, -0.35),
         radius: 0.95,
         colors: [
-          const Color(0xFF10B981).withValues(alpha: 0.16),
+          const Color(0xFF10B981).withValues(alpha: 0.20),
           Colors.transparent,
         ],
       ).createShader(Offset.zero & size);
@@ -1044,5 +1421,5 @@ class _CurtainBackdropPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CurtainBackdropPainter oldDelegate) =>
-      oldDelegate.lightShift != lightShift;
+      oldDelegate.lightShift != lightShift || oldDelegate.beamPhase != beamPhase;
 }
