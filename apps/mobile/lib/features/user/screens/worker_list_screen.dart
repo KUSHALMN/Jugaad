@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
@@ -823,49 +824,69 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                 ),
               ),
 
-            // Main List with lazy building and no per-scroll animation overhead
+            // Main List / 2-Column Desktop Grid
             Expanded(
               child: _isLoading
                   ? _buildSearchSonarLoadingState()
                   : _filteredWorkersCache.isEmpty
                       ? _buildEmptyState()
-                      : ListView.separated(
-                          physics: const BouncingScrollPhysics(),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                          itemCount: _filteredWorkersCache.length,
-                          separatorBuilder: (context, index) => const SizedBox(height: 14),
-                          itemBuilder: (context, index) {
-                            final worker = _filteredWorkersCache[index];
-                            final phone = (worker['phone'] ?? _userCache[worker['id']]?['phone'] ?? '').toString();
-                            bool isHovered = false;
-                            return StatefulBuilder(
-                              builder: (context, setHover) => MouseRegion(
-                                cursor: SystemMouseCursors.click,
-                                onEnter: (_) => setHover(() => isHovered = true),
-                                onExit: (_) => setHover(() => isHovered = false),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 160),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: isHovered
-                                        ? [
-                                            BoxShadow(
-                                              color: const Color(0xFF059669).withValues(alpha: 0.14),
-                                              blurRadius: 16,
-                                              offset: const Offset(0, 6),
-                                            ),
-                                          ]
-                                        : null,
-                                  ),
-                                  child: _WorkerCard(
-                                    key: ValueKey(worker['id']),
-                                    worker: worker,
-                                    userData: _userCache[worker['id']] ?? {},
-                                    onTap: () => _showWorkerDetailsBottomSheet(worker),
-                                    onCall: () => _makeCall(phone),
-                                  ),
-                                ),
-                              ),
+                      : LayoutBuilder(
+                          builder: (context, listConstraints) {
+                            final useGrid = listConstraints.maxWidth >= 900;
+                            Widget buildItem(int index) {
+                              final worker = _filteredWorkersCache[index];
+                              final phone = (worker['phone'] ?? _userCache[worker['id']]?['phone'] ?? '').toString();
+                              final card = _WorkerCard(
+                                key: ValueKey(worker['id']),
+                                worker: worker,
+                                userData: _userCache[worker['id']] ?? {},
+                                onTap: () => _showWorkerDetailsBottomSheet(worker),
+                                onCall: () => _makeCall(phone),
+                              );
+                              if (index < 8) {
+                                return card
+                                    .animate()
+                                    .fadeIn(delay: (index * 45).ms, duration: 280.ms)
+                                    .slideY(begin: 0.04, end: 0, duration: 280.ms, curve: Curves.easeOutCubic);
+                              }
+                              return card;
+                            }
+
+                            if (useGrid) {
+                              final rowCount = (_filteredWorkersCache.length / 2).ceil();
+                              return ListView.separated(
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                                itemCount: rowCount,
+                                separatorBuilder: (_, _) => const SizedBox(height: 16),
+                                itemBuilder: (context, rowIndex) {
+                                  final leftIdx = rowIndex * 2;
+                                  final rightIdx = leftIdx + 1;
+                                  final hasRight = rightIdx < _filteredWorkersCache.length;
+                                  return IntrinsicHeight(
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        Expanded(child: buildItem(leftIdx)),
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: hasRight
+                                              ? buildItem(rightIdx)
+                                              : const SizedBox.shrink(),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            }
+
+                            return ListView.separated(
+                              physics: const BouncingScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                              itemCount: _filteredWorkersCache.length,
+                              separatorBuilder: (context, index) => const SizedBox(height: 14),
+                              itemBuilder: (context, index) => buildItem(index),
                             );
                           },
                         ),
@@ -1738,6 +1759,7 @@ class _WorkerCardState extends State<_WorkerCard> {
     final double? rating = (rawRating != null && jobs > 0) ? (double.tryParse(rawRating.toString())) : null;
     final exp = widget.worker['experience'] ?? '5+ years';
     final rate = widget.worker['hourly_rate'] ?? widget.worker['rate_per_hour'] ?? 200;
+    final etaMins = widget.worker['eta_mins'] ?? 15;
     final isAvailable = widget.worker['is_available'] == true || widget.worker['availability_status'] == 'online' || widget.worker['is_online'] == true;
     final photoUrl = (widget.worker['profile_photo'] ?? widget.worker['id_document_url']) as String?;
     final specialities = List<String>.from(widget.worker['specialities'] as List? ?? []);
@@ -1768,21 +1790,23 @@ class _WorkerCardState extends State<_WorkerCard> {
           curve: Curves.easeOutCubic,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            transform: Matrix4.translationValues(0, _isHovered ? -3.0 : 0.0, 0),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: _isHovered ? const Color(0xFF16A34A).withValues(alpha: 0.45) : const Color(0xFFE2E8F0),
-                width: 1.2,
+                color: _isHovered ? const Color(0xFF16A34A).withValues(alpha: 0.50) : const Color(0xFFE2E8F0),
+                width: _isHovered ? 1.5 : 1.2,
               ),
               boxShadow: [
                 BoxShadow(
                   color: _isHovered
-                      ? const Color(0xFF16A34A).withValues(alpha: 0.10)
+                      ? const Color(0xFF16A34A).withValues(alpha: 0.14)
                       : Colors.black.withValues(alpha: 0.03),
-                  blurRadius: _isHovered ? 16 : 10,
-                  offset: const Offset(0, 4),
+                  blurRadius: _isHovered ? 20 : 10,
+                  offset: Offset(0, _isHovered ? 8 : 4),
                 ),
               ],
             ),
@@ -2115,9 +2139,10 @@ class _WorkerCardState extends State<_WorkerCard> {
                   );
                 }
 
-                // Compact mobile layout
+                // Compact mobile / grid card layout
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2127,82 +2152,116 @@ class _WorkerCardState extends State<_WorkerCard> {
                         Expanded(child: detailsColumn),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              '₹$rate/hr',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 16,
-                                color: const Color(0xFF0F172A),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          flex: 2,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                            InkWell(
-                              onTap: widget.onCall,
-                              borderRadius: BorderRadius.circular(12),
-                              child: Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFECFDF5),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                        const SizedBox(height: 12),
+                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '₹$rate/hr',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 16,
+                                        color: const Color(0xFF0F172A),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFECFDF5),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: const Color(0xFFA7F3D0)),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(Icons.bolt_rounded, size: 11, color: Color(0xFF16A34A)),
+                                          const SizedBox(width: 2),
+                                          Text(
+                                            '${etaMins}m ETA',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              color: const Color(0xFF065F46),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                alignment: Alignment.center,
-                                child: const Icon(Icons.call_rounded, color: Color(0xFF16A34A), size: 17),
                               ),
                             ),
                             const SizedBox(width: 8),
-                            ElevatedButton(
-                              onPressed: widget.onTap,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF16A34A),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                            Flexible(
+                              flex: 2,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    InkWell(
+                                      onTap: widget.onCall,
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Container(
+                                        width: 38,
+                                        height: 38,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFECFDF5),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: const Icon(Icons.call_rounded, color: Color(0xFF16A34A), size: 17),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    ElevatedButton(
+                                      onPressed: widget.onTap,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xFF16A34A),
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(Icons.event_available_rounded, size: 15),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            'Book Now',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          const Icon(Icons.chevron_right_rounded, size: 15),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.event_available_rounded, size: 15),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Book Now',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  const Icon(Icons.chevron_right_rounded, size: 15),
-                                ],
-                              ),
                             ),
-                              ],
-                            ),
-                          ),
+                          ],
                         ),
                       ],
                     ),
