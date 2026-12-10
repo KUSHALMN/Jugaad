@@ -131,31 +131,48 @@ class _TacticalIncomingRequestCardState extends State<TacticalIncomingRequestCar
                 children: [
                   // Smooth 30-Second Circular Countdown Timer isolated with RepaintBoundary
                   RepaintBoundary(
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween<double>(end: _secondsRemaining / 30.0),
-                      duration: const Duration(milliseconds: 900),
-                      curve: Curves.linear,
-                      builder: (context, smoothVal, _) => SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            CircularProgressIndicator(
-                              value: smoothVal.clamp(0.0, 1.0),
-                              strokeWidth: 4.0,
-                              backgroundColor: const Color(0xFF334155),
-                              valueColor: AlwaysStoppedAnimation<Color>(timerColor),
-                            ),
-                            Text(
-                              '${_secondsRemaining}s',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
+                    child: AnimatedScale(
+                      scale: isCritical && _secondsRemaining.isOdd ? 1.08 : 1.0,
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(end: _secondsRemaining / 30.0),
+                        duration: const Duration(milliseconds: 900),
+                        curve: Curves.linear,
+                        builder: (context, smoothVal, _) => Container(
+                          width: 42,
+                          height: 42,
+                          decoration: isCritical
+                              ? BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFFEF4444).withValues(alpha: 0.45),
+                                      blurRadius: 12,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                )
+                              : null,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              CircularProgressIndicator(
+                                value: smoothVal.clamp(0.0, 1.0),
+                                strokeWidth: 4.0,
+                                backgroundColor: const Color(0xFF334155),
+                                valueColor: AlwaysStoppedAnimation<Color>(timerColor),
                               ),
-                            ),
-                          ],
+                              Text(
+                                '${_secondsRemaining}s',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
