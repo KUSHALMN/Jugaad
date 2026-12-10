@@ -570,6 +570,83 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Animated Savings & Visit Fee Waiver Progress Bar
+                    if (_subtotal > 0) ...[
+                      Builder(
+                        builder: (context) {
+                          final progress = (_subtotal / kWaiverThreshold).clamp(0.0, 1.0);
+                          final remaining = (kWaiverThreshold - _subtotal).clamp(0.0, kWaiverThreshold).toInt();
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _isVisitingFeeWaived
+                                  ? const Color(0xFFECFDF5)
+                                  : const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: _isVisitingFeeWaived
+                                    ? const Color(0xFFA7F3D0)
+                                    : const Color(0xFFE2E8F0),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      _isVisitingFeeWaived
+                                          ? 'Instant Savings: ₹99 Visit Fee Waived!'
+                                          : 'Add ₹$remaining more to waive ₹99 visit fee',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: _isVisitingFeeWaived
+                                            ? const Color(0xFF059669)
+                                            : const Color(0xFF334155),
+                                      ),
+                                    ),
+                                    Text(
+                                      _isVisitingFeeWaived ? '100%' : '${(progress * 100).round()}%',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: _isVisitingFeeWaived
+                                            ? const Color(0xFF059669)
+                                            : const Color(0xFF64748B),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: TweenAnimationBuilder<double>(
+                                    tween: Tween<double>(end: progress),
+                                    duration: const Duration(milliseconds: 350),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (context, val, _) {
+                                      return LinearProgressIndicator(
+                                        value: val,
+                                        minHeight: 5,
+                                        backgroundColor: const Color(0xFFE2E8F0),
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                          _isVisitingFeeWaived
+                                              ? const Color(0xFF10B981)
+                                              : const Color(0xFF0EA5E9),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                     // Price Lock Guarantee Badge
                     Container(
                       margin: const EdgeInsets.only(bottom: 12),
@@ -614,14 +691,21 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
                             ),
                             Row(
                               children: [
-                                Text(
-                                  '₹${_totalEstimated.toInt()}',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF0F172A),
-                                    letterSpacing: -0.5,
-                                  ),
+                                TweenAnimationBuilder<double>(
+                                  tween: Tween<double>(end: _totalEstimated),
+                                  duration: const Duration(milliseconds: 360),
+                                  curve: Curves.easeOutCubic,
+                                  builder: (context, animatedTotal, _) {
+                                    return Text(
+                                      '₹${animatedTotal.round()}',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xFF0F172A),
+                                        letterSpacing: -0.5,
+                                      ),
+                                    );
+                                  },
                                 ),
                                 const SizedBox(width: 6),
                                 if (_isVisitingFeeWaived)
