@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +35,7 @@ class CategoryGridItem {
   });
 }
 
-class HomeCategoriesGrid extends ConsumerWidget {
+class HomeCategoriesGrid extends ConsumerStatefulWidget {
   const HomeCategoriesGrid({super.key});
 
   /// The EXACT 7 services specified:
@@ -122,7 +124,86 @@ class HomeCategoriesGrid extends ConsumerWidget {
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeCategoriesGrid> createState() => _HomeCategoriesGridState();
+}
+
+class _HomeCategoriesGridState extends ConsumerState<HomeCategoriesGrid>
+    with SingleTickerProviderStateMixin {
+  late final ScrollController _scrollController;
+  late final AnimationController _pulseController;
+  Timer? _autoScrollTimer;
+  bool _isHovered = false;
+  bool _isUserDragging = false;
+  double _stepExtent = 180.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat(reverse: true);
+
+    _startAutoScroll();
+  }
+
+  @override
+  void dispose() {
+    _autoScrollTimer?.cancel();
+    _scrollController.dispose();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  void _startAutoScroll() {
+    _autoScrollTimer?.cancel();
+    _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 3200), (_) {
+      if (!mounted || _isHovered || _isUserDragging) return;
+      if (MediaQuery.disableAnimationsOf(context)) return;
+      _scrollByStep(1);
+    });
+  }
+
+  void _scrollByStep(int direction) {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    if (pos.maxScrollExtent <= 0) return;
+
+    final current = pos.pixels;
+    double target;
+    if (direction > 0) {
+      target = current + _stepExtent;
+      if (current >= pos.maxScrollExtent - 4) {
+        target = 0.0;
+      } else if (target > pos.maxScrollExtent) {
+        target = pos.maxScrollExtent;
+      }
+    } else {
+      target = current - _stepExtent;
+      if (current <= 4) {
+        target = pos.maxScrollExtent;
+      } else if (target < 0) {
+        target = 0.0;
+      }
+    }
+
+    _scrollController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 560),
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (reduceMotion && _pulseController.isAnimating) {
+      _pulseController.stop();
+    } else if (!reduceMotion && !_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
+    }
+
     return LayoutBuilder(
       builder: (context, rootConstraints) {
         final double screenWidth = rootConstraints.maxWidth;
@@ -265,96 +346,147 @@ class HomeCategoriesGrid extends ConsumerWidget {
                 ),
                 SizedBox(height: isSmallMobile ? 12 : 16),
 
-                // Responsive Container Card for Categories
+                // Spotlight-style auto-advancing horizontal card rail with < > arrows
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: horizontalMargin),
-                  child: Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isDesktop ? 22 : (isSmallMobile ? 12 : 16),
-                      vertical: isDesktop ? 20 : (isSmallMobile ? 14 : 18),
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(isDesktop ? 24 : 20),
-                      border: Border.all(color: const Color(0xFFE2E8F0), width: 1.1),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x060F172A),
-                          blurRadius: 20,
-                          offset: Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: LayoutBuilder(
-                      builder: (context, cardConstraints) {
-                        final double availableWidth = cardConstraints.maxWidth;
-                        if (availableWidth <= 50) {
-                          return const SizedBox.shrink();
-                        }
-                        // On wide screens (>= 680), show all 7 categories in a balanced single row!
-                        // On mobile, use 4 columns with centered second row.
-                        final bool showSingleRow = availableWidth >= 680;
-                        final int columns = showSingleRow ? 7 : 4;
-                        final double spacing = showSingleRow
-                            ? 12.0
-                            : (isSmallMobile ? 8.0 : 10.0);
-                        final double runSpacing = showSingleRow ? 0.0 : (isSmallMobile ? 14.0 : 18.0);
-                        final double rawWidth = (availableWidth - ((columns - 1) * spacing)) / columns;
-                        final double itemWidth = rawWidth.clamp(0.0, double.infinity);
+                  child: MouseRegion(
+                    onEnter: (_) => setState(() => _isHovered = true),
+                    onExit: (_) => setState(() => _isHovered = false),
+                    child: Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(
+                        vertical: isDesktop ? 18 : (isSmallMobile ? 12 : 14),
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(isDesktop ? 24 : 20),
+                        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.1),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x060F172A),
+                            blurRadius: 20,
+                            offset: Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, cardConstraints) {
+                          final double availableWidth = cardConstraints.maxWidth;
+                          if (availableWidth <= 50) {
+                            return const SizedBox.shrink();
+                          }
 
-                        // Responsive height & font size proportional to itemWidth
-                        final double cardHeight = showSingleRow
-                            ? (itemWidth * 0.82).clamp(84.0, 105.0)
-                            : (itemWidth * 0.96).clamp(64.0, 86.0);
+                          final double spacing = isDesktop ? 14.0 : (isSmallMobile ? 10.0 : 12.0);
+                          // Show ~5.3 cards on desktop, ~4.2 on tablet, ~3.2 on mobile so it glides smoothly
+                          final double visibleCards = isDesktop
+                              ? 5.35
+                              : (isTablet ? 4.25 : (isSmallMobile ? 2.85 : 3.25));
+                          final double innerPad = isDesktop ? 22.0 : (isSmallMobile ? 12.0 : 16.0);
+                          final double itemWidth = ((availableWidth - innerPad * 2) / visibleCards)
+                              .clamp(86.0, 185.0);
+                          _stepExtent = itemWidth + spacing;
 
-                        final double titleFontSize = showSingleRow
-                            ? (isDesktop ? 12.5 : 11.5)
-                            : (isSmallMobile ? 10.2 : 11.5);
+                          final double cardHeight = isDesktop
+                              ? (itemWidth * 0.72).clamp(96.0, 122.0)
+                              : (itemWidth * 0.86).clamp(76.0, 102.0);
+                          final double titleFontSize = isDesktop
+                              ? 13.0
+                              : (isSmallMobile ? 11.0 : 12.0);
+                          final double railHeight = cardHeight + (isSmallMobile ? 48.0 : 54.0);
 
-                        return ListenableBuilder(
-                          listenable: DeviceContextService.instance,
-                          builder: (context, _) {
-                            final ctx = DeviceContextService.instance;
-                            final ranked = List<CategoryGridItem>.from(categories)
-                              ..sort((a, b) =>
-                                  ctx.scoreSkill(b.id).compareTo(ctx.scoreSkill(a.id)));
-                            return Wrap(
-                              spacing: spacing,
-                              runSpacing: runSpacing,
-                              alignment: showSingleRow
-                                  ? WrapAlignment.spaceBetween
-                                  : WrapAlignment.center,
-                              children: ranked.map((cat) {
-                                return SizedBox(
-                                  width: itemWidth,
-                              child: _CategoryTile(
-                                category: cat,
-                                cardHeight: cardHeight,
-                                titleFontSize: titleFontSize,
-                                isDesktop: isDesktop || isTablet,
-                                onTap: () {
-                                  HapticFeedback.mediumImpact();
-                                  DeviceContextService.instance.recordActivity(
-                                    'category_tap',
-                                    'Selected ${cat.title}',
-                                  );
-                                  ref.read(postJobProvider.notifier).reset();
-                                  ref.read(postJobProvider.notifier).setSkill(cat.serviceSkill);
-                                  ref.read(postJobProvider.notifier).setUrgency('now');
-                                  ref.read(postJobProvider.notifier).setScheduledAt(null);
-                                  if (cat.isEmergency) {
-                                    ref.read(postJobProvider.notifier).setEmergency(true);
-                                  }
-                                  context.push('/user/post-job/step2');
-                                },
-                              ),
-                            );
-                              }).toList(),
-                            );
-                          },
-                        );
-                      },
+                          return ListenableBuilder(
+                            listenable: DeviceContextService.instance,
+                            builder: (context, _) {
+                              final ctx = DeviceContextService.instance;
+                              final ranked = List<CategoryGridItem>.from(HomeCategoriesGrid.categories)
+                                ..sort((a, b) => ctx.scoreSkill(b.id).compareTo(ctx.scoreSkill(a.id)));
+
+                              return Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  SizedBox(
+                                    height: railHeight,
+                                    child: NotificationListener<ScrollNotification>(
+                                      onNotification: (notification) {
+                                        if (notification is ScrollStartNotification &&
+                                            notification.dragDetails != null) {
+                                          _isUserDragging = true;
+                                        } else if (notification is ScrollEndNotification) {
+                                          _isUserDragging = false;
+                                        }
+                                        return false;
+                                      },
+                                      child: ListView.separated(
+                                        controller: _scrollController,
+                                        scrollDirection: Axis.horizontal,
+                                        physics: const BouncingScrollPhysics(),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: innerPad,
+                                          vertical: 4,
+                                        ),
+                                        itemCount: ranked.length,
+                                        separatorBuilder: (_, _) => SizedBox(width: spacing),
+                                        itemBuilder: (context, index) {
+                                          final cat = ranked[index];
+                                          return SizedBox(
+                                            width: itemWidth,
+                                            child: _CategoryTile(
+                                              category: cat,
+                                              index: index,
+                                              cardHeight: cardHeight,
+                                              titleFontSize: titleFontSize,
+                                              isDesktop: isDesktop || isTablet,
+                                              pulseAnimation: _pulseController,
+                                              reduceMotion: reduceMotion,
+                                              onTap: () {
+                                                HapticFeedback.mediumImpact();
+                                                DeviceContextService.instance.recordActivity(
+                                                  'category_tap',
+                                                  'Selected ${cat.title}',
+                                                );
+                                                ref.read(postJobProvider.notifier).reset();
+                                                ref.read(postJobProvider.notifier).setSkill(cat.serviceSkill);
+                                                ref.read(postJobProvider.notifier).setUrgency('now');
+                                                ref.read(postJobProvider.notifier).setScheduledAt(null);
+                                                if (cat.isEmergency) {
+                                                  ref.read(postJobProvider.notifier).setEmergency(true);
+                                                }
+                                                context.push('/user/post-job/step2');
+                                              },
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+
+                                  // Left floating < button (mirrors reference video)
+                                  if (availableWidth >= 420)
+                                    Positioned(
+                                      left: 6,
+                                      top: (cardHeight / 2) - 14,
+                                      child: _RailArrowButton(
+                                        icon: Icons.chevron_left_rounded,
+                                        onTap: () => _scrollByStep(-1),
+                                      ),
+                                    ),
+
+                                  // Right floating > button (mirrors reference video)
+                                  if (availableWidth >= 420)
+                                    Positioned(
+                                      right: 6,
+                                      top: (cardHeight / 2) - 14,
+                                      child: _RailArrowButton(
+                                        icon: Icons.chevron_right_rounded,
+                                        onTap: () => _scrollByStep(1),
+                                      ),
+                                    ),
+                                ],
+                              );
+                            },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -448,18 +580,80 @@ class HomeCategoriesGrid extends ConsumerWidget {
   }
 }
 
+class _RailArrowButton extends StatefulWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _RailArrowButton({required this.icon, required this.onTap});
+
+  @override
+  State<_RailArrowButton> createState() => _RailArrowButtonState();
+}
+
+class _RailArrowButtonState extends State<_RailArrowButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          widget.onTap();
+        },
+        child: AnimatedScale(
+          scale: _hovered ? 1.1 : 1.0,
+          duration: const Duration(milliseconds: 140),
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: _hovered ? const Color(0xFF059669) : const Color(0xFFE2E8F0),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: _hovered ? 0.14 : 0.08),
+                  blurRadius: _hovered ? 12 : 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(
+              widget.icon,
+              size: 20,
+              color: _hovered ? const Color(0xFF059669) : const Color(0xFF0F172A),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _CategoryTile extends StatefulWidget {
   final CategoryGridItem category;
+  final int index;
   final double cardHeight;
   final double titleFontSize;
   final bool isDesktop;
+  final Animation<double> pulseAnimation;
+  final bool reduceMotion;
   final VoidCallback onTap;
 
   const _CategoryTile({
     required this.category,
+    required this.index,
     required this.cardHeight,
     required this.titleFontSize,
     required this.isDesktop,
+    required this.pulseAnimation,
+    required this.reduceMotion,
     required this.onTap,
   });
 
@@ -475,10 +669,11 @@ class _CategoryTileState extends State<_CategoryTile> {
   Widget build(BuildContext context) {
     final cat = widget.category;
     final cardHeight = widget.cardHeight;
-    final isCompact = cardHeight < 76;
+    final isCompact = cardHeight < 82;
 
     return RepaintBoundary(
       child: MouseRegion(
+        cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
         child: GestureDetector(
@@ -488,166 +683,192 @@ class _CategoryTileState extends State<_CategoryTile> {
             widget.onTap();
           },
           onTapCancel: () => setState(() => _isPressed = false),
-          child: AnimatedScale(
-            scale: _isPressed ? 0.94 : (_isHovered ? 1.03 : 1.0),
-            duration: const Duration(milliseconds: 140),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: double.infinity,
-                  height: cardHeight,
-                  decoration: BoxDecoration(
-                    color: cat.bgColor,
-                    borderRadius: BorderRadius.circular(isCompact ? 12 : 16),
-                    border: Border.all(
-                      color: _isHovered
-                          ? cat.iconColor.withValues(alpha: 0.6)
-                          : cat.iconColor.withValues(alpha: 0.20),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
+            transform: Matrix4.translationValues(
+              0.0,
+              _isPressed ? 1.0 : (_isHovered ? -3.0 : 0.0),
+              0.0,
+            ),
+            child: AnimatedScale(
+              scale: _isPressed ? 0.95 : (_isHovered ? 1.02 : 1.0),
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOutCubic,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: cardHeight,
+                    decoration: BoxDecoration(
+                      color: cat.bgColor,
+                      borderRadius: BorderRadius.circular(isCompact ? 12 : 16),
+                      border: Border.all(
                         color: _isHovered
-                            ? cat.iconColor.withValues(alpha: 0.22)
-                            : cat.iconColor.withValues(alpha: 0.08),
-                        blurRadius: _isHovered ? 14 : 8,
-                        offset: const Offset(0, 3),
+                            ? const Color(0xFF059669)
+                            : cat.iconColor.withValues(alpha: 0.20),
+                        width: _isHovered ? 1.6 : 1.2,
                       ),
-                    ],
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // Asset image with downsampling cache for 120Hz smooth rendering
-                      Image.asset(
-                        cat.imageUrl,
-                        fit: BoxFit.cover,
-                        cacheWidth: isCompact ? 160 : (widget.isDesktop ? 280 : 200),
-                        filterQuality: FilterQuality.medium,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Center(
-                            child: Icon(
-                              cat.icon,
-                              color: cat.iconColor,
-                              size: isCompact ? 22 : (widget.isDesktop ? 30 : 25),
-                            ),
-                          );
-                        },
-                      ),
-                    // Soft gradient overlay
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.04),
-                            Colors.black.withValues(alpha: 0.28),
-                          ],
+                      boxShadow: [
+                        BoxShadow(
+                          color: _isHovered
+                              ? cat.iconColor.withValues(alpha: 0.24)
+                              : cat.iconColor.withValues(alpha: 0.08),
+                          blurRadius: _isHovered ? 16 : 8,
+                          offset: Offset(0, _isHovered ? 6 : 3),
                         ),
-                      ),
+                      ],
                     ),
-                    // Inset Badge on top left
-                    if (cat.badge != null)
-                      Positioned(
-                        top: isCompact ? 4 : 6,
-                        left: isCompact ? 4 : 6,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isCompact ? 4 : (widget.isDesktop ? 7 : 5),
-                            vertical: isCompact ? 1.5 : (widget.isDesktop ? 2.5 : 2),
+                    clipBehavior: Clip.antiAlias,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        // Smooth hover zoom on image
+                        AnimatedScale(
+                          scale: _isHovered && !widget.reduceMotion ? 1.08 : 1.0,
+                          duration: const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                          child: Image.asset(
+                            cat.imageUrl,
+                            fit: BoxFit.cover,
+                            cacheWidth: isCompact ? 160 : (widget.isDesktop ? 280 : 200),
+                            filterQuality: FilterQuality.medium,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Center(
+                                child: Icon(
+                                  cat.icon,
+                                  color: cat.iconColor,
+                                  size: isCompact ? 22 : (widget.isDesktop ? 30 : 25),
+                                ),
+                              );
+                            },
                           ),
+                        ),
+                        // Soft gradient overlay
+                        Container(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [cat.iconColor, cat.iconColor.withValues(alpha: 0.90)],
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.black.withValues(alpha: 0.04),
+                                Colors.black.withValues(alpha: 0.30),
+                              ],
                             ),
-                            borderRadius: BorderRadius.circular(5),
-                            border: Border.all(color: Colors.white, width: 1.0),
-                            boxShadow: [
-                              BoxShadow(
-                                color: cat.iconColor.withValues(alpha: 0.35),
-                                blurRadius: 4,
-                                offset: const Offset(0, 1),
+                          ),
+                        ),
+                        // Inset Badge on top left with subtle pulse on emergency badges
+                        if (cat.badge != null)
+                          Positioned(
+                            top: isCompact ? 5 : 7,
+                            left: isCompact ? 5 : 7,
+                            child: AnimatedBuilder(
+                              animation: widget.pulseAnimation,
+                              builder: (context, child) {
+                                final scale = (cat.isEmergency && !widget.reduceMotion)
+                                    ? 1.0 + 0.04 * widget.pulseAnimation.value
+                                    : 1.0;
+                                return Transform.scale(scale: scale, child: child);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: isCompact ? 5 : (widget.isDesktop ? 7 : 6),
+                                  vertical: isCompact ? 1.5 : (widget.isDesktop ? 2.5 : 2),
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [cat.iconColor, cat.iconColor.withValues(alpha: 0.90)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: Colors.white, width: 1.0),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: cat.iconColor.withValues(alpha: 0.35),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: Text(
+                                  cat.badge!,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: isCompact ? 7.0 : (widget.isDesktop ? 8.5 : 7.5),
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
                               ),
-                            ],
+                            ),
                           ),
-                          child: Text(
-                            cat.badge!,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: isCompact ? 7.0 : (widget.isDesktop ? 8.5 : 7.5),
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              letterSpacing: 0.2,
+                        // Bottom right icon badge with hover pop
+                        Positioned(
+                          bottom: isCompact ? 5 : 7,
+                          right: isCompact ? 5 : 7,
+                          child: AnimatedScale(
+                            scale: _isHovered ? 1.14 : 1.0,
+                            duration: const Duration(milliseconds: 180),
+                            curve: Curves.easeOutBack,
+                            child: Container(
+                              padding: EdgeInsets.all(isCompact ? 3 : (widget.isDesktop ? 5 : 4)),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.16),
+                                    blurRadius: 4,
+                                  ),
+                                ],
+                              ),
+                              child: Icon(
+                                cat.icon,
+                                size: isCompact ? 10 : (widget.isDesktop ? 13 : 11.5),
+                                color: cat.iconColor,
+                              ),
                             ),
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    cat.title,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: widget.titleFontSize,
+                      fontWeight: FontWeight.w700,
+                      color: _isHovered ? const Color(0xFF059669) : const Color(0xFF0F172A),
+                      letterSpacing: -0.2,
+                      height: 1.15,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (cat.vernacularTitle != null && cat.vernacularTitle!.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      cat.vernacularTitle!,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.notoSansDevanagari(
+                        fontSize: (widget.titleFontSize - 2.0).clamp(8.5, 11.5),
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF64748B),
+                        height: 1.05,
                       ),
-                    // Bottom right icon badge
-                    Positioned(
-                      bottom: isCompact ? 4 : 6,
-                      right: isCompact ? 4 : 6,
-                      child: Container(
-                        padding: EdgeInsets.all(isCompact ? 2.5 : (widget.isDesktop ? 5 : 3.5)),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.16),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          cat.icon,
-                          size: isCompact ? 9.5 : (widget.isDesktop ? 13 : 11),
-                          color: cat.iconColor,
-                        ),
-                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
-                ),
+                ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                cat.title,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: widget.titleFontSize,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0F172A),
-                  letterSpacing: -0.2,
-                  height: 1.15,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (cat.vernacularTitle != null && cat.vernacularTitle!.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  cat.vernacularTitle!,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.notoSansDevanagari(
-                    fontSize: (widget.titleFontSize - 2.0).clamp(8.5, 11.5),
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF64748B),
-                    height: 1.05,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
-}
-
-
