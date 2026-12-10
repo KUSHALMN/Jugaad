@@ -863,19 +863,17 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
                                   final leftIdx = rowIndex * 2;
                                   final rightIdx = leftIdx + 1;
                                   final hasRight = rightIdx < _filteredWorkersCache.length;
-                                  return IntrinsicHeight(
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                                      children: [
-                                        Expanded(child: buildItem(leftIdx)),
-                                        const SizedBox(width: 16),
-                                        Expanded(
-                                          child: hasRight
-                                              ? buildItem(rightIdx)
-                                              : const SizedBox.shrink(),
-                                        ),
-                                      ],
-                                    ),
+                                  return Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(child: buildItem(leftIdx)),
+                                      const SizedBox(width: 16),
+                                      Expanded(
+                                        child: hasRight
+                                            ? buildItem(rightIdx)
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ],
                                   );
                                 },
                               );
@@ -1792,7 +1790,7 @@ class _WorkerCardState extends State<_WorkerCard> {
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
             transform: Matrix4.translationValues(0, _isHovered ? -3.0 : 0.0, 0),
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
@@ -2141,8 +2139,8 @@ class _WorkerCardState extends State<_WorkerCard> {
 
                 // Compact mobile / grid card layout
                 return Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2155,9 +2153,9 @@ class _WorkerCardState extends State<_WorkerCard> {
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
