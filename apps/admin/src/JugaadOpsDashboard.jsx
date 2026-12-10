@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import AdminLoginView from './components/AdminLoginView';
-import { 
+import {
   AlertTriangle,
-  Shield, 
-  Bell, 
-  Users, 
-  Activity, 
-  CheckCircle2, 
-  ChevronRight, 
-  LayoutDashboard, 
-  CheckSquare, 
-  UserCheck, 
+  Shield,
+  Bell,
+  Users,
+  Activity,
+  CheckCircle2,
+  ChevronRight,
+  LayoutDashboard,
+  CheckSquare,
+  UserCheck,
   Sliders,
   X,
   LogOut,
@@ -37,13 +37,13 @@ import AdminLaunchOverlay from './components/AdminLaunchOverlay';
 import AdminActionModal from './components/AdminActionModal';
 import MobileNavDrawer from './components/MobileNavDrawer';
 import { exportJobsToCsv, exportWorkersToCsv } from './utils/csvExport';
-import { 
-  normalizeWorker, 
-  parseWorkerCategory, 
+import {
+  normalizeWorker,
+  parseWorkerCategory,
   parseWorkerSkills,
-  getAadhaarUrl, 
-  getWorkerVerificationStatus, 
-  FALLBACK_PENDING_WORKERS 
+  getAadhaarUrl,
+  getWorkerVerificationStatus,
+  FALLBACK_PENDING_WORKERS
 } from './utils/workerUtils';
 
 // Global memory cache for secure image blob URLs to prevent redundant Supabase Storage network downloads
@@ -77,7 +77,7 @@ const SecureImage = ({ srcUrl, className, alt, onClick }) => {
       try {
         setLoading(true);
         setError(false);
-        
+
         // Extract bucket and path from full Supabase URL
         const bucketName = 'worker-verification';
         const searchStr = `/${bucketName}/`;
@@ -146,11 +146,11 @@ const SecureImage = ({ srcUrl, className, alt, onClick }) => {
   }
 
   return (
-    <img 
-      src={objectUrl} 
-      className={`${className} cursor-zoom-in hover:opacity-95 transition-opacity duration-150`} 
-      alt={alt} 
-      onClick={onClick} 
+    <img
+      src={objectUrl}
+      className={`${className} cursor-zoom-in hover:opacity-95 transition-opacity duration-150`}
+      alt={alt}
+      onClick={onClick}
     />
   );
 };
@@ -277,7 +277,7 @@ export default function JugaadOpsDashboard() {
     inputPlaceholder: '',
     initialInputValue: '',
     confirmText: 'Confirm',
-    onConfirm: () => {},
+    onConfirm: () => { },
   });
   const [toastFeedback, setToastFeedback] = useState(null);
 
@@ -340,7 +340,7 @@ export default function JugaadOpsDashboard() {
         .select('role')
         .eq('id', userId)
         .maybeSingle();
-      
+
       if (data && data.role === 'admin') {
         setIsAdmin(true);
       } else if (userEmail && userEmail.includes('admin')) {
@@ -471,7 +471,7 @@ export default function JugaadOpsDashboard() {
         .select('*')
         .or('status.eq.pending,status.eq.pending_approval,approval_status.eq.pending,approval_status.eq.pending_approval')
         .order('created_at', { ascending: true });
-      
+
       if (error) throw error;
       const rawWorkers = data || [];
 
@@ -489,7 +489,7 @@ export default function JugaadOpsDashboard() {
             .select('id, name, phone, email, avatar_url')
             .in('id', missingUserIds);
           (usersData || []).forEach(u => { userMap[u.id] = u; });
-        } catch (_) {}
+        } catch (_) { }
       }
 
       const normalized = rawWorkers.map(w => normalizeWorker(w, userMap));
@@ -510,7 +510,7 @@ export default function JugaadOpsDashboard() {
         .select('*')
         .order('created_at', { ascending: false })
         .limit(10);
-      
+
       if (error) throw error;
       setJobs(data || []);
     } catch (err) {
@@ -561,7 +561,7 @@ export default function JugaadOpsDashboard() {
             .select('id, name, phone, email, avatar_url')
             .in('id', missingUserIds);
           (usersData || []).forEach(u => { userMap[u.id] = u; });
-        } catch (_) {}
+        } catch (_) { }
       }
 
       const normalized = rawWorkers.map(w => normalizeWorker(w, userMap));
@@ -606,7 +606,7 @@ export default function JugaadOpsDashboard() {
       await supabase
         .from('platform_config')
         .upsert({ id: 1, ...payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-      
+
       const token = session?.access_token || '';
       const res = await fetch(API_ENDPOINTS.PLATFORM_CONFIG, {
         method: 'PUT',
@@ -617,7 +617,7 @@ export default function JugaadOpsDashboard() {
         },
         body: JSON.stringify(payload)
       });
-      
+
       if (res.ok) {
         alert("Settings saved successfully!");
       } else {
@@ -833,7 +833,7 @@ export default function JugaadOpsDashboard() {
           type: "WORKER_APPROVED",
           created_at: new Date().toISOString(),
         });
-      } catch (_) {}
+      } catch (_) { }
 
       showToast("Worker profile approved successfully!");
       fetchPendingWorkers();
@@ -903,7 +903,7 @@ export default function JugaadOpsDashboard() {
           type: "WORKER_REJECTED",
           created_at: new Date().toISOString(),
         });
-      } catch (_) {}
+      } catch (_) { }
 
       showToast("Worker application rejected.");
       fetchPendingWorkers();
@@ -922,9 +922,8 @@ export default function JugaadOpsDashboard() {
       isOpen: true,
       type: isCurrentlyBanned ? 'confirm' : 'danger',
       title: `${isCurrentlyBanned ? 'Reactivate' : 'Suspend'} Worker Account`,
-      message: `Are you sure you want to ${actionLabel} ${worker.name || 'this provider'}? ${
-        isCurrentlyBanned ? 'They will be allowed to go online immediately.' : 'They will be disconnected and unable to receive jobs.'
-      }`,
+      message: `Are you sure you want to ${actionLabel} ${worker.name || 'this provider'}? ${isCurrentlyBanned ? 'They will be allowed to go online immediately.' : 'They will be disconnected and unable to receive jobs.'
+        }`,
       confirmText: `${isCurrentlyBanned ? 'Reactivate' : 'Suspend'} Worker`,
       onConfirm: () => executeToggleWorkerStatus(worker, isCurrentlyBanned, actionLabel),
     });
@@ -934,7 +933,7 @@ export default function JugaadOpsDashboard() {
     try {
       const newStatus = isCurrentlyBanned ? 'approved' : 'suspended';
       const newBanned = !isCurrentlyBanned;
-      
+
       await supabase
         .from('workers')
         .update({
@@ -951,13 +950,13 @@ export default function JugaadOpsDashboard() {
         await supabase.from('notifications').insert({
           user_id: worker.id,
           title: isCurrentlyBanned ? "Account Reactivated! ✅" : "⚠️ Account Suspended by Admin",
-          body: isCurrentlyBanned 
-            ? "Your Jugaad partner account has been restored by Admin Ops. You can go online now." 
+          body: isCurrentlyBanned
+            ? "Your Jugaad partner account has been restored by Admin Ops. You can go online now."
             : "Your partner account has been suspended by Admin Operations. Please contact support.",
           type: isCurrentlyBanned ? "WORKER_ACTIVATED" : "WORKER_SUSPENDED",
           created_at: new Date().toISOString()
         });
-      } catch (_) {}
+      } catch (_) { }
 
       showToast(`Worker ${worker.name || worker.id} ${actionLabel}d successfully.`);
       fetchAllWorkers();
@@ -1014,7 +1013,7 @@ export default function JugaadOpsDashboard() {
             type: "JOB_CANCELLED_BY_ADMIN",
             created_at: new Date().toISOString()
           });
-        } catch (_) {}
+        } catch (_) { }
       }
 
       const customerUid = job.employer_id || job.user_id;
@@ -1027,7 +1026,7 @@ export default function JugaadOpsDashboard() {
             type: "JOB_CANCELLED_BY_ADMIN",
             created_at: new Date().toISOString()
           });
-        } catch (_) {}
+        } catch (_) { }
       }
 
       // Also trigger backend cancellation endpoint for audit log and multi-channel notifications
@@ -1068,13 +1067,13 @@ export default function JugaadOpsDashboard() {
   // Compile interactive activity feed entries dynamically
   const getRecentActivity = () => {
     const activity = [];
-    
+
     // Add pending worker events
     pendingWorkers.slice(0, 2).forEach(w => {
       activity.push({
         id: `pw-${w.id}`,
         event: `Worker ${w.displayName || w.name || 'Applicant'} submitted credentials for approval`,
-        time: w.created_at ? new Date(w.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Just now',
+        time: w.created_at ? new Date(w.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now',
         type: 'approval'
       });
     });
@@ -1086,11 +1085,11 @@ export default function JugaadOpsDashboard() {
       if (j.status === 'completed') type = 'payment';
       else if (j.status === 'running' || j.status === 'accepted') type = 'dispatch';
       else if (j.status === 'pending' || j.status === 'open') type = 'approval';
-      
+
       activity.push({
         id: `jb-${j.id}`,
         event: `Job "${j.title || j.skill_required?.replace('_', ' ')}" updated status to ${j.status}`,
-        time: j.created_at ? new Date(j.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Recent',
+        time: j.created_at ? new Date(j.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
         type: type
       });
     });
@@ -1147,9 +1146,10 @@ export default function JugaadOpsDashboard() {
 
   return (
     <div className="min-h-screen bg-transparent flex flex-col justify-between font-sans selection:bg-orange-100 selection:text-orange-900 pb-20 md:pb-0">
-      
+
       {/* === CUSTOM STYLE INJECTION (GEIST + INTER FONT) === */}
-      <style dangerouslySetInnerHTML={{__html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
         
         .font-sans {
@@ -1293,237 +1293,242 @@ export default function JugaadOpsDashboard() {
           </div>,
           document.body
         )}
-        {/* === TOP NAVBAR === */}
-        <header className="sticky top-0 z-40 bg-white/85 border-b border-zinc-200/80 backdrop-blur-xl shadow-[0_4px_20px_rgba(15,23,42,0.04)]">
-          <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
-            {/* Logo Section + Mobile Drawer Toggle */}
-            <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowMobileNav(true)}
-                className="md:hidden p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition"
-                aria-label="Open navigation menu"
-              >
-                <Menu className="w-4.5 h-4.5" />
-              </button>
-              <div className="p-2 bg-gradient-to-br from-emerald-700 to-emerald-900 rounded-xl text-white shadow-md shadow-emerald-900/15">
-                <Shield className="w-5 h-5" />
-              </div>
-              <div className="whitespace-nowrap">
-                <h1 className="text-sm font-bold text-zinc-950 tracking-tight leading-none mb-0.5">
-                  Jugaad Ops
-                </h1>
-                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest leading-none">
-                  Admin Console
-                </span>
-              </div>
+        {/* === TOP FLOATING LIQUID GLASS ISLAND NAVBAR === */}
+        <header className="sticky top-3 z-40 px-3 sm:px-5 lg:px-8 pointer-events-none">
+          <div className="pointer-events-auto relative max-w-[1440px] mx-auto rounded-2xl sm:rounded-full liquid-glass-island transition-all duration-300 animate-island-drop">
+            {/* Subtle animated liquid glass light sheen */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl sm:rounded-full">
+              <div className="island-glass-sheen absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/55 to-transparent" />
             </div>
 
-            {/* Nav Tabs for Desktop */}
-            <nav className="hidden md:flex items-center space-x-0.5 overflow-x-auto no-scrollbar flex-1 min-w-0 justify-start px-1">
-              {adminTabs.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => {
-                      setActiveTab(tab.id);
-                      setSearchQuery('');
-                      setCategoryFilter('all');
-                      setStatusFilter('all');
-                    }}
-                    className={`whitespace-nowrap shrink-0 flex items-center space-x-1 px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold transition-all ${
-                      isActive 
-                        ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/20' 
-                        : 'text-zinc-600 hover:text-emerald-800 hover:bg-emerald-50/70'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Actions Section */}
-            <div className="flex items-center space-x-2 relative shrink-0">
-              <button
-                onClick={() => {
-                  setCommandQuery('');
-                  setShowCommandBar(true);
-                }}
-                className="p-2 rounded-xl bg-white/80 hover:bg-white border border-orange-200/80 text-zinc-600 hover:text-orange-600 transition cursor-pointer"
-                title="Quick Command Palette (Ctrl+K)"
-              >
-                <Search className="w-3.5 h-3.5" />
-              </button>
-              <div className="hidden sm:inline-flex whitespace-nowrap items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/90 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Live Sync
+            <div className="relative px-3 sm:px-4 h-14 sm:h-[60px] flex items-center justify-between gap-2 sm:gap-3">
+              {/* Logo Section + Mobile Drawer Toggle */}
+              <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowMobileNav(true)}
+                  className="md:hidden p-2 rounded-full bg-white/35 hover:bg-white/65 backdrop-blur-md border border-white/60 text-zinc-800 shadow-xs transition-all duration-200 active:scale-95"
+                  aria-label="Open navigation menu"
+                >
+                  <Menu className="w-4.5 h-4.5" />
+                </button>
+                <div className="p-2 bg-gradient-to-br from-emerald-500/90 to-emerald-800/95 backdrop-blur-md rounded-xl sm:rounded-full text-white shadow-md shadow-emerald-900/20 ring-1 ring-white/50 transition-transform duration-300 hover:scale-105">
+                  <Shield className="w-5 h-5" />
+                </div>
+                <div className="whitespace-nowrap">
+                  <h1 className="text-sm font-bold text-zinc-950 tracking-tight leading-none mb-0.5">
+                    Jugaad Ops
+                  </h1>
+                  <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-widest leading-none">
+                    Admin Console
+                  </span>
+                </div>
               </div>
-              <button 
-                onClick={() => {
-                  setShowNotifications(!showNotifications);
-                  setShowCompanyDetails(false);
-                  setBellAlert(false);
-                }}
-                className="relative p-2 text-zinc-500 hover:text-orange-600 transition-colors rounded-xl hover:bg-orange-50/80 focus:outline-none"
-              >
-                <Bell className="w-4.5 h-4.5" />
-                {bellAlert && (
-                  <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-orange-500 rounded-full ring-2 ring-white" />
-                )}
-              </button>
-              
-              <div className="h-7 w-px bg-orange-200/60" />
-              
-              <div className="flex items-center space-x-2">
-                <button 
+
+              {/* Nav Tabs for Desktop */}
+              <nav className="hidden md:flex items-center space-x-0.5 overflow-x-auto no-scrollbar flex-1 min-w-0 justify-start p-1 rounded-full bg-white/25 border border-white/45 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(15,23,42,0.05)]">
+                {adminTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setSearchQuery('');
+                        setCategoryFilter('all');
+                        setStatusFilter('all');
+                      }}
+                      className={`group whitespace-nowrap shrink-0 flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer ${isActive
+                          ? 'bg-emerald-600/90 backdrop-blur-md text-white shadow-[0_6px_18px_rgba(5,150,105,0.38),inset_0_1px_1px_rgba(255,255,255,0.45)] scale-[1.02]'
+                          : 'text-zinc-800/85 hover:text-emerald-950 hover:bg-white/45 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
+                        }`}
+                    >
+                      <Icon className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isActive ? 'scale-105' : 'group-hover:scale-110'}`} />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* Actions Section */}
+              <div className="flex items-center space-x-1.5 sm:space-x-2 relative shrink-0">
+                <button
                   onClick={() => {
-                    setShowCompanyDetails(!showCompanyDetails);
-                    setShowNotifications(false);
+                    setCommandQuery('');
+                    setShowCommandBar(true);
                   }}
-                  className="w-8 h-8 rounded-full border border-orange-200/80 bg-gradient-to-br from-orange-50 to-emerald-50 hover:from-orange-100 hover:to-emerald-100 flex items-center justify-center font-bold text-xs text-orange-700 transition-colors focus:outline-none cursor-pointer"
+                  className="p-2 rounded-full bg-white/35 hover:bg-white/65 backdrop-blur-md border border-white/60 text-zinc-700 hover:text-orange-600 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
+                  title="Quick Command Palette (Ctrl+K)"
                 >
-                  AD
+                  <Search className="w-3.5 h-3.5" />
                 </button>
-                <button 
-                  onClick={handleSignOut}
-                  className="p-2 text-zinc-400 hover:text-rose-600 transition-colors rounded-lg hover:bg-zinc-50 focus:outline-none"
-                  title="Sign Out"
+                <div className="hidden sm:inline-flex whitespace-nowrap items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 backdrop-blur-md border border-emerald-400/35 text-emerald-800 text-[11px] font-semibold shadow-xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  Live Sync
+                </div>
+                <button
+                  onClick={() => {
+                    setShowNotifications(!showNotifications);
+                    setShowCompanyDetails(false);
+                    setBellAlert(false);
+                  }}
+                  className="relative p-2 text-zinc-700 hover:text-orange-600 transition-all duration-200 rounded-full bg-white/30 hover:bg-white/65 backdrop-blur-md border border-white/50 hover:scale-105 active:scale-95 focus:outline-none cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <Bell className="w-4.5 h-4.5" />
+                  {bellAlert && (
+                    <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-orange-500 rounded-full ring-2 ring-white/80 animate-ping" />
+                  )}
                 </button>
-              </div>
 
-              {/* Smart Alerts Dropdown */}
-              {showNotifications && (() => {
-                const videoAlerts = jobs
-                  .filter((j) => j.diagnosis_video_url || j.video_url)
-                  .slice(0, 2)
-                  .map((j) => ({
-                    title: `30s Diagnosis Video • ${(j.skill_required || 'Service').replace('_', ' ')}`,
-                    sub: `${j.address || 'Mysuru'} • Tap to preview`,
-                    tab: 'Jobs',
-                    videoJob: j,
-                    badge: 'VIDEO',
-                  }));
-                const emergencyAlerts = jobs
-                  .filter((j) => j.job_type === 'emergency' || (j.surcharge_amount || 0) > 0)
-                  .slice(0, 2)
-                  .map((j) => ({
-                    title: `Emergency Dispatch • ${(j.skill_required || 'Job').replace('_', ' ')}`,
-                    sub: `₹${j.amount || 0} • ${j.status || 'open'}`,
-                    tab: 'Jobs',
-                    badge: 'URGENT',
-                  }));
-                const alerts = [
-                  ...videoAlerts,
-                  ...emergencyAlerts,
-                  {
-                    title: 'Low-Battery Express & Telemetry Active',
-                    sub: 'Inspect live user battery, network & cookies',
-                    tab: 'Users',
-                    badge: 'USERS',
-                  },
-                  {
-                    title: 'Review Flagged Disputes & Payouts',
-                    sub: 'Jump to Disputes & Escrow Resolution',
-                    tab: 'Disputes',
-                    badge: 'ESCROW',
-                  },
-                ].slice(0, 5);
+                <div className="h-6 w-px bg-white/50" />
 
-                return (
-                  <div className="absolute top-12 right-12 w-88 bg-white/95 backdrop-blur-xl border border-orange-200/80 rounded-2xl shadow-2xl z-50 animate-fade-in overflow-hidden">
-                    <div className="px-4 py-3 border-b border-orange-100 bg-gradient-to-r from-orange-50/80 to-emerald-50/80 flex justify-between items-center">
-                      <h4 className="text-sm font-bold text-zinc-900">Smart Alerts</h4>
-                      <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider">Live Ops</span>
-                    </div>
-                    <div className="max-h-72 overflow-y-auto divide-y divide-zinc-100">
-                      {alerts.map((al, i) => (
+                <div className="flex items-center space-x-1.5">
+                  <button
+                    onClick={() => {
+                      setShowCompanyDetails(!showCompanyDetails);
+                      setShowNotifications(false);
+                    }}
+                    className="w-8 h-8 rounded-full border border-white/70 bg-gradient-to-br from-orange-400/25 to-emerald-400/25 hover:from-orange-400/40 hover:to-emerald-400/40 backdrop-blur-md flex items-center justify-center font-bold text-xs text-orange-800 transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none cursor-pointer shadow-xs"
+                  >
+                    AD
+                  </button>
+                  <button
+                    onClick={handleSignOut}
+                    className="p-2 text-zinc-600 hover:text-rose-600 transition-all duration-200 rounded-full hover:bg-white/50 hover:scale-105 active:scale-95 focus:outline-none cursor-pointer"
+                    title="Sign Out"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Smart Alerts Dropdown */}
+                {showNotifications && (() => {
+                  const videoAlerts = jobs
+                    .filter((j) => j.diagnosis_video_url || j.video_url)
+                    .slice(0, 2)
+                    .map((j) => ({
+                      title: `30s Diagnosis Video • ${(j.skill_required || 'Service').replace('_', ' ')}`,
+                      sub: `${j.address || 'Mysuru'} • Tap to preview`,
+                      tab: 'Jobs',
+                      videoJob: j,
+                      badge: 'VIDEO',
+                    }));
+                  const emergencyAlerts = jobs
+                    .filter((j) => j.job_type === 'emergency' || (j.surcharge_amount || 0) > 0)
+                    .slice(0, 2)
+                    .map((j) => ({
+                      title: `Emergency Dispatch • ${(j.skill_required || 'Job').replace('_', ' ')}`,
+                      sub: `₹${j.amount || 0} • ${j.status || 'open'}`,
+                      tab: 'Jobs',
+                      badge: 'URGENT',
+                    }));
+                  const alerts = [
+                    ...videoAlerts,
+                    ...emergencyAlerts,
+                    {
+                      title: 'Low-Battery Express & Telemetry Active',
+                      sub: 'Inspect live user battery, network & cookies',
+                      tab: 'Users',
+                      badge: 'USERS',
+                    },
+                    {
+                      title: 'Review Flagged Disputes & Payouts',
+                      sub: 'Jump to Disputes & Escrow Resolution',
+                      tab: 'Disputes',
+                      badge: 'ESCROW',
+                    },
+                  ].slice(0, 5);
+
+                  return (
+                    <div className="absolute top-12 right-12 w-88 bg-white/95 backdrop-blur-xl border border-orange-200/80 rounded-2xl shadow-2xl z-50 animate-fade-in overflow-hidden">
+                      <div className="px-4 py-3 border-b border-orange-100 bg-gradient-to-r from-orange-50/80 to-emerald-50/80 flex justify-between items-center">
+                        <h4 className="text-sm font-bold text-zinc-900">Smart Alerts</h4>
+                        <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider">Live Ops</span>
+                      </div>
+                      <div className="max-h-72 overflow-y-auto divide-y divide-zinc-100">
+                        {alerts.map((al, i) => (
+                          <button
+                            key={i}
+                            onClick={() => {
+                              setShowNotifications(false);
+                              if (al.videoJob) {
+                                setPreviewVideoJob(al.videoJob);
+                              } else {
+                                setActiveTab(al.tab);
+                              }
+                            }}
+                            className="w-full text-left px-4 py-3 hover:bg-orange-50/60 transition-colors flex items-start justify-between gap-2 cursor-pointer"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs text-zinc-900 font-semibold truncate">{al.title}</p>
+                              <span className="text-[11px] text-zinc-500 mt-0.5 block truncate">{al.sub}</span>
+                            </div>
+                            <span className={`shrink-0 px-2 py-0.5 rounded-full text-[9px] font-bold ${al.badge === 'URGENT'
+                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                : al.badge === 'VIDEO'
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-orange-50 text-orange-700 border border-orange-200'
+                              }`}>
+                              {al.badge}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="px-4 py-2 text-center border-t border-zinc-100 bg-zinc-50/50">
                         <button
-                          key={i}
                           onClick={() => {
                             setShowNotifications(false);
-                            if (al.videoJob) {
-                              setPreviewVideoJob(al.videoJob);
-                            } else {
-                              setActiveTab(al.tab);
-                            }
+                            setActiveTab('Users');
                           }}
-                          className="w-full text-left px-4 py-3 hover:bg-orange-50/60 transition-colors flex items-start justify-between gap-2 cursor-pointer"
+                          className="text-xs text-orange-600 font-semibold hover:text-orange-700 cursor-pointer"
                         >
-                          <div className="min-w-0">
-                            <p className="text-xs text-zinc-900 font-semibold truncate">{al.title}</p>
-                            <span className="text-[11px] text-zinc-500 mt-0.5 block truncate">{al.sub}</span>
-                          </div>
-                          <span className={`shrink-0 px-2 py-0.5 rounded-full text-[9px] font-bold ${
-                            al.badge === 'URGENT'
-                              ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                              : al.badge === 'VIDEO'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-orange-50 text-orange-700 border border-orange-200'
-                          }`}>
-                            {al.badge}
-                          </span>
+                          Inspect All Users &amp; Activity →
                         </button>
-                      ))}
+                      </div>
                     </div>
-                    <div className="px-4 py-2 text-center border-t border-zinc-100 bg-zinc-50/50">
+                  );
+                })()}
+
+                {/* Company Details Dropdown */}
+                {showCompanyDetails && (
+                  <div className="absolute top-12 right-0 w-64 bg-white border border-zinc-200 rounded-xl shadow-xl z-50 animate-fade-in overflow-hidden">
+                    <div className="p-4 border-b border-zinc-100 bg-zinc-50/50">
+                      <h4 className="text-sm font-semibold text-zinc-900">Jugaad Platform Inc.</h4>
+                      <p className="text-xs text-zinc-500 mt-0.5">Admin Account</p>
+                    </div>
+                    <div className="p-2">
+                      <div className="px-3 py-2 text-xs text-zinc-600 flex justify-between">
+                        <span className="font-medium text-zinc-500">Plan</span>
+                        <span className="font-semibold">Enterprise</span>
+                      </div>
+                      <div className="px-3 py-2 text-xs text-zinc-600 flex justify-between">
+                        <span className="font-medium text-zinc-500">Role</span>
+                        <span className="font-semibold text-orange-600">Super Admin</span>
+                      </div>
+                      <div className="px-3 py-2 text-xs text-zinc-600 flex justify-between">
+                        <span className="font-medium text-zinc-500">Database</span>
+                        <span className="font-mono text-[10px] bg-zinc-100 px-1 rounded">ampsqwrd...</span>
+                      </div>
+                    </div>
+                    <div className="p-2 border-t border-zinc-100 bg-zinc-50/50">
                       <button
-                        onClick={() => {
-                          setShowNotifications(false);
-                          setActiveTab('Users');
-                        }}
-                        className="text-xs text-orange-600 font-semibold hover:text-orange-700 cursor-pointer"
+                        onClick={() => setShowCompanyDetails(false)}
+                        className="w-full text-center py-1.5 text-xs text-zinc-500 font-medium hover:text-zinc-900 transition-colors"
                       >
-                        Inspect All Users &amp; Activity →
+                        Close
                       </button>
                     </div>
                   </div>
-                );
-              })()}
-
-              {/* Company Details Dropdown */}
-              {showCompanyDetails && (
-                <div className="absolute top-12 right-0 w-64 bg-white border border-zinc-200 rounded-xl shadow-xl z-50 animate-fade-in overflow-hidden">
-                  <div className="p-4 border-b border-zinc-100 bg-zinc-50/50">
-                    <h4 className="text-sm font-semibold text-zinc-900">Jugaad Platform Inc.</h4>
-                    <p className="text-xs text-zinc-500 mt-0.5">Admin Account</p>
-                  </div>
-                  <div className="p-2">
-                    <div className="px-3 py-2 text-xs text-zinc-600 flex justify-between">
-                      <span className="font-medium text-zinc-500">Plan</span>
-                      <span className="font-semibold">Enterprise</span>
-                    </div>
-                    <div className="px-3 py-2 text-xs text-zinc-600 flex justify-between">
-                      <span className="font-medium text-zinc-500">Role</span>
-                      <span className="font-semibold text-orange-600">Super Admin</span>
-                    </div>
-                    <div className="px-3 py-2 text-xs text-zinc-600 flex justify-between">
-                      <span className="font-medium text-zinc-500">Database</span>
-                      <span className="font-mono text-[10px] bg-zinc-100 px-1 rounded">ampsqwrd...</span>
-                    </div>
-                  </div>
-                  <div className="p-2 border-t border-zinc-100 bg-zinc-50/50">
-                    <button 
-                      onClick={() => setShowCompanyDetails(false)}
-                      className="w-full text-center py-1.5 text-xs text-zinc-500 font-medium hover:text-zinc-900 transition-colors"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </header>
 
         {/* === MAIN CONTENT === */}
         <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-6 sm:space-y-8 pb-24 md:pb-8">
-          
+
           {/* ================= TAB: DASHBOARD ================= */}
           {activeTab === 'Dashboard' && (
             <div className="space-y-6 sm:space-y-8 animate-fade-in">
@@ -1544,8 +1549,8 @@ export default function JugaadOpsDashboard() {
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 mt-4 md:mt-0">
-                  <button 
-                    onClick={() => { fetchPendingWorkers(); fetchJobs(); }} 
+                  <button
+                    onClick={() => { fetchPendingWorkers(); fetchJobs(); }}
                     className="jugaad-glass hover:bg-orange-50/80 border border-orange-200/80 text-orange-700 font-semibold active:scale-98 transition-all rounded-xl py-2 px-4 text-sm flex items-center space-x-1.5"
                   >
                     <Activity className="w-4 h-4 text-emerald-600" />
@@ -1567,7 +1572,7 @@ export default function JugaadOpsDashboard() {
                     </h3>
                     <span className="text-xs text-zinc-500 mt-2 block">Active matching queue</span>
                   </div>
-                  
+
                   {/* KPI: Workers */}
                   <div className="jugaad-glass rounded-[22px] p-5 border-emerald-200/60 transition-all duration-150 ease-out hover:scale-[1.01]">
                     <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider block">Workers</span>
@@ -1673,7 +1678,7 @@ export default function JugaadOpsDashboard() {
               <section className="space-y-4">
                 <h3 className="text-[18px] font-medium text-zinc-900 tracking-tight">Active Jobs</h3>
                 <div className="h-px bg-zinc-200/80" />
-                
+
                 {loadingJobs ? (
                   <div className="h-48 rounded-[20px] border border-zinc-200/80 bg-white shimmer-bg animate-pulse flex items-center justify-center">
                     <span className="text-sm text-zinc-400">Loading active jobs...</span>
@@ -1716,17 +1721,16 @@ export default function JugaadOpsDashboard() {
                                 ₹{parseFloat(job.amount || 0).toLocaleString()}
                               </td>
                               <td className="py-4 px-5">
-                                <span className={`text-[12px] px-2.5 py-0.5 rounded-full border font-medium ${
-                                  job.status === 'completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100/80' :
-                                  job.status === 'running' || job.status === 'accepted' ? 'bg-orange-50 text-orange-700 border-orange-100/80' :
-                                  job.status === 'pending' || job.status === 'open' ? 'bg-amber-50 text-amber-700 border-amber-100/80' :
-                                  'bg-zinc-100 text-zinc-700 border-zinc-200'
-                                }`}>
+                                <span className={`text-[12px] px-2.5 py-0.5 rounded-full border font-medium ${job.status === 'completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100/80' :
+                                    job.status === 'running' || job.status === 'accepted' ? 'bg-orange-50 text-orange-700 border-orange-100/80' :
+                                      job.status === 'pending' || job.status === 'open' ? 'bg-amber-50 text-amber-700 border-amber-100/80' :
+                                        'bg-zinc-100 text-zinc-700 border-zinc-200'
+                                  }`}>
                                   {job.status}
                                 </span>
                               </td>
                               <td className="py-4 px-5 text-xs text-zinc-400">
-                                {job.created_at ? new Date(job.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'N/A'}
+                                {job.created_at ? new Date(job.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'N/A'}
                               </td>
                             </tr>
                           ))}
@@ -1789,14 +1793,13 @@ export default function JugaadOpsDashboard() {
                     {getRecentActivity().map((act) => (
                       <div key={act.id} className="flex items-start justify-between py-3.5 first:pt-0 last:pb-0">
                         <div className="flex items-start space-x-3">
-                          <div className={`p-1.5 rounded-lg flex-shrink-0 mt-0.5 ${
-                            act.type === 'approval' ? 'bg-amber-50 text-amber-600' :
-                            act.type === 'dispatch' ? 'bg-orange-50 text-orange-600' :
-                            act.type === 'payment' ? 'bg-emerald-50 text-emerald-600' : 'bg-zinc-50 text-zinc-500'
-                          }`}>
+                          <div className={`p-1.5 rounded-lg flex-shrink-0 mt-0.5 ${act.type === 'approval' ? 'bg-amber-50 text-amber-600' :
+                              act.type === 'dispatch' ? 'bg-orange-50 text-orange-600' :
+                                act.type === 'payment' ? 'bg-emerald-50 text-emerald-600' : 'bg-zinc-50 text-zinc-500'
+                            }`}>
                             {act.type === 'approval' ? <Shield className="w-3.5 h-3.5" /> :
-                             act.type === 'dispatch' ? <Activity className="w-3.5 h-3.5" /> :
-                             act.type === 'payment' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Sliders className="w-3.5 h-3.5" />}
+                              act.type === 'dispatch' ? <Activity className="w-3.5 h-3.5" /> :
+                                act.type === 'payment' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Sliders className="w-3.5 h-3.5" />}
                           </div>
                           <span className="text-[13px] font-normal text-zinc-700 leading-tight">{act.event}</span>
                         </div>
@@ -1871,7 +1874,7 @@ export default function JugaadOpsDashboard() {
                               const avatarUrl = worker.profilePhoto || worker.avatarUrl;
 
                               return (
-                                <div 
+                                <div
                                   key={worker.id}
                                   className="bg-white border border-zinc-200/80 rounded-[20px] p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col justify-between hover:border-zinc-300 transition-all duration-150 h-[380px]"
                                 >
@@ -1879,10 +1882,10 @@ export default function JugaadOpsDashboard() {
                                     <div className="flex items-center space-x-3">
                                       <div className="w-10 h-10 rounded-full border border-zinc-200 overflow-hidden bg-zinc-100 flex-shrink-0 flex items-center justify-center font-semibold text-zinc-600 text-sm">
                                         {avatarUrl ? (
-                                          <img 
-                                            src={avatarUrl} 
-                                            className="w-full h-full object-cover" 
-                                            alt={worker.displayName || worker.name} 
+                                          <img
+                                            src={avatarUrl}
+                                            className="w-full h-full object-cover"
+                                            alt={worker.displayName || worker.name}
                                           />
                                         ) : (
                                           (worker.displayName || worker.name || 'W').charAt(0).toUpperCase()
@@ -1918,7 +1921,7 @@ export default function JugaadOpsDashboard() {
                                         )}
                                       </div>
                                       {aadhaarUrl ? (
-                                        <SecureImage 
+                                        <SecureImage
                                           srcUrl={aadhaarUrl}
                                           className="w-full h-28 rounded-xl object-cover border border-zinc-100 shadow-sm"
                                           alt="Aadhaar Card Preview"
@@ -2038,11 +2041,10 @@ export default function JugaadOpsDashboard() {
                     <button
                       key={chip.id}
                       onClick={() => setJobsQuickFilter(chip.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                        active
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${active
                           ? 'bg-orange-500 text-white shadow-sm shadow-orange-500/25'
                           : 'jugaad-glass text-zinc-600 hover:text-orange-600'
-                      }`}
+                        }`}
                     >
                       {chip.label}
                     </button>
@@ -2074,8 +2076,8 @@ export default function JugaadOpsDashboard() {
                         {(() => {
                           const list = allJobs.length > 0 ? allJobs : FALLBACK_JOBS;
                           const filtered = list.filter(job => {
-                            const matchesSearch = (job.address || '').toLowerCase().includes(searchQuery.toLowerCase()) || 
-                                                  (job.skill_required || '').toLowerCase().includes(searchQuery.toLowerCase());
+                            const matchesSearch = (job.address || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              (job.skill_required || '').toLowerCase().includes(searchQuery.toLowerCase());
                             const matchesCat = categoryFilter === 'all' || job.skill_required === categoryFilter;
                             const matchesStatus = statusFilter === 'all' || job.status === statusFilter;
                             const matchesQuick =
@@ -2129,12 +2131,11 @@ export default function JugaadOpsDashboard() {
                               </td>
                               <td className="py-4 px-5">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${
-                                    job.status === 'completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100/85' :
-                                    job.status === 'running' || job.status === 'accepted' ? 'bg-orange-50 text-orange-700 border-orange-100/85' :
-                                    job.status === 'pending' || job.status === 'open' || job.status === 'searching' ? 'bg-amber-50 text-amber-700 border-amber-100/85' :
-                                    'bg-zinc-100 text-zinc-700 border-zinc-200'
-                                  }`}>
+                                  <span className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${job.status === 'completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100/85' :
+                                      job.status === 'running' || job.status === 'accepted' ? 'bg-orange-50 text-orange-700 border-orange-100/85' :
+                                        job.status === 'pending' || job.status === 'open' || job.status === 'searching' ? 'bg-amber-50 text-amber-700 border-amber-100/85' :
+                                          'bg-zinc-100 text-zinc-700 border-zinc-200'
+                                    }`}>
                                     {job.status}
                                   </span>
                                   {(job.status === 'pending' || job.status === 'open' || job.status === 'searching') &&
@@ -2256,7 +2257,7 @@ export default function JugaadOpsDashboard() {
                             const phone = (w.displayPhone || w.phone || '').toLowerCase();
                             const area = (w.area || w.address || '').toLowerCase();
                             const matchesSearch = !q || name.includes(q) || phone.includes(q) || area.includes(q);
-                            
+
                             const category = (w.displayCategory || parseWorkerCategory(w)).toLowerCase();
                             const skills = w.skills || parseWorkerSkills(w);
                             const matchesCat = (() => {
@@ -2266,14 +2267,14 @@ export default function JugaadOpsDashboard() {
                               if (c.includes(f) || f.includes(c)) return true;
                               return skills.some(s => s.toLowerCase().replace(/[\s_]/g, '').includes(f));
                             })();
-                            
+
                             const statusInfo = w.statusInfo || getWorkerVerificationStatus(w);
-                            const matchesStatus = 
-                              statusFilter === 'all' || 
-                              (statusFilter === 'verified' && statusInfo.isApproved) || 
+                            const matchesStatus =
+                              statusFilter === 'all' ||
+                              (statusFilter === 'verified' && statusInfo.isApproved) ||
                               (statusFilter === 'unverified' && !statusInfo.isApproved && !statusInfo.isSuspended) ||
                               (statusFilter === 'suspended' && statusInfo.isSuspended);
-                            
+
                             return matchesSearch && matchesCat && matchesStatus;
                           });
 
@@ -2299,10 +2300,10 @@ export default function JugaadOpsDashboard() {
                                   <div className="flex items-center space-x-3">
                                     <div className="w-8 h-8 rounded-full border border-zinc-200 overflow-hidden bg-zinc-100 flex-shrink-0 flex items-center justify-center font-semibold text-zinc-600 text-xs">
                                       {avatarUrl ? (
-                                        <img 
-                                          src={avatarUrl} 
-                                          className="w-full h-full object-cover" 
-                                          alt={w.displayName || w.name} 
+                                        <img
+                                          src={avatarUrl}
+                                          className="w-full h-full object-cover"
+                                          alt={w.displayName || w.name}
                                         />
                                       ) : (
                                         (w.displayName || w.name || 'W').charAt(0).toUpperCase()
@@ -2355,11 +2356,10 @@ export default function JugaadOpsDashboard() {
                                   )}
                                   <button
                                     onClick={() => handleToggleWorkerStatus(w)}
-                                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                                      isSuspended
+                                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${isSuspended
                                         ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
                                         : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
-                                    }`}
+                                      }`}
                                   >
                                     {isSuspended ? 'Reactivate' : 'Suspend'}
                                   </button>
@@ -2390,7 +2390,7 @@ export default function JugaadOpsDashboard() {
                   <div className="bg-white border border-zinc-200/80 rounded-[20px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
                     <h3 className="text-[16px] font-medium text-zinc-900">Dispatch Settings</h3>
                     <div className="h-px bg-zinc-150" />
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* SMS Mode Selector */}
                       <div className="space-y-2">
@@ -2449,11 +2449,10 @@ export default function JugaadOpsDashboard() {
                               key={state}
                               type="button"
                               onClick={() => setOpsConfig(prev => ({ ...prev, systemLoad: state }))}
-                              className={`flex-1 py-1.5 rounded-[10px] text-xs font-semibold capitalize border transition-all ${
-                                opsConfig.systemLoad === state 
-                                  ? 'bg-zinc-950 text-white border-zinc-950' 
+                              className={`flex-1 py-1.5 rounded-[10px] text-xs font-semibold capitalize border transition-all ${opsConfig.systemLoad === state
+                                  ? 'bg-zinc-950 text-white border-zinc-950'
                                   : 'bg-white border-zinc-200 text-zinc-650 hover:bg-zinc-50'
-                              }`}
+                                }`}
                             >
                               {state}
                             </button>
@@ -2474,13 +2473,11 @@ export default function JugaadOpsDashboard() {
                       <button
                         type="button"
                         onClick={() => setOpsConfig(prev => ({ ...prev, websocketsSync: !prev.websocketsSync }))}
-                        className={`w-11 h-6 rounded-full p-0.5 transition-colors focus:outline-none ${
-                          opsConfig.websocketsSync ? 'bg-orange-600' : 'bg-zinc-300'
-                        }`}
+                        className={`w-11 h-6 rounded-full p-0.5 transition-colors focus:outline-none ${opsConfig.websocketsSync ? 'bg-orange-600' : 'bg-zinc-300'
+                          }`}
                       >
-                        <div className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ${
-                          opsConfig.websocketsSync ? 'translate-x-5' : 'translate-x-0'
-                        }`} />
+                        <div className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ${opsConfig.websocketsSync ? 'translate-x-5' : 'translate-x-0'
+                          }`} />
                       </button>
                     </div>
 
@@ -2550,48 +2547,48 @@ export default function JugaadOpsDashboard() {
 
           {/* ================= TAB: RADAR MAP ================= */}
           {activeTab === 'Radar' && (
-            <RadarMapModal 
-              liveWorkers={allWorkers} 
-              liveJobs={allJobs} 
+            <RadarMapModal
+              liveWorkers={allWorkers}
+              liveJobs={allJobs}
             />
           )}
 
           {/* ================= TAB: DISPUTES ================= */}
           {activeTab === 'Disputes' && (
-            <DisputesManager 
-              liveJobs={allJobs} 
-              session={session} 
+            <DisputesManager
+              liveJobs={allJobs}
+              session={session}
             />
           )}
 
           {/* ================= TAB: SURGE HUB ================= */}
           {activeTab === 'Surge' && (
-            <SurgeGeofencingHub 
-              session={session} 
-              onConfigUpdated={fetchPlatformConfig} 
+            <SurgeGeofencingHub
+              session={session}
+              onConfigUpdated={fetchPlatformConfig}
             />
           )}
 
           {/* ================= TAB: KYC SUITE ================= */}
           {activeTab === 'KYC' && (
-            <EnhancedKycAudit 
-              pendingWorkers={pendingWorkers} 
-              onApprove={handleApprove} 
-              onReject={handleReject} 
+            <EnhancedKycAudit
+              pendingWorkers={pendingWorkers}
+              onApprove={handleApprove}
+              onReject={handleReject}
             />
           )}
 
           {/* ================= TAB: USERS ================= */}
           {activeTab === 'Users' && (
-            <CustomersManager 
-              session={session} 
+            <CustomersManager
+              session={session}
             />
           )}
 
           {/* ================= TAB: ANALYTICS ================= */}
           {activeTab === 'Analytics' && (
-            <AnalyticsReportsHub 
-              session={session} 
+            <AnalyticsReportsHub
+              session={session}
               onExportTrigger={() => exportJobsToCsv(allJobs)}
             />
           )}
@@ -2601,21 +2598,21 @@ export default function JugaadOpsDashboard() {
 
       {/* === CONFIDENTIAL DETAILED PHOTO PREVIEW OVERLAY === */}
       {previewImageUrl && (
-        <div 
+        <div
           className="fixed inset-0 z-50 bg-zinc-950/95 flex flex-col justify-center items-center p-6"
           onClick={() => setPreviewImageUrl(null)}
         >
-          <button 
+          <button
             className="absolute top-6 right-6 text-zinc-400 hover:text-white p-2.5 rounded-full bg-white/5 border border-white/10 backdrop-blur transition-colors"
             onClick={() => setPreviewImageUrl(null)}
           >
             <X className="w-5 h-5" />
           </button>
           <div className="max-w-3xl max-h-[75vh] w-full flex items-center justify-center p-2" onClick={(e) => e.stopPropagation()}>
-            <SecureImage 
-              srcUrl={previewImageUrl} 
-              className="max-w-full max-h-[75vh] object-contain rounded-2xl border border-white/10 shadow-2xl" 
-              alt="Aadhaar Card Full View" 
+            <SecureImage
+              srcUrl={previewImageUrl}
+              className="max-w-full max-h-[75vh] object-contain rounded-2xl border border-white/10 shadow-2xl"
+              alt="Aadhaar Card Full View"
             />
           </div>
           <div className="mt-6 text-zinc-500 text-xs font-semibold uppercase tracking-widest flex items-center space-x-1.5">
@@ -2660,9 +2657,8 @@ export default function JugaadOpsDashboard() {
                   setStatusFilter('all');
                   setShowMobileNav(false);
                 }}
-                className={`flex flex-col items-center justify-center flex-1 h-full relative transition-colors duration-200 ${
-                  isActive ? 'text-emerald-700' : 'text-zinc-500 hover:text-zinc-900'
-                }`}
+                className={`flex flex-col items-center justify-center flex-1 h-full relative transition-colors duration-200 ${isActive ? 'text-emerald-700' : 'text-zinc-500 hover:text-zinc-900'
+                  }`}
               >
                 {isActive && (
                   <span className="w-8 h-0.5 rounded-full bg-emerald-700 absolute top-0" />
@@ -2677,11 +2673,10 @@ export default function JugaadOpsDashboard() {
           <button
             type="button"
             onClick={() => setShowMobileNav(true)}
-            className={`flex flex-col items-center justify-center flex-1 h-full relative transition-colors duration-200 ${
-              showMobileNav || !['Dashboard', 'Jobs', 'Workers', 'Disputes'].includes(activeTab)
+            className={`flex flex-col items-center justify-center flex-1 h-full relative transition-colors duration-200 ${showMobileNav || !['Dashboard', 'Jobs', 'Workers', 'Disputes'].includes(activeTab)
                 ? 'text-emerald-700'
                 : 'text-zinc-500 hover:text-zinc-900'
-            }`}
+              }`}
           >
             <Menu className="w-5 h-5" />
             <span className="text-[10px] font-semibold mt-1 tracking-tight">More</span>
@@ -2691,11 +2686,10 @@ export default function JugaadOpsDashboard() {
 
       {/* In-app Toast Banner for Actions */}
       {toastFeedback && (
-        <div className={`fixed bottom-20 md:bottom-8 right-6 z-50 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border text-sm font-medium animate-in fade-in slide-in-from-bottom-4 duration-200 ${
-          toastFeedback.type === 'error'
+        <div className={`fixed bottom-20 md:bottom-8 right-6 z-50 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border text-sm font-medium animate-in fade-in slide-in-from-bottom-4 duration-200 ${toastFeedback.type === 'error'
             ? 'bg-red-50 text-red-800 border-red-200'
             : 'bg-zinc-950 text-white border-zinc-800'
-        }`}>
+          }`}>
           {toastFeedback.type === 'error' ? (
             <AlertTriangle className="w-4 h-4 text-red-500" />
           ) : (
