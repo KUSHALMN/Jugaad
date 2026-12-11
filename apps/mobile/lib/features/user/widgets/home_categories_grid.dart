@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -133,6 +134,7 @@ class _HomeCategoriesGridState extends ConsumerState<HomeCategoriesGrid>
   late final AnimationController _pulseController;
   Timer? _autoScrollTimer;
   bool _isHovered = false;
+  int? _hoveredIndex;
   bool _isUserDragging = false;
   double _stepExtent = 180.0;
 
@@ -392,7 +394,7 @@ class _HomeCategoriesGridState extends ConsumerState<HomeCategoriesGrid>
                           final double titleFontSize = isDesktop
                               ? 13.0
                               : (isSmallMobile ? 11.0 : 12.0);
-                          final double railHeight = cardHeight + (isSmallMobile ? 48.0 : 54.0);
+                          final double railHeight = cardHeight + (isSmallMobile ? 62.0 : 72.0);
 
                           return ListenableBuilder(
                             listenable: DeviceContextService.instance,
@@ -419,15 +421,17 @@ class _HomeCategoriesGridState extends ConsumerState<HomeCategoriesGrid>
                                       child: ListView.separated(
                                         controller: _scrollController,
                                         scrollDirection: Axis.horizontal,
+                                        clipBehavior: Clip.none,
                                         physics: const BouncingScrollPhysics(),
                                         padding: EdgeInsets.symmetric(
                                           horizontal: innerPad,
-                                          vertical: 4,
+                                          vertical: 10,
                                         ),
                                         itemCount: ranked.length,
-                                        separatorBuilder: (_, __) => SizedBox(width: spacing),
+                                        separatorBuilder: (_, _) => SizedBox(width: spacing),
                                         itemBuilder: (context, index) {
                                           final cat = ranked[index];
+                                          final isDimmed = _hoveredIndex != null && _hoveredIndex != index;
                                           return SizedBox(
                                             width: itemWidth,
                                             child: _CategoryTile(
@@ -438,6 +442,17 @@ class _HomeCategoriesGridState extends ConsumerState<HomeCategoriesGrid>
                                               isDesktop: isDesktop || isTablet,
                                               pulseAnimation: _pulseController,
                                               reduceMotion: reduceMotion,
+                                              isDimmed: isDimmed,
+                                              onHoverChanged: (hovered) {
+                                                if (!mounted) return;
+                                                setState(() {
+                                                  if (hovered) {
+                                                    _hoveredIndex = index;
+                                                  } else if (_hoveredIndex == index) {
+                                                    _hoveredIndex = null;
+                                                  }
+                                                });
+                                              },
                                               onTap: () {
                                                 HapticFeedback.mediumImpact();
                                                 DeviceContextService.instance.recordActivity(
@@ -644,6 +659,8 @@ class _CategoryTile extends StatefulWidget {
   final bool isDesktop;
   final Animation<double> pulseAnimation;
   final bool reduceMotion;
+  final bool isDimmed;
+  final ValueChanged<bool> onHoverChanged;
   final VoidCallback onTap;
 
   const _CategoryTile({
@@ -654,6 +671,8 @@ class _CategoryTile extends StatefulWidget {
     required this.isDesktop,
     required this.pulseAnimation,
     required this.reduceMotion,
+    required this.isDimmed,
+    required this.onHoverChanged,
     required this.onTap,
   });
 
@@ -685,8 +704,14 @@ class _CategoryTileState extends State<_CategoryTile> {
         ),
         child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
+        onEnter: (_) {
+          setState(() => _isHovered = true);
+          widget.onHoverChanged(true);
+        },
+        onExit: (_) {
+          setState(() => _isHovered = false);
+          widget.onHoverChanged(false);
+        },
         child: GestureDetector(
           onTapDown: (_) => setState(() => _isPressed = true),
           onTapUp: (_) {
@@ -694,18 +719,28 @@ class _CategoryTileState extends State<_CategoryTile> {
             widget.onTap();
           },
           onTapCancel: () => setState(() => _isPressed = false),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+          child: AnimatedOpacity(
+            opacity: widget.isDimmed ? 0.45 : 1.0,
+            duration: const Duration(milliseconds: 150),
             curve: Curves.easeOutCubic,
-            transform: Matrix4.translationValues(
-              0.0,
-              _isPressed ? 1.0 : (_isHovered ? -3.0 : 0.0),
-              0.0,
-            ),
-            child: AnimatedScale(
-              scale: _isPressed ? 0.95 : (_isHovered ? 1.02 : 1.0),
-              duration: const Duration(milliseconds: 160),
-              curve: Curves.easeOutCubic,
+            child: ImageFiltered(
+              imageFilter: widget.isDimmed
+                  ? ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5)
+                  : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeOutCubic,
+                transform: Matrix4.translationValues(
+                  0.0,
+                  _isPressed ? 1.0 : (_isHovered ? -7.0 : 0.0),
+                  0.0,
+                ),
+                child: AnimatedScale(
+                  scale: _isPressed
+                      ? 0.95
+                      : (_isHovered ? 1.11 : (widget.isDimmed ? 0.94 : 1.0)),
+                  duration: const Duration(milliseconds: 150),
+                  curve: Curves.easeOutBack,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -877,6 +912,8 @@ class _CategoryTileState extends State<_CategoryTile> {
                 ],
               ),
             ),
+          ),
+          ),
           ),
         ),
       ),
