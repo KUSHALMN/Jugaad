@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -1725,31 +1726,92 @@ class _WorkerCard extends StatefulWidget {
   State<_WorkerCard> createState() => _WorkerCardState();
 }
 
-class _WorkerCardState extends State<_WorkerCard> {
+class _WorkerCardState extends State<_WorkerCard> with SingleTickerProviderStateMixin {
   bool _isPressed = false;
   bool _isHovered = false;
+  late final PageController _slideController;
+  late final AnimationController _pulseController;
+  Timer? _slideTimer;
+  int _slideIndex = 0;
 
-  String _resolveCategoryPhoto(String cat) {
+  @override
+  void initState() {
+    super.initState();
+    final initial = (widget.worker['id']?.hashCode ?? 0).abs() % 3;
+    _slideIndex = initial;
+    _slideController = PageController(initialPage: initial);
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
+    _startSlideTimer();
+  }
+
+  void _startSlideTimer() {
+    _slideTimer?.cancel();
+    _slideTimer = Timer.periodic(const Duration(milliseconds: 1900), (_) {
+      if (!mounted || _isHovered) return;
+      final next = (_slideIndex + 1) % 3;
+      if (_slideController.hasClients) {
+        _slideController.animateToPage(
+          next,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _slideTimer?.cancel();
+    _slideController.dispose();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  ({Color start, Color end, Color accent}) _resolveCategoryPalette(String cat) {
     final lower = cat.toLowerCase();
     if (lower.contains('electr') || lower.contains('mcb') || lower.contains('fan')) {
-      return 'assets/images/service_electrician.jpg';
+      return (
+        start: const Color(0xFFEA580C),
+        end: const Color(0xFFD97706),
+        accent: const Color(0xFFEA580C),
+      );
     }
     if (lower.contains('plumb') || lower.contains('water') || lower.contains('pipe') || lower.contains('ro')) {
-      return 'assets/images/service_plumber.jpg';
+      return (
+        start: const Color(0xFF047857),
+        end: const Color(0xFF059669),
+        accent: const Color(0xFF059669),
+      );
+    }
+    if (lower.contains('ac') || lower.contains('cool') || lower.contains('fridge') || lower.contains('refrigerator')) {
+      return (
+        start: const Color(0xFF0369A1),
+        end: const Color(0xFF0284C7),
+        accent: const Color(0xFF0284C7),
+      );
     }
     if (lower.contains('laptop') || lower.contains('phone') || lower.contains('mobile')) {
-      return 'assets/images/service_laptop.jpg';
+      return (
+        start: const Color(0xFF3730A3),
+        end: const Color(0xFF4F46E5),
+        accent: const Color(0xFF4F46E5),
+      );
     }
-    if (lower.contains('ac') || lower.contains('cool')) {
-      return 'assets/images/shop_ac_service.jpg';
+    if (lower.contains('carpent') || lower.contains('stove') || lower.contains('paint')) {
+      return (
+        start: const Color(0xFFB45309),
+        end: const Color(0xFFD97706),
+        accent: const Color(0xFFB45309),
+      );
     }
-    if (lower.contains('fridge') || lower.contains('refrigerator')) {
-      return 'assets/images/shop_fridge_repair.jpg';
-    }
-    if (lower.contains('geyser') || lower.contains('heat')) {
-      return 'assets/images/tip_geyser.jpg';
-    }
-    return 'assets/images/jugaad_hero_banner.jpg';
+    return (
+      start: const Color(0xFF0F172A),
+      end: const Color(0xFF334155),
+      accent: const Color(0xFF0F172A),
+    );
   }
 
   IconData _resolveCategoryIcon(String cat) {
@@ -1782,7 +1844,6 @@ class _WorkerCardState extends State<_WorkerCard> {
     final rate = widget.worker['hourly_rate'] ?? widget.worker['rate_per_hour'] ?? 200;
     final etaMins = widget.worker['eta_mins'] ?? 15;
     final isAvailable = widget.worker['is_available'] == true || widget.worker['availability_status'] == 'online' || widget.worker['is_online'] == true;
-    final photoUrl = (widget.worker['profile_photo'] ?? widget.worker['id_document_url']) as String?;
     final specialities = List<String>.from(widget.worker['specialities'] as List? ?? []);
     final category = widget.worker['category'] ?? widget.worker['work_category'];
     final categoryText = (category != null && category.toString().trim().isNotEmpty)
@@ -1792,17 +1853,17 @@ class _WorkerCardState extends State<_WorkerCard> {
             : (skills.isNotEmpty ? skills.first : 'Worker'));
 
     final initials = name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'W';
-    final scale = _isPressed ? 0.985 : (_isHovered ? 1.008 : 1.0);
+    final scale = _isPressed ? 0.985 : (_isHovered ? 1.032 : 1.0);
     final catIcon = _resolveCategoryIcon(categoryText);
-    final fallbackAsset = _resolveCategoryPhoto(categoryText);
-    final hasRemotePhoto = photoUrl != null && photoUrl.isNotEmpty;
+    final palette = _resolveCategoryPalette(categoryText);
     final ratingLabel = rating != null ? rating.toStringAsFixed(1) : 'New';
     final jobsLabel = jobs > 0 ? '($jobs jobs)' : '(New)';
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
+    return RepaintBoundary(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
         onTapDown: (_) => setState(() => _isPressed = true),
         onTapUp: (_) {
@@ -1812,29 +1873,30 @@ class _WorkerCardState extends State<_WorkerCard> {
         onTapCancel: () => setState(() => _isPressed = false),
         child: AnimatedScale(
           scale: scale,
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOutCubic,
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutBack,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: const Duration(milliseconds: 160),
             curve: Curves.easeOutCubic,
-            transform: Matrix4.translationValues(0, _isHovered ? -3.0 : 0.0, 0),
+            transform: Matrix4.translationValues(0, _isHovered ? -6.0 : 0.0, 0),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: _isHovered ? Colors.white.withValues(alpha: 0.96) : Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: _isHovered
-                    ? const Color(0xFF16A34A).withValues(alpha: 0.45)
+                    ? palette.accent
                     : const Color(0xFFE2E8F0),
-                width: _isHovered ? 1.4 : 1.0,
+                width: _isHovered ? 2.0 : 1.0,
               ),
               boxShadow: [
                 BoxShadow(
                   color: _isHovered
-                      ? const Color(0x160F172A)
+                      ? palette.accent.withValues(alpha: 0.28)
                       : const Color(0x080F172A),
-                  blurRadius: _isHovered ? 22 : 12,
-                  offset: Offset(0, _isHovered ? 8 : 4),
+                  blurRadius: _isHovered ? 30 : 12,
+                  spreadRadius: _isHovered ? 2 : 0,
+                  offset: Offset(0, _isHovered ? 12 : 4),
                 ),
               ],
             ),
@@ -1842,49 +1904,292 @@ class _WorkerCardState extends State<_WorkerCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Top Rounded Photo Header + Floating Action Pill (Urban Company Style)
-                SizedBox(
-                  height: 158,
+                // Rich Vibrant 3-Slide Designer Stage (Zero AI/human photos)
+                Container(
+                  height: 146,
                   width: double.infinity,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [palette.start, palette.end],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  clipBehavior: Clip.antiAlias,
                   child: Stack(
-                    fit: StackFit.expand,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: AnimatedScale(
-                          scale: _isHovered ? 1.04 : 1.0,
-                          duration: const Duration(milliseconds: 240),
-                          curve: Curves.easeOutCubic,
-                          child: hasRemotePhoto
-                              ? CachedNetworkImage(
-                                  imageUrl: photoUrl,
-                                  fit: BoxFit.cover,
-                                  errorWidget: (_, _, _) => Image.asset(
-                                    fallbackAsset,
-                                    fit: BoxFit.cover,
-                                  ),
-                                )
-                              : Image.asset(
-                                  fallbackAsset,
-                                  fit: BoxFit.cover,
-                                ),
+                      // Subtle decorative radial highlights
+                      Positioned(
+                        top: -36,
+                        right: -24,
+                        child: Container(
+                          width: 130,
+                          height: 130,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.10),
+                          ),
                         ),
                       ),
-                      // Subtle top & bottom gradient scrim
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
+                      Positioned(
+                        bottom: -44,
+                        left: -20,
                         child: Container(
+                          width: 110,
+                          height: 110,
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.black.withValues(alpha: 0.16),
-                                Colors.transparent,
-                                Colors.black.withValues(alpha: 0.28),
-                              ],
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.08),
+                          ),
+                        ),
+                      ),
+
+                      // Hover Glass Blur Highlight Overlay (mounted only while hovered to avoid idle saveLayer overhead)
+                      if (_isHovered)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Colors.white.withValues(alpha: 0.24),
+                                      Colors.white.withValues(alpha: 0.06),
+                                    ],
+                                  ),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.45),
+                                    width: 1.2,
+                                  ),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
                             ),
                           ),
+                        ),
+
+                      // 3-Slide Interactive & Auto-Animating Showcase
+                      PageView(
+                        controller: _slideController,
+                        onPageChanged: (idx) {
+                          if (mounted) setState(() => _slideIndex = idx);
+                        },
+                        children: [
+                          // Slide 1: Live Dispatch & Breathing Category Icon Core
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              AnimatedBuilder(
+                                animation: _pulseController,
+                                builder: (context, _) {
+                                  final t = _pulseController.value;
+                                  return Container(
+                                    width: 82 + (t * 20),
+                                    height: 82 + (t * 20),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white.withValues(alpha: 0.34 - (t * 0.22)),
+                                        width: 1.6,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              AnimatedScale(
+                                scale: _isHovered ? 1.08 : 1.0,
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                child: Container(
+                                  width: 56,
+                                  height: 56,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.20),
+                                    borderRadius: BorderRadius.circular(17),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(alpha: 0.45),
+                                      width: 1.4,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.16),
+                                        blurRadius: 14,
+                                        offset: const Offset(0, 6),
+                                      ),
+                                    ],
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(catIcon, color: Colors.white, size: 29),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          // Slide 2: Verified Trust & Track Record
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 52),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.20),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.star_rounded, color: Color(0xFFFDE047), size: 15),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              '$ratingLabel Rated',
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w800,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.20),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+                                        ),
+                                        child: Text(
+                                          '$jobs+ Jobs',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4.5),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(alpha: 0.22),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.verified_user_rounded, size: 13, color: Color(0xFFA7F3D0)),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          'KYC & Skill Verified Pro',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // Slide 3: Transparent Pricing & Doorstep Guarantee
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 52),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.16),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Text(
+                                      '₹$rate/hr • Zero Visit Fee',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: palette.accent,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.shield_outlined, size: 13, color: Colors.white),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '30-Day Service Warranty • ${etaMins}m ETA',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white.withValues(alpha: 0.94),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      // Bottom-center: Interactive 3-Slide Pill Indicator
+                      Positioned(
+                        bottom: 10,
+                        left: 0,
+                        right: 0,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(3, (i) {
+                            final active = _slideIndex == i;
+                            return GestureDetector(
+                              onTap: () {
+                                _slideController.animateToPage(
+                                  i,
+                                  duration: const Duration(milliseconds: 350),
+                                  curve: Curves.easeOutCubic,
+                                );
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                width: active ? 18 : 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: active ? Colors.white : Colors.white.withValues(alpha: 0.42),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            );
+                          }),
                         ),
                       ),
                       // Top-left: Online status + Category pill
@@ -1894,11 +2199,11 @@ class _WorkerCardState extends State<_WorkerCard> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.94),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: const [
                               BoxShadow(
-                                color: Color(0x140F172A),
+                                color: Color(0x180F172A),
                                 blurRadius: 6,
                                 offset: Offset(0, 2),
                               ),
@@ -1916,13 +2221,13 @@ class _WorkerCardState extends State<_WorkerCard> {
                                 ),
                               ),
                               const SizedBox(width: 5),
-                              Icon(catIcon, size: 12, color: const Color(0xFF0F172A)),
+                              Icon(catIcon, size: 12, color: palette.accent),
                               const SizedBox(width: 4),
                               Text(
                                 categoryText,
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                   color: const Color(0xFF0F172A),
                                 ),
                               ),
@@ -1940,10 +2245,10 @@ class _WorkerCardState extends State<_WorkerCard> {
                           child: Container(
                             width: 34,
                             height: 34,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.94),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
                               shape: BoxShape.circle,
-                              boxShadow: const [
+                              boxShadow: [
                                 BoxShadow(
                                   color: Color(0x180F172A),
                                   blurRadius: 6,
@@ -1952,35 +2257,40 @@ class _WorkerCardState extends State<_WorkerCard> {
                               ],
                             ),
                             alignment: Alignment.center,
-                            child: const Icon(Icons.call_rounded, color: Color(0xFF16A34A), size: 16),
+                            child: Icon(Icons.call_rounded, color: palette.accent, size: 16),
                           ),
                         ),
                       ),
-                      // Bottom-left: Avatar initials badge when no remote photo
-                      if (!hasRemotePhoto)
-                        Positioned(
-                          bottom: 10,
-                          left: 10,
-                          child: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.94),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: const Color(0xFFD1FAE5), width: 1.5),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              initials,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF047857),
+                      // Bottom-left: Monogram initials badge
+                      Positioned(
+                        bottom: 10,
+                        left: 10,
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x180F172A),
+                                blurRadius: 6,
+                                offset: Offset(0, 2),
                               ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            initials,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: palette.accent,
                             ),
                           ),
                         ),
-                      // Bottom-right: Floating White "Book Now / ₹rate/hr" Pill
+                      ),
+                      // Bottom-right: Floating White "Book / ₹rate/hr" Pill
                       Positioned(
                         bottom: 10,
                         right: 10,
@@ -1988,16 +2298,12 @@ class _WorkerCardState extends State<_WorkerCard> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           elevation: 3,
-                          shadowColor: const Color(0x240F172A),
+                          shadowColor: const Color(0x280F172A),
                           child: InkWell(
                             onTap: widget.onTap,
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
-                              ),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -2006,7 +2312,7 @@ class _WorkerCardState extends State<_WorkerCard> {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF059669),
+                                      color: palette.accent,
                                       height: 1.15,
                                     ),
                                   ),
@@ -2014,8 +2320,8 @@ class _WorkerCardState extends State<_WorkerCard> {
                                     '₹$rate/hr',
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 10,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF64748B),
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF475569),
                                       height: 1.2,
                                     ),
                                   ),
@@ -2099,6 +2405,7 @@ class _WorkerCardState extends State<_WorkerCard> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

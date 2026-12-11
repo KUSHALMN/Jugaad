@@ -136,9 +136,9 @@ class DesktopQuickPickerCard extends StatelessWidget {
           Text(
             'Instant Care & Diagnostics',
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF0F172A),
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF09090B),
               letterSpacing: -0.2,
             ),
           ),
@@ -327,8 +327,8 @@ class _ServiceGridTileState extends State<_ServiceGridTile> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11.5,
                 height: 1.25,
-                fontWeight: _isHovered ? FontWeight.w700 : FontWeight.w500,
-                color: const Color(0xFF1E293B),
+                fontWeight: _isHovered ? FontWeight.w800 : FontWeight.w700,
+                color: const Color(0xFF09090B),
               ),
             ),
           ],

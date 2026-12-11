@@ -672,7 +672,18 @@ class _CategoryTileState extends State<_CategoryTile> {
     final isCompact = cardHeight < 82;
 
     return RepaintBoundary(
-      child: MouseRegion(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: widget.reduceMotion ? 1.0 : 0.0, end: 1.0),
+        duration: Duration(milliseconds: 360 + ((widget.index % 6) * 65)),
+        curve: Curves.easeOutCubic,
+        builder: (context, enter, child) => Opacity(
+          opacity: enter,
+          child: Transform.translate(
+            offset: Offset(0, (1.0 - enter) * 14.0),
+            child: child,
+          ),
+        ),
+        child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
@@ -868,6 +879,7 @@ class _CategoryTileState extends State<_CategoryTile> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

@@ -505,13 +505,44 @@ class _SpotlightBannerCard extends StatefulWidget {
   State<_SpotlightBannerCard> createState() => _SpotlightBannerCardState();
 }
 
-class _SpotlightBannerCardState extends State<_SpotlightBannerCard> {
+class _SpotlightBannerCardState extends State<_SpotlightBannerCard>
+    with TickerProviderStateMixin {
   bool _isPressed = false;
   bool _isHovered = false;
+  late final AnimationController _kenBurnsController;
+  late final AnimationController _sheenController;
+
+  @override
+  void initState() {
+    super.initState();
+    _kenBurnsController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 7000),
+    )..repeat(reverse: true);
+    _sheenController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _kenBurnsController.dispose();
+    _sheenController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (reduceMotion) {
+      if (_kenBurnsController.isAnimating) _kenBurnsController.stop();
+      if (_sheenController.isAnimating) _sheenController.stop();
+    } else {
+      if (!_kenBurnsController.isAnimating) _kenBurnsController.repeat(reverse: true);
+      if (!_sheenController.isAnimating) _sheenController.repeat();
+    }
 
     return RepaintBoundary(
       child: MouseRegion(
@@ -543,9 +574,9 @@ class _SpotlightBannerCardState extends State<_SpotlightBannerCard> {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: _isHovered ? 0.12 : 0.07),
-                    blurRadius: _isHovered ? 22 : 14,
-                    offset: Offset(0, _isHovered ? 8 : 4),
+                    color: Colors.black.withValues(alpha: _isHovered ? 0.14 : 0.07),
+                    blurRadius: _isHovered ? 24 : 14,
+                    offset: Offset(0, _isHovered ? 9 : 4),
                   ),
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
@@ -554,27 +585,71 @@ class _SpotlightBannerCardState extends State<_SpotlightBannerCard> {
                   ),
                 ],
                 border: Border.all(
-                  color: _isHovered ? const Color(0x3310B981) : Colors.black.withValues(alpha: 0.05),
+                  color: _isHovered ? const Color(0x5510B981) : Colors.black.withValues(alpha: 0.05),
                   width: _isHovered ? 1.5 : 1.0,
                 ),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(19),
-                child: Image.asset(
-                  item.assetPath,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: double.infinity,
-                  filterQuality: FilterQuality.high,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    color: const Color(0xFFF1F5F9),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.broken_image_rounded,
-                      color: Color(0xFF94A3B8),
-                      size: 36,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _kenBurnsController,
+                      builder: (context, child) {
+                        final zoom = reduceMotion ? 1.0 : 1.0 + (_kenBurnsController.value * 0.032);
+                        return Transform.scale(
+                          scale: _isHovered ? zoom + 0.015 : zoom,
+                          child: child,
+                        );
+                      },
+                      child: RepaintBoundary(
+                        child: Image.asset(
+                          item.assetPath,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                          cacheWidth: 1200,
+                          filterQuality: FilterQuality.medium,
+                          errorBuilder: (context, error, stackTrace) => Container(
+                            color: const Color(0xFFF1F5F9),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.broken_image_rounded,
+                              color: Color(0xFF94A3B8),
+                              size: 36,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    // Subtle diagonal light-sheen sweep
+                    if (!reduceMotion)
+                      AnimatedBuilder(
+                        animation: _sheenController,
+                        builder: (context, _) {
+                          final v = _sheenController.value;
+                          if (v > 0.35) return const SizedBox.shrink();
+                          final progress = v / 0.35;
+                          final alignX = -1.6 + (progress * 3.2);
+                          return IgnorePointer(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment(alignX - 0.35, -0.6),
+                                  end: Alignment(alignX + 0.35, 0.6),
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.0),
+                                    Colors.white.withValues(alpha: 0.16),
+                                    Colors.white.withValues(alpha: 0.0),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                  ],
                 ),
               ),
             ),
