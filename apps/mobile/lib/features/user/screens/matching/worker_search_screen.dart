@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/category_utils.dart';
-import '../../../shared/widgets/shimmer_skeletons.dart';
 import 'worker_search_provider.dart';
 
 class WorkerSearchScreen extends ConsumerStatefulWidget {
@@ -587,6 +586,30 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
               serviceType: categoryName,
             )
           else ...[
+            // Subtle concentric dispatch range rings
+            Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.14),
+                  width: 1.2,
+                ),
+              ),
+            ),
+            Container(
+              width: 148,
+              height: 148,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primary.withValues(alpha: 0.04),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.22),
+                  width: 1.2,
+                ),
+              ),
+            ),
             // User location pin marker
             Container(
               width: 44,
@@ -597,8 +620,8 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
               ),
               child: Center(
                 child: Container(
-                  width: 24,
-                  height: 24,
+                  width: 22,
+                  height: 22,
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     shape: BoxShape.circle,
@@ -609,38 +632,60 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
               ),
             ),
 
-            // Worker pins positioned around user pin
-            ...List.generate(state.workers.length.clamp(0, 8), (index) {
+            // Worker pins distributed cleanly around radial ring without overlap
+            ...List.generate(state.workers.length.clamp(0, 6), (index) {
               final w = state.workers[index];
               final isSelected = _selectedWorker != null && _selectedWorker['id'] == w['id'];
-              final name = w['name'] ?? 'Worker';
-              final double dx = (index % 2 == 0 ? 1 : -1) * (40 + (index * 25));
-              final double dy = (index < 4 ? -1 : 1) * (30 + (index * 20));
+              final name = (w['name'] ?? 'Worker').toString();
+              final count = state.workers.length.clamp(1, 6);
+              final angle = -math.pi / 2 + (index * (2 * math.pi / count));
+              final radiusX = 115.0 + (index.isEven ? 18.0 : 0.0);
+              final radiusY = 66.0 + (index.isOdd ? 12.0 : 0.0);
+              final dx = math.cos(angle) * radiusX;
+              final dy = math.sin(angle) * radiusY - 12.0;
 
               return Transform.translate(
                 offset: Offset(dx, dy),
                 child: GestureDetector(
                   onTap: () => _onWorkerCardTap(w),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
+                    duration: const Duration(milliseconds: 220),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: isSelected ? AppColors.primary : Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
-                      border: Border.all(color: isSelected ? Colors.white : AppColors.primary, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: isSelected
+                              ? AppColors.primary.withValues(alpha: 0.28)
+                              : const Color(0x180F172A),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                      border: Border.all(
+                        color: isSelected ? Colors.white : const Color(0xFFBBF7D0),
+                        width: 1.5,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.person_pin_circle_rounded, color: isSelected ? Colors.white : AppColors.primary, size: 16),
-                        const SizedBox(width: 4),
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: isSelected ? Colors.white : const Color(0xFF10B981),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
                         Text(
                           name,
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: isSelected ? Colors.white : AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                            color: isSelected ? Colors.white : const Color(0xFF0F172A),
                           ),
                         ),
                       ],
@@ -686,128 +731,144 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
       );
     }
 
-    return ListView.builder(
-      controller: scrollController,
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      itemCount: state.workers.length + 1,
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return Column(
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2)),
-                ),
-              ),
-              if (state.isCitywideFallback) ...[
-                Container(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFFBEB),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.amber.withValues(alpha: 0.08),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 760;
+        final rowCount = isWide ? (state.workers.length / 2).ceil() : state.workers.length;
+
+        return ListView.builder(
+          controller: scrollController,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          itemCount: rowCount + 1,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Column(
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2)),
+                    ),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFFEF3C7),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.bolt_rounded, color: Color(0xFFD97706), size: 18),
+                  if (state.isCitywideFallback) ...[
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFBEB),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFFDE68A)),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'High-Demand Region Advisory',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF92400E),
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
+                      child: Row(
+                        children: [
+                          const Icon(Icons.bolt_rounded, color: Color(0xFFD97706), size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
                               state.advisoryMessage ??
-                                  'Workers in your region (${state.userDivision}) are currently busy. You can book these high-rated ${state.serviceType.isEmpty ? 'Service' : state.serviceType} specialists across ${state.userCity}!',
+                                  'High demand in ${state.userDivision} — showing top-rated ${state.serviceType.isEmpty ? 'Service' : state.serviceType} specialists in ${state.userCity}.',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 height: 1.35,
-                                color: const Color(0xFF78350F),
-                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF92400E),
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          state.isCitywideFallback
+                              ? 'Top-Rated ${state.serviceType.isEmpty ? 'Workers' : state.serviceType} (${state.userCity})'
+                              : '${state.workers.length} ${state.serviceType.isEmpty ? 'Workers' : '${state.serviceType}s'} Available',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF0F172A),
+                            letterSpacing: -0.2,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      InkWell(
+                        onTap: _showManualLocationPicker,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFBBF7D0)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.location_on_rounded, size: 14, color: Color(0xFF059669)),
+                              const SizedBox(width: 4),
+                              Text(
+                                state.activeLocationName,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF047857),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      state.isCitywideFallback
-                          ? 'Top-Rated ${state.serviceType.isEmpty ? 'Workers' : state.serviceType} (${state.userCity})'
-                          : '${state.workers.length} ${state.serviceType.isEmpty ? 'Workers' : '${state.serviceType}s'} Available',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: TextButton.icon(
-                      onPressed: _showManualLocationPicker,
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      icon: const Icon(Icons.location_on, size: 15, color: AppColors.primary),
-                      label: Text(
-                        state.activeLocationName,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 12),
                 ],
-              ),
-              const SizedBox(height: 12),
-            ],
-          );
-        }
+              );
+            }
 
-        final w = state.workers[index - 1];
-        return RepaintBoundary(
-          child: _buildWorkerCard(w, isFallback: state.isCitywideFallback),
+            if (isWide) {
+              final leftIdx = (index - 1) * 2;
+              final rightIdx = leftIdx + 1;
+              final hasRight = rightIdx < state.workers.length;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: RepaintBoundary(
+                        child: _buildWorkerCard(state.workers[leftIdx], isFallback: state.isCitywideFallback),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: hasRight
+                          ? RepaintBoundary(
+                              child: _buildWorkerCard(state.workers[rightIdx], isFallback: state.isCitywideFallback),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            final w = state.workers[index - 1];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: RepaintBoundary(
+                child: _buildWorkerCard(w, isFallback: state.isCitywideFallback),
+              ),
+            );
+          },
         );
       },
     );
@@ -832,177 +893,202 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
     final int etaMins = distanceMeters > 0 ? ((distanceMeters / 400).ceil() + 4).clamp(5, 45) : 15;
     final isSelected = _selectedWorker != null && _selectedWorker['id'] == worker['id'];
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: isSelected ? 3 : 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: isSelected ? AppColors.primary : const Color(0xFFEEEEEE),
-          width: isSelected ? 2 : 1,
-        ),
-      ),
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: () => _onWorkerCardTap(worker),
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                backgroundImage: (profilePhoto != null && profilePhoto.isNotEmpty)
-                    ? CachedNetworkImageProvider(profilePhoto, maxWidth: 104, maxHeight: 104)
-                    : null,
-                child: (profilePhoto == null || profilePhoto.isEmpty)
-                    ? Text(
-                        name.isNotEmpty ? name[0].toUpperCase() : 'W',
-                        style: GoogleFonts.plusJakartaSans(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      )
-                    : null,
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
+              width: isSelected ? 1.8 : 1.0,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: isSelected
+                    ? AppColors.primary.withValues(alpha: 0.14)
+                    : const Color(0x060F172A),
+                blurRadius: isSelected ? 16 : 10,
+                offset: const Offset(0, 3),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            name,
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(color: const Color(0xFFBBF7D0)),
+                      image: (profilePhoto != null && profilePhoto.isNotEmpty)
+                          ? DecorationImage(
+                              image: CachedNetworkImageProvider(profilePhoto, maxWidth: 104, maxHeight: 104),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    alignment: Alignment.center,
+                    child: (profilePhoto == null || profilePhoto.isEmpty)
+                        ? Text(
+                            name.isNotEmpty ? name[0].toUpperCase() : 'W',
                             style: GoogleFonts.plusJakartaSans(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                              color: const Color(0xFF047857),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 18,
                             ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (isFallback || rating >= 4.9) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEF3C7),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFFDE68A), width: 0.8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.star, size: 10, color: Color(0xFFD97706)),
-                                const SizedBox(width: 2),
-                                Text(
-                                  'Top-Rated',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF92400E),
-                                  ),
+                          )
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                  color: const Color(0xFF0F172A),
                                 ),
-                              ],
-                            ),
-                          ),
-                        ],
-                        if (isVerified) ...[
-                          const SizedBox(width: 4),
-                          const Icon(Icons.verified, color: AppColors.primary, size: 16),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '$category • ETA: ~$etaMins mins',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        if (rating > 0 && completedJobs > 0) ...[
-                          const Icon(Icons.star, color: Colors.amber, size: 13),
-                          const SizedBox(width: 2),
-                          Text(
-                            rating.toStringAsFixed(1),
-                            style: GoogleFonts.plusJakartaSans(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 11,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                        ] else ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFECFDF5),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'NEW',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        const Icon(Icons.near_me, color: AppColors.primary, size: 13),
-                        const SizedBox(width: 2),
-                        Flexible(
-                          child: Text(
-                            distanceText,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              color: Colors.grey[600],
-                            ),
-                            overflow: TextOverflow.ellipsis,
+                            if (isVerified) ...[
+                              const SizedBox(width: 5),
+                              const Icon(Icons.verified_rounded, color: Color(0xFF059669), size: 15),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '$category • ~$etaMins mins ETA',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF475569),
                           ),
                         ),
-                        if (hourlyRate != null && hourlyRate > 0) ...[
-                          const SizedBox(width: 6),
+                      ],
+                    ),
+                  ),
+                  if (isFallback || rating >= 4.8) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFBEB),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFFDE68A)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star_rounded, size: 12, color: Color(0xFFD97706)),
+                          const SizedBox(width: 2),
                           Text(
-                            '• ₹${hourlyRate.toInt()}/hr',
+                            rating > 0 ? rating.toStringAsFixed(1) : 'Top',
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF10B981),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF92400E),
                             ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
                   ],
-                ),
+                ],
               ),
-              const SizedBox(width: 10),
-              ElevatedButton(
-                onPressed: () => _onWorkerCardTap(worker),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  minimumSize: const Size(54, 34),
-                ),
-                child: Text(
-                  'Book',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    fontSize: 12,
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Icon(Icons.location_on_outlined, color: Color(0xFF64748B), size: 14),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      distanceText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        color: const Color(0xFF64748B),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
-                ),
+                  if (completedJobs > 0) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      '$completedJobs jobs',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF475569),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Divider(height: 1, color: Color(0xFFF1F5F9)),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    (hourlyRate != null && hourlyRate > 0) ? '₹${hourlyRate.toInt()}/hr' : '₹200/hr',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF0F172A),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => _onWorkerCardTap(worker),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Book Now',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                        const Icon(Icons.arrow_forward_rounded, size: 13),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -1028,12 +1114,28 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
         ),
         const SizedBox(height: 20),
         _ScanningTelemetryHeader(serviceType: state.serviceType),
-        const SizedBox(height: 20),
-        ShimmerSkeletons.workerCard(),
-        const SizedBox(height: 12),
-        ShimmerSkeletons.workerCard(),
-        const SizedBox(height: 12),
-        ShimmerSkeletons.workerCard(),
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 760;
+            if (isWide) {
+              return const Row(
+                children: [
+                  Expanded(child: _ExpertSkeletonCard()),
+                  SizedBox(width: 14),
+                  Expanded(child: _ExpertSkeletonCard()),
+                ],
+              );
+            }
+            return const Column(
+              children: [
+                _ExpertSkeletonCard(),
+                SizedBox(height: 12),
+                _ExpertSkeletonCard(),
+              ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -1098,12 +1200,21 @@ class _ScanningTelemetryHeaderState extends State<_ScanningTelemetryHeader> {
       'Ranking by response time, verified skills & rating...',
     ];
 
+    const stepLabels = ['Zone Lock', 'Pro Scan', 'ETA Rank'];
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F7FF),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A0F172A),
+            blurRadius: 16,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1111,70 +1222,160 @@ class _ScanningTelemetryHeaderState extends State<_ScanningTelemetryHeader> {
           Row(
             children: [
               Container(
-                width: 28,
-                height: 28,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFBBF7D0)),
                 ),
-                child: const Icon(Icons.radar_rounded, color: Colors.white, size: 16),
+                child: const Icon(Icons.radar_rounded, color: Color(0xFF059669), size: 18),
               ),
               const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  'RADAR TELEMETRY',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.0,
-                    color: AppColors.primary,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF10B981),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(color: Color(0xFF10B981), blurRadius: 4, spreadRadius: 1),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'RADAR TELEMETRY',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                        color: const Color(0xFF059669),
+                      ),
+                    ),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 260),
+                      child: Text(
+                        phases[_phaseIndex],
+                        key: ValueKey(_phaseIndex),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
-              Text(
-                'LIVE',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF10B981),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF10B981),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      'LIVE',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF047857),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: Text(
-              phases[_phaseIndex],
-              key: ValueKey(_phaseIndex),
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF1E293B),
-              ),
+          const SizedBox(height: 14),
+          Row(
+            children: List.generate(3, (i) {
+              final active = i <= _phaseIndex;
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: i < 2 ? 8 : 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 280),
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: active ? const Color(0xFF059669) : const Color(0xFFE2E8F0),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        stepLabels[i],
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10.5,
+                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                          color: active ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExpertSkeletonCard extends StatelessWidget {
+  const _ExpertSkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            height: 104,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(Icons.person_search_rounded, color: Color(0xFFCBD5E1), size: 32),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            height: 14,
+            width: 150,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE2E8F0),
+              borderRadius: BorderRadius.circular(6),
             ),
           ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: const LinearProgressIndicator(
-              minHeight: 4,
-              backgroundColor: Color(0xFFE2E8F0),
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+          const SizedBox(height: 6),
+          Container(
+            height: 11,
+            width: 110,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(6),
             ),
           ),
         ],
