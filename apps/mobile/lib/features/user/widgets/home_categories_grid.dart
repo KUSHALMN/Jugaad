@@ -425,7 +425,7 @@ class _HomeCategoriesGridState extends ConsumerState<HomeCategoriesGrid>
                                           vertical: 4,
                                         ),
                                         itemCount: ranked.length,
-                                        separatorBuilder: (_, _) => SizedBox(width: spacing),
+                                        separatorBuilder: (_, __) => SizedBox(width: spacing),
                                         itemBuilder: (context, index) {
                                           final cat = ranked[index];
                                           return SizedBox(

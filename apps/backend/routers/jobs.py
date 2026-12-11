@@ -1,10 +1,10 @@
 import json
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Request
-from pydantic import BaseModel, Field, field_validator
-from typing import Optional, Literal
+from pydantic import BaseModel, field_validator
+from typing import Optional
 from shared.auth import verify_firebase_token
 from shared.database import supabase
-from shared.models import CreateJobRequest, AcceptJobRequest, CompleteJobRequest, RejectJobRequest, VALID_SKILLS, JobRequestCreate, JobRequestResponse, JobRespondRequest, JobCancelRequest
+from shared.models import CreateJobRequest, AcceptJobRequest, CompleteJobRequest, RejectJobRequest, JobRequestCreate, JobRequestResponse, JobRespondRequest, JobCancelRequest
 from shared.geo import haversine_km, PILOT_CENTER_LAT, PILOT_CENTER_LNG, PILOT_RADIUS_KM
 from services.dispatch_service import dispatch_service
 from shared import redis_client
@@ -13,8 +13,6 @@ from datetime import datetime, timezone, timedelta
 import uuid
 import os
 import logging
-import hmac
-import hashlib
 import secrets
 
 import time

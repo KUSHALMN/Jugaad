@@ -48,8 +48,8 @@ class _SpotlightCarouselState extends ConsumerState<SpotlightCarousel>
   @override
   void initState() {
     super.initState();
-    // 0.93 viewportFraction allows adjacent cards to peek into frame for a premium 3D depth effect
-    _pageController = PageController(viewportFraction: 0.93);
+    // Full-width viewportFraction so the banner fills the horizontal space cleanly without white side gaps
+    _pageController = PageController(viewportFraction: 1.0);
     _pageController.addListener(_onScroll);
 
     _pulseDotController = AnimationController(
@@ -349,14 +349,12 @@ class _SpotlightCarouselState extends ConsumerState<SpotlightCarousel>
               return const SizedBox.shrink();
             }
 
-            // Target width with optimal presentation on widescreen desktop
-            final double maxWidth = isWide ? 980.0 : availableWidth;
-            final double containerWidth = availableWidth.clamp(0.0, maxWidth);
+            // Use full available width so there is no awkward white space on wide screens
+            final double containerWidth = availableWidth;
 
             // Banner image nominal ratio: 1024 / 342 = ~2.994
-            // On cards with 0.93 viewportFraction, calculate proportional height with padding
-            final double cardWidth = (containerWidth * 0.93);
-            final double bannerHeight = (cardWidth / (1024.0 / 342.0)).clamp(115.0, 360.0);
+            final double cardWidth = (containerWidth - 40.0).clamp(120.0, containerWidth);
+            final double bannerHeight = (cardWidth / (1024.0 / 342.0)).clamp(120.0, 380.0);
 
             return MouseRegion(
               onEnter: (_) {
@@ -411,7 +409,7 @@ class _SpotlightCarouselState extends ConsumerState<SpotlightCarousel>
                           child: Opacity(
                             opacity: opacity,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                              padding: const EdgeInsets.symmetric(horizontal: 20.0),
                               child: _SpotlightBannerCard(item: item),
                             ),
                           ),

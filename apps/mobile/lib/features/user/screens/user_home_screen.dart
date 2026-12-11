@@ -896,26 +896,24 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                     ),
                                   ),
                                   const SizedBox(height: 18),
-                                  IntrinsicHeight(
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                                      children: [
-                                        // Left Column: Quick Category Picker Card
-                                        const Expanded(
-                                          flex: 5,
-                                          child: DesktopQuickPickerCard(),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      // Left Column: Quick Category Picker Card
+                                      const Expanded(
+                                        flex: 5,
+                                        child: DesktopQuickPickerCard(),
+                                      ),
+                                      const SizedBox(width: 18),
+                                      // Right Column: Compact Today's Offer Hero Card
+                                      const Expanded(
+                                        flex: 7,
+                                        child: TodaysOfferBanner(
+                                          margin: EdgeInsets.zero,
+                                          isStandaloneCard: true,
                                         ),
-                                        const SizedBox(width: 18),
-                                        // Right Column: Rounded Today's Offer Hero Card
-                                        const Expanded(
-                                          flex: 7,
-                                          child: TodaysOfferBanner(
-                                            margin: EdgeInsets.zero,
-                                            isStandaloneCard: true,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),

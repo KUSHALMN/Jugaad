@@ -1,11 +1,10 @@
-import json
 import logging
 from datetime import datetime, timezone
-from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
-from shared.auth import verify_firebase_token, verify_admin_user, _IS_LOCAL
+from shared.auth import verify_admin_user
 from shared.database import supabase
 
 logger = logging.getLogger("jugaad.admin")

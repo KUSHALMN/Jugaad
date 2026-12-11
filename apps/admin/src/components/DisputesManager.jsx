@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
-import { 
-  AlertTriangle, 
-  CheckCircle2, 
-  RotateCcw, 
-  ShieldAlert, 
-  Search, 
-  ShieldCheck, 
+import {
+  AlertTriangle,
+  CheckCircle2,
+  RotateCcw,
+  ShieldAlert,
+  Search,
+  ShieldCheck,
   Ban,
   Download
 } from 'lucide-react';
@@ -138,7 +138,7 @@ export default function DisputesManager({ liveJobs = [] }) {
         // Update local state
         setDisputes(prev => prev.map(d => d.id === selectedDispute.id ? { ...d, status: 'refunded' } : d));
         setSelectedDispute(prev => ({ ...prev, status: 'refunded' }));
-        
+
         // Sync to Supabase if raw job exists
         if (selectedDispute.rawJobId) {
           const { data: jobData } = await supabase
@@ -149,8 +149,8 @@ export default function DisputesManager({ liveJobs = [] }) {
 
           await supabase
             .from('jobs')
-            .update({ 
-              payment_status: 'refunded', 
+            .update({
+              payment_status: 'refunded',
               status: 'cancelled',
               notes: '100% Refund issued by Super Admin via Admin Console'
             })
@@ -173,7 +173,7 @@ export default function DisputesManager({ liveJobs = [] }) {
                 type: "REFUND_ISSUED",
                 created_at: new Date().toISOString()
               });
-            } catch (_) {}
+            } catch { }
           }
 
           // Send notification to worker portal
@@ -187,7 +187,7 @@ export default function DisputesManager({ liveJobs = [] }) {
                 type: "JOB_DISPUTE_SETTLED",
                 created_at: new Date().toISOString()
               });
-            } catch (_) {}
+            } catch { }
           }
         }
 
@@ -230,7 +230,7 @@ export default function DisputesManager({ liveJobs = [] }) {
                 type: "WORKER_STRIKE",
                 created_at: new Date().toISOString()
               });
-            } catch (_) {}
+            } catch { }
           }
         }
 
@@ -247,7 +247,7 @@ export default function DisputesManager({ liveJobs = [] }) {
       } else if (actionType === 'resolve') {
         setDisputes(prev => prev.map(d => d.id === selectedDispute.id ? { ...d, status: 'resolved' } : d));
         setSelectedDispute(prev => ({ ...prev, status: 'resolved' }));
-        
+
         if (selectedDispute.rawJobId) {
           const { data: jobRow } = await supabase
             .from('jobs')
@@ -257,7 +257,7 @@ export default function DisputesManager({ liveJobs = [] }) {
 
           await supabase
             .from('jobs')
-            .update({ 
+            .update({
               payment_status: 'paid',
               status: 'completed',
               notes: 'Dispute reviewed and resolved without penalties by Admin Console'
@@ -279,7 +279,7 @@ export default function DisputesManager({ liveJobs = [] }) {
                 type: "DISPUTE_RESOLVED",
                 created_at: new Date().toISOString()
               });
-            } catch (_) {}
+            } catch { }
           }
         }
 
@@ -377,7 +377,7 @@ export default function DisputesManager({ liveJobs = [] }) {
 
       {/* Main Grid: Ticket List (7 cols) + Detail Drawer (5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+
         {/* Ticket List */}
         <div className="lg:col-span-7 jugaad-glass rounded-2xl overflow-hidden shadow-xs">
           <div className="p-4 border-b border-zinc-100 flex items-center justify-between text-xs font-bold text-zinc-400 uppercase tracking-wider">
@@ -388,19 +388,18 @@ export default function DisputesManager({ liveJobs = [] }) {
           <div className="divide-y divide-zinc-100">
             {filteredDisputes.map(d => {
               const isSelected = selectedDispute?.id === d.id;
-              const statusBadge = 
+              const statusBadge =
                 d.status === 'refunded' ? 'bg-purple-50 text-purple-700 border-purple-200' :
-                d.status === 'escalated' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                d.status === 'under_review' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                'bg-emerald-50 text-emerald-700 border-emerald-200';
+                  d.status === 'escalated' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                    d.status === 'under_review' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                      'bg-emerald-50 text-emerald-700 border-emerald-200';
 
               return (
                 <div
                   key={d.id}
                   onClick={() => setSelectedDispute(d)}
-                  className={`p-4 transition-all cursor-pointer flex items-center justify-between hover:bg-zinc-50/80 ${
-                    isSelected ? 'bg-indigo-50/40 border-l-4 border-indigo-600 pl-3' : ''
-                  }`}
+                  className={`p-4 transition-all cursor-pointer flex items-center justify-between hover:bg-zinc-50/80 ${isSelected ? 'bg-indigo-50/40 border-l-4 border-indigo-600 pl-3' : ''
+                    }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2">
@@ -481,11 +480,10 @@ export default function DisputesManager({ liveJobs = [] }) {
                 </div>
                 <div className="flex space-x-1">
                   {[1, 2, 3].map(st => (
-                    <span 
-                      key={st} 
-                      className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${
-                        st <= selectedDispute.workerStrikes ? 'bg-rose-500 text-white' : 'bg-zinc-200 text-zinc-500'
-                      }`}
+                    <span
+                      key={st}
+                      className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${st <= selectedDispute.workerStrikes ? 'bg-rose-500 text-white' : 'bg-zinc-200 text-zinc-500'
+                        }`}
                     >
                       {st}
                     </span>

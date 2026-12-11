@@ -254,7 +254,6 @@ export default function JugaadOpsDashboard() {
     { id: 'KYC', label: 'KYC Suite', icon: ShieldCheck },
     { id: 'Ops', label: 'Operations', icon: Sliders }
   ];
-  const [isLoading, setIsLoading] = useState(true);
   const [bellAlert, setBellAlert] = useState(true);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showCompanyDetails, setShowCompanyDetails] = useState(false);
@@ -417,7 +416,7 @@ export default function JugaadOpsDashboard() {
         setIsAdmin(true);
       }
       setShowLaunchOverlay(true);
-    } catch (err) {
+    } catch {
       if (import.meta.env.DEV) {
         // Local fallback (DEV only)
         setSession({ user: { id: 'e19f862f-945b-4c87-a981-2b6c7d7de305', email: 'admin@jugaad.com' } });
@@ -490,7 +489,7 @@ export default function JugaadOpsDashboard() {
             .select('id, name, phone, email, avatar_url')
             .in('id', missingUserIds);
           (usersData || []).forEach(u => { userMap[u.id] = u; });
-        } catch (_) { }
+        } catch { }
       }
 
       const normalized = rawWorkers.map(w => normalizeWorker(w, userMap));
@@ -562,7 +561,7 @@ export default function JugaadOpsDashboard() {
             .select('id, name, phone, email, avatar_url')
             .in('id', missingUserIds);
           (usersData || []).forEach(u => { userMap[u.id] = u; });
-        } catch (_) { }
+        } catch { }
       }
 
       const normalized = rawWorkers.map(w => normalizeWorker(w, userMap));
@@ -682,7 +681,7 @@ export default function JugaadOpsDashboard() {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'workers' },
-        (payload) => {
+        () => {
           fetchPendingWorkers();
           fetchAllWorkers();
         }
@@ -690,7 +689,7 @@ export default function JugaadOpsDashboard() {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'jobs' },
-        (payload) => {
+        () => {
           fetchJobs();
           fetchAllJobs();
         }
@@ -708,14 +707,6 @@ export default function JugaadOpsDashboard() {
       supabase.removeChannel(channel);
     };
   }, [isAdmin]);
-
-  // Simulate Telemetry shimmer initial load
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, []);
 
   // Poll dashboard stats from admin service backend, with graceful fallback to loaded Supabase entities
   useEffect(() => {
@@ -736,7 +727,7 @@ export default function JugaadOpsDashboard() {
           });
           return;
         }
-      } catch (_) {
+      } catch {
         // Backend offline or unreachable — seamlessly update metrics from live Supabase dataset
       }
 
@@ -834,7 +825,7 @@ export default function JugaadOpsDashboard() {
           type: "WORKER_APPROVED",
           created_at: new Date().toISOString(),
         });
-      } catch (_) { }
+      } catch { }
 
       showToast("Worker profile approved successfully!");
       fetchPendingWorkers();
@@ -904,7 +895,7 @@ export default function JugaadOpsDashboard() {
           type: "WORKER_REJECTED",
           created_at: new Date().toISOString(),
         });
-      } catch (_) { }
+      } catch { }
 
       showToast("Worker application rejected.");
       fetchPendingWorkers();
@@ -957,7 +948,7 @@ export default function JugaadOpsDashboard() {
           type: isCurrentlyBanned ? "WORKER_ACTIVATED" : "WORKER_SUSPENDED",
           created_at: new Date().toISOString()
         });
-      } catch (_) { }
+      } catch { }
 
       showToast(`Worker ${worker.name || worker.id} ${actionLabel}d successfully.`);
       fetchAllWorkers();
@@ -1014,7 +1005,7 @@ export default function JugaadOpsDashboard() {
             type: "JOB_CANCELLED_BY_ADMIN",
             created_at: new Date().toISOString()
           });
-        } catch (_) { }
+        } catch { }
       }
 
       const customerUid = job.employer_id || job.user_id;
@@ -1027,7 +1018,7 @@ export default function JugaadOpsDashboard() {
             type: "JOB_CANCELLED_BY_ADMIN",
             created_at: new Date().toISOString()
           });
-        } catch (_) { }
+        } catch { }
       }
 
       // Also trigger backend cancellation endpoint for audit log and multi-channel notifications
@@ -1353,20 +1344,20 @@ export default function JugaadOpsDashboard() {
               </nav>
 
               {/* Actions Section */}
-              <div className="flex items-center space-x-1.5 sm:space-x-2 relative shrink-0">
+              <div className="flex items-center gap-2 relative shrink-0">
                 <button
                   onClick={() => {
                     setCommandQuery('');
                     setShowCommandBar(true);
                   }}
-                  className="p-2 rounded-full bg-white/35 hover:bg-white/65 backdrop-blur-md border border-white/60 text-zinc-700 hover:text-orange-600 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer shadow-xs"
+                  className="w-9 h-9 rounded-full bg-white hover:bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 text-zinc-600 hover:text-zinc-950 flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer shadow-xs"
                   title="Quick Command Palette (Ctrl+K)"
                 >
-                  <Search className="w-3.5 h-3.5" />
+                  <Search className="w-4 h-4" />
                 </button>
-                <div className="hidden sm:inline-flex whitespace-nowrap items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 backdrop-blur-md border border-emerald-400/35 text-emerald-800 text-[11px] font-semibold shadow-xs">
+                <div className="hidden sm:inline-flex whitespace-nowrap items-center gap-2 h-9 px-3.5 rounded-full bg-white border border-emerald-200/90 text-emerald-700 text-xs font-semibold shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Live Sync
+                  <span>Live Sync</span>
                 </div>
                 <button
                   onClick={() => {
@@ -1374,29 +1365,31 @@ export default function JugaadOpsDashboard() {
                     setShowCompanyDetails(false);
                     setBellAlert(false);
                   }}
-                  className="relative p-2 text-zinc-700 hover:text-orange-600 transition-all duration-200 rounded-full bg-white/30 hover:bg-white/65 backdrop-blur-md border border-white/50 hover:scale-105 active:scale-95 focus:outline-none cursor-pointer"
+                  className="relative w-9 h-9 rounded-full bg-white hover:bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 text-zinc-600 hover:text-zinc-950 flex items-center justify-center transition-all duration-150 active:scale-95 focus:outline-none cursor-pointer shadow-xs"
+                  title="Notifications"
                 >
-                  <Bell className="w-4.5 h-4.5" />
+                  <Bell className="w-4 h-4" />
                   {bellAlert && (
-                    <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-orange-500 rounded-full ring-2 ring-white/80 animate-ping" />
+                    <span className="absolute top-2 right-2 w-2 h-2 bg-orange-500 rounded-full ring-2 ring-white" />
                   )}
                 </button>
 
-                <div className="h-6 w-px bg-white/50" />
+                <div className="h-5 w-px bg-zinc-200/90 mx-0.5" />
 
-                <div className="flex items-center space-x-1.5">
+                <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => {
                       setShowCompanyDetails(!showCompanyDetails);
                       setShowNotifications(false);
                     }}
-                    className="w-8 h-8 rounded-full border border-white/70 bg-gradient-to-br from-orange-400/25 to-emerald-400/25 hover:from-orange-400/40 hover:to-emerald-400/40 backdrop-blur-md flex items-center justify-center font-bold text-xs text-orange-800 transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none cursor-pointer shadow-xs"
+                    className="w-9 h-9 rounded-full bg-zinc-900 hover:bg-orange-600 text-white flex items-center justify-center font-bold text-xs tracking-wide transition-all duration-150 active:scale-95 focus:outline-none cursor-pointer shadow-xs"
+                    title="Admin Profile"
                   >
                     AD
                   </button>
                   <button
                     onClick={handleSignOut}
-                    className="p-2 text-zinc-600 hover:text-rose-600 transition-all duration-200 rounded-full hover:bg-white/50 hover:scale-105 active:scale-95 focus:outline-none cursor-pointer"
+                    className="w-9 h-9 rounded-full bg-white hover:bg-rose-50/70 border border-zinc-200/80 hover:border-rose-200 text-zinc-500 hover:text-rose-600 flex items-center justify-center transition-all duration-150 active:scale-95 focus:outline-none cursor-pointer shadow-xs"
                     title="Sign Out"
                   >
                     <LogOut className="w-4 h-4" />
@@ -1552,9 +1545,11 @@ export default function JugaadOpsDashboard() {
                 <div className="flex items-center space-x-3 mt-4 md:mt-0">
                   <button
                     onClick={() => { fetchPendingWorkers(); fetchJobs(); }}
-                    className="jugaad-glass hover:bg-orange-50/80 border border-orange-200/80 text-orange-700 font-semibold active:scale-98 transition-all rounded-xl py-2 px-4 text-sm flex items-center space-x-1.5"
+                    className="group bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-300 text-zinc-800 hover:text-zinc-950 font-semibold active:scale-[0.98] transition-all duration-150 rounded-full py-1.5 pl-2 pr-4 text-xs flex items-center gap-2 shadow-xs cursor-pointer"
                   >
-                    <Activity className="w-4 h-4 text-emerald-600" />
+                    <span className="w-6 h-6 rounded-full bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-100/80 transition-colors">
+                      <Activity className="w-3.5 h-3.5" />
+                    </span>
                     <span>Refresh Telemetry</span>
                   </button>
                 </div>

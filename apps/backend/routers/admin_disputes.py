@@ -6,12 +6,10 @@ offline sync collision audits, and financial arbitration tools.
 """
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
 import logging
 
 from shared.database import supabase
-from shared import redis_client
 from shared.auth import verify_firebase_token
 
 logger = logging.getLogger(__name__)

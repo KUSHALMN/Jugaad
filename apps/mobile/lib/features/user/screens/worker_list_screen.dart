@@ -1729,6 +1729,29 @@ class _WorkerCardState extends State<_WorkerCard> {
   bool _isPressed = false;
   bool _isHovered = false;
 
+  String _resolveCategoryPhoto(String cat) {
+    final lower = cat.toLowerCase();
+    if (lower.contains('electr') || lower.contains('mcb') || lower.contains('fan')) {
+      return 'assets/images/service_electrician.jpg';
+    }
+    if (lower.contains('plumb') || lower.contains('water') || lower.contains('pipe') || lower.contains('ro')) {
+      return 'assets/images/service_plumber.jpg';
+    }
+    if (lower.contains('laptop') || lower.contains('phone') || lower.contains('mobile')) {
+      return 'assets/images/service_laptop.jpg';
+    }
+    if (lower.contains('ac') || lower.contains('cool')) {
+      return 'assets/images/shop_ac_service.jpg';
+    }
+    if (lower.contains('fridge') || lower.contains('refrigerator')) {
+      return 'assets/images/shop_fridge_repair.jpg';
+    }
+    if (lower.contains('geyser') || lower.contains('heat')) {
+      return 'assets/images/tip_geyser.jpg';
+    }
+    return 'assets/images/jugaad_hero_banner.jpg';
+  }
+
   IconData _resolveCategoryIcon(String cat) {
     final lower = cat.toLowerCase();
     if (lower.contains('ro') || lower.contains('purifier') || lower.contains('water')) {
@@ -1769,10 +1792,15 @@ class _WorkerCardState extends State<_WorkerCard> {
             : (skills.isNotEmpty ? skills.first : 'Worker'));
 
     final initials = name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'W';
-    final scale = _isPressed ? 0.985 : (_isHovered ? 1.01 : 1.0);
+    final scale = _isPressed ? 0.985 : (_isHovered ? 1.008 : 1.0);
     final catIcon = _resolveCategoryIcon(categoryText);
+    final fallbackAsset = _resolveCategoryPhoto(categoryText);
+    final hasRemotePhoto = photoUrl != null && photoUrl.isNotEmpty;
+    final ratingLabel = rating != null ? rating.toStringAsFixed(1) : 'New';
+    final jobsLabel = jobs > 0 ? '($jobs jobs)' : '(New)';
 
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
@@ -1784,488 +1812,290 @@ class _WorkerCardState extends State<_WorkerCard> {
         onTapCancel: () => setState(() => _isPressed = false),
         child: AnimatedScale(
           scale: scale,
-          duration: const Duration(milliseconds: 150),
+          duration: const Duration(milliseconds: 160),
           curve: Curves.easeOutCubic,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
             transform: Matrix4.translationValues(0, _isHovered ? -3.0 : 0.0, 0),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: _isHovered ? const Color(0xFF16A34A).withValues(alpha: 0.50) : const Color(0xFFE2E8F0),
-                width: _isHovered ? 1.5 : 1.2,
+                color: _isHovered
+                    ? const Color(0xFF16A34A).withValues(alpha: 0.45)
+                    : const Color(0xFFE2E8F0),
+                width: _isHovered ? 1.4 : 1.0,
               ),
               boxShadow: [
                 BoxShadow(
                   color: _isHovered
-                      ? const Color(0xFF16A34A).withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.03),
-                  blurRadius: _isHovered ? 20 : 10,
+                      ? const Color(0x160F172A)
+                      : const Color(0x080F172A),
+                  blurRadius: _isHovered ? 22 : 12,
                   offset: Offset(0, _isHovered ? 8 : 4),
                 ),
               ],
             ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth > 620;
-
-                final avatarWidget = Stack(
-                  children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: const Color(0xFFECFDF5),
-                      backgroundImage: (photoUrl != null && photoUrl.isNotEmpty)
-                          ? CachedNetworkImageProvider(photoUrl)
-                          : null,
-                      child: (photoUrl == null || photoUrl.isEmpty)
-                          ? Text(
-                              initials,
-                              style: GoogleFonts.plusJakartaSans(
-                                color: const Color(0xFF16A34A),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 20,
-                              ),
-                            )
-                          : null,
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        width: 13,
-                        height: 13,
-                        decoration: BoxDecoration(
-                          color: isAvailable ? const Color(0xFF16A34A) : const Color(0xFF94A3B8),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2.0),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-
-                final detailsColumn = Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Name & verified badge
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            name,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        _buildVerificationStages(widget.worker, size: 12),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-
-                    // Category Badge with Icon
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFBBF7D0)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(catIcon, color: const Color(0xFF15803D), size: 12),
-                          const SizedBox(width: 4),
-                          Text(
-                            categoryText.toUpperCase(),
-                            style: GoogleFonts.plusJakartaSans(
-                              color: const Color(0xFF15803D),
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-
-                    // Rating & completed jobs count
-                    Row(
-                      children: [
-                        const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
-                        const SizedBox(width: 4),
-                        Text(
-                          rating != null ? rating.toStringAsFixed(1) : 'New',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          width: 3,
-                          height: 3,
-                          decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF94A3B8)),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            '$jobs completed jobs',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
-                              color: const Color(0xFF475569),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Skills Chips with mini icons
-                    if (skills.isNotEmpty) ...[
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: skills.take(3).map((s) {
-                          final skillIcon = _resolveCategoryIcon(s);
-                          return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(skillIcon, size: 12, color: const Color(0xFF475569)),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    s,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      color: const Color(0xFF334155),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Top Rounded Photo Header + Floating Action Pill (Urban Company Style)
+                SizedBox(
+                  height: 158,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: AnimatedScale(
+                          scale: _isHovered ? 1.04 : 1.0,
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                          child: hasRemotePhoto
+                              ? CachedNetworkImage(
+                                  imageUrl: photoUrl,
+                                  fit: BoxFit.cover,
+                                  errorWidget: (_, _, _) => Image.asset(
+                                    fallbackAsset,
+                                    fit: BoxFit.cover,
                                   ),
+                                )
+                              : Image.asset(
+                                  fallbackAsset,
+                                  fit: BoxFit.cover,
                                 ),
+                        ),
+                      ),
+                      // Subtle top & bottom gradient scrim
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.black.withValues(alpha: 0.16),
+                                Colors.transparent,
+                                Colors.black.withValues(alpha: 0.28),
                               ],
                             ),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-
-                    // Experience & Location Metadata Row
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.work_outline_rounded, color: Color(0xFF64748B), size: 14),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                '$exp Experience',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF475569),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.location_on_outlined, color: Color(0xFF64748B), size: 14),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                area,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
-                                  color: const Color(0xFF64748B),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-
-                // Category-themed visual illustration badge
-                final visualBadge = Container(
-                  width: 82,
-                  height: 82,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE0F2FE).withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFBAE6FD).withValues(alpha: 0.6)),
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Icon(catIcon, size: 42, color: const Color(0xFF0284C7)),
-                      Positioned(
-                        bottom: 6,
-                        right: 6,
-                        child: Container(
-                          width: 24,
-                          height: 24,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF16A34A),
-                            shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.verified_rounded, color: Colors.white, size: 14),
                         ),
                       ),
-                    ],
-                  ),
-                );
-
-                // Pricing + Book Now + Call Button
-                final actionControls = Column(
-                  crossAxisAlignment: isWide ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '₹$rate/hr',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 17,
-                        color: const Color(0xFF0F172A),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ElevatedButton(
-                          onPressed: widget.onTap,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF16A34A),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                      // Top-left: Online status + Category pill
+                      Positioned(
+                        top: 10,
+                        left: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.94),
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x140F172A),
+                                blurRadius: 6,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.event_available_rounded, size: 16),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Book Now',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: isAvailable ? const Color(0xFF16A34A) : const Color(0xFF94A3B8),
+                                  shape: BoxShape.circle,
                                 ),
                               ),
+                              const SizedBox(width: 5),
+                              Icon(catIcon, size: 12, color: const Color(0xFF0F172A)),
                               const SizedBox(width: 4),
-                              const Icon(Icons.chevron_right_rounded, size: 16),
+                              Text(
+                                categoryText,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF0F172A),
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        InkWell(
+                      ),
+                      // Top-right: Quick Call button
+                      Positioned(
+                        top: 10,
+                        right: 10,
+                        child: InkWell(
                           onTap: widget.onCall,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(18),
                           child: Container(
-                            width: 40,
-                            height: 40,
+                            width: 34,
+                            height: 34,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFECFDF5),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFA7F3D0)),
+                              color: Colors.white.withValues(alpha: 0.94),
+                              shape: BoxShape.circle,
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x180F172A),
+                                  blurRadius: 6,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
                             ),
                             alignment: Alignment.center,
-                            child: const Icon(Icons.call_rounded, color: Color(0xFF16A34A), size: 18),
+                            child: const Icon(Icons.call_rounded, color: Color(0xFF16A34A), size: 16),
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                );
-
-                if (isWide) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      avatarWidget,
-                      const SizedBox(width: 16),
-                      Expanded(child: detailsColumn),
-                      const SizedBox(width: 16),
-                      visualBadge,
-                      Container(
-                        height: 82,
-                        width: 1,
-                        margin: const EdgeInsets.symmetric(horizontal: 18),
-                        color: const Color(0xFFE2E8F0),
                       ),
-                      actionControls,
-                    ],
-                  );
-                }
-
-                // Compact mobile / grid card layout
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        avatarWidget,
-                        const SizedBox(width: 14),
-                        Expanded(child: detailsColumn),
-                      ],
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SizedBox(height: 10),
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '₹$rate/hr',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 16,
-                                        color: const Color(0xFF0F172A),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFECFDF5),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: const Color(0xFFA7F3D0)),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(Icons.bolt_rounded, size: 11, color: Color(0xFF16A34A)),
-                                          const SizedBox(width: 2),
-                                          Text(
-                                            '${etaMins}m ETA',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                              color: const Color(0xFF065F46),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                      // Bottom-left: Avatar initials badge when no remote photo
+                      if (!hasRemotePhoto)
+                        Positioned(
+                          bottom: 10,
+                          left: 10,
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.94),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: const Color(0xFFD1FAE5), width: 1.5),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              initials,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF047857),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              flex: 2,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerRight,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    InkWell(
-                                      onTap: widget.onCall,
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Container(
-                                        width: 38,
-                                        height: 38,
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFECFDF5),
-                                          borderRadius: BorderRadius.circular(12),
-                                          border: Border.all(color: const Color(0xFFA7F3D0)),
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: const Icon(Icons.call_rounded, color: Color(0xFF16A34A), size: 17),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    ElevatedButton(
-                                      onPressed: widget.onTap,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF16A34A),
-                                        foregroundColor: Colors.white,
-                                        elevation: 0,
-                                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(Icons.event_available_rounded, size: 15),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Book Now',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          const Icon(Icons.chevron_right_rounded, size: 15),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ],
+                      // Bottom-right: Floating White "Book Now / ₹rate/hr" Pill
+                      Positioned(
+                        bottom: 10,
+                        right: 10,
+                        child: Material(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          elevation: 3,
+                          shadowColor: const Color(0x240F172A),
+                          child: InkWell(
+                            onTap: widget.onTap,
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Book',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF059669),
+                                      height: 1.15,
+                                    ),
+                                  ),
+                                  Text(
+                                    '₹$rate/hr',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF64748B),
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Line 1: Worker Name + Verification Badges
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF0F172A),
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    _buildVerificationStages(widget.worker, size: 12),
+                  ],
+                ),
+                const SizedBox(height: 4),
+
+                // Line 2: ★ 4.9 (133 jobs) • 15 MINS
+                Row(
+                  children: [
+                    const Icon(Icons.star_rounded, color: Color(0xFF0F172A), size: 15),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$ratingLabel $jobsLabel',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF334155),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text(
+                      '•',
+                      style: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$etaMins MINS',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF059669),
+                        letterSpacing: 0.3,
+                      ),
                     ),
                   ],
-                );
-              },
+                ),
+                const SizedBox(height: 4),
+
+                // Line 3: Experience • Locality
+                Text(
+                  '$exp exp • $area',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

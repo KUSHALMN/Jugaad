@@ -8,7 +8,7 @@ and job lifecycle mutations by caching execution outcomes keyed by Idempotency-K
 import json
 import logging
 from typing import Optional, Any
-from fastapi import Request, HTTPException
+from fastapi import Request
 from shared import redis_client
 
 logger = logging.getLogger(__name__)

@@ -5,7 +5,6 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import RedirectResponse
 from core.config import settings
 from shared.database import supabase
-from shared.logging import log
 import uvicorn
 import logging
 import time
@@ -169,7 +168,6 @@ def list_services():
 
 from shared.auth import verify_admin_user, verify_firebase_token
 from core.platform_rules import (
-    DEFAULT_PLATFORM_CONFIG as _DEFAULT_PLATFORM_CONFIG,
     get_live_platform_config,
     invalidate_platform_config_cache,
 )

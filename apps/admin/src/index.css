@@ -286,3 +286,49 @@ body {
     inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
     inset 0 -1.5px 2px rgba(255, 255, 255, 0.42);
 }
+
+/* =========================================================================
+   Bespoke Admin Launch Choreography
+   ========================================================================= */
+@keyframes launchRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes launchHeadlineMask {
+  from {
+    opacity: 0;
+    transform: translateY(110%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes launchSweepX {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.launch-rise-in {
+  animation: launchRiseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.launch-headline-mask {
+  animation: launchHeadlineMask 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.launch-shimmer-line {
+  animation: launchSweepX 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

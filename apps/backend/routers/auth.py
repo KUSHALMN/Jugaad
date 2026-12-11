@@ -7,7 +7,6 @@ from services.sms_service import sms_service
 from utils.security import normalize_phone_e164
 import random
 import time
-import re
 from shared import redis_client
 
 router = APIRouter()

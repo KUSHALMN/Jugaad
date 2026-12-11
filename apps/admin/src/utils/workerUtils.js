@@ -29,13 +29,13 @@ export function parseWorkerSkills(workerOrSkills) {
         // Try standard JSON parse first
         const parsed = JSON.parse(trimmed);
         if (Array.isArray(parsed)) return parsed.map(s => String(s).trim()).filter(Boolean);
-      } catch (_) {
+      } catch {
         // Handle Python string representation e.g. "['Electrician', 'Electrician']"
         try {
           const jsonified = trimmed.replace(/'/g, '"');
           const parsed = JSON.parse(jsonified);
           if (Array.isArray(parsed)) return parsed.map(s => String(s).trim()).filter(Boolean);
-        } catch (_) {
+        } catch {
           // Fallback: strip brackets and quotes
           return trimmed
             .replace(/[[\]'"]/g, '')
@@ -119,15 +119,15 @@ export function getAadhaarUrl(worker) {
   if (typeof docs === 'string') {
     try {
       docs = JSON.parse(docs);
-    } catch (_) {
+    } catch {
       docs = [];
     }
   }
 
   if (Array.isArray(docs)) {
     const doc = docs.find(d => d && (
-      d.name === 'aadhaar_card' || 
-      d.name === 'aadhaar' || 
+      d.name === 'aadhaar_card' ||
+      d.name === 'aadhaar' ||
       d.name === 'id_card' ||
       d.type === 'aadhaar'
     ));
@@ -155,15 +155,15 @@ export function getProfilePhoto(worker) {
   if (typeof docs === 'string') {
     try {
       docs = JSON.parse(docs);
-    } catch (_) {
+    } catch {
       docs = [];
     }
   }
 
   if (Array.isArray(docs)) {
     const doc = docs.find(d => d && (
-      d.name === 'profile_photo' || 
-      d.name === 'photo' || 
+      d.name === 'profile_photo' ||
+      d.name === 'photo' ||
       d.type === 'profile'
     ));
     if (doc?.url) return doc.url;
@@ -191,10 +191,10 @@ export function getWorkerVerificationStatus(worker) {
     };
   }
 
-  const isSuspended = 
-    worker.is_banned === true || 
-    worker.suspended === true || 
-    worker.suspended === 'True' || 
+  const isSuspended =
+    worker.is_banned === true ||
+    worker.suspended === true ||
+    worker.suspended === 'True' ||
     worker.status === 'suspended';
 
   if (isSuspended) {
@@ -208,18 +208,18 @@ export function getWorkerVerificationStatus(worker) {
     };
   }
 
-  const isApproved = 
-    worker.status === 'approved' || 
-    worker.approval_status === 'approved' || 
-    worker.id_verified === true || 
-    worker.id_verified === 'True' || 
-    worker.isVerified === true || 
+  const isApproved =
+    worker.status === 'approved' ||
+    worker.approval_status === 'approved' ||
+    worker.id_verified === true ||
+    worker.id_verified === 'True' ||
+    worker.isVerified === true ||
     worker.isVerified === 'True' ||
     worker.is_seed_verified === true ||
     worker.is_seed_verified === 'True';
 
-  const isRejected = 
-    worker.status === 'rejected' || 
+  const isRejected =
+    worker.status === 'rejected' ||
     worker.approval_status === 'rejected';
 
   if (isApproved) {
@@ -281,11 +281,11 @@ export function normalizeWorker(rawWorker, userMap = {}) {
   const profilePhoto = getProfilePhoto(rawWorker) || user.avatar_url || null;
   const aadhaarUrl = getAadhaarUrl(rawWorker);
 
-  const isOnline = 
-    rawWorker.is_online === true || 
-    rawWorker.is_online === 'True' || 
-    rawWorker.isOnline === true || 
-    rawWorker.isOnline === 'True' || 
+  const isOnline =
+    rawWorker.is_online === true ||
+    rawWorker.is_online === 'True' ||
+    rawWorker.isOnline === true ||
+    rawWorker.isOnline === 'True' ||
     rawWorker.is_available === true;
 
   const hourlyRate = parseFloat(rawWorker.hourly_rate || rawWorker.rate_per_hour || 200.0);

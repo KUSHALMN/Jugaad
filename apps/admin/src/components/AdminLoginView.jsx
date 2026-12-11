@@ -1,4 +1,4 @@
-import { Shield, Lock, Mail, User, Zap } from 'lucide-react';
+import { Lock, Mail, User, Zap } from 'lucide-react';
 
 /**
  * Dedicated Admin Console authentication view.

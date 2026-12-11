@@ -8,7 +8,7 @@ triggering real-time customer push approval before final invoicing.
 """
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional
 from datetime import datetime, timezone
 import uuid
 import logging

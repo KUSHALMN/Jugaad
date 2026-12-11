@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Header
+from fastapi import APIRouter, Depends, HTTPException, Request
 from shared.auth import verify_firebase_token
 from shared.database import supabase
 from datetime import datetime, timezone
@@ -10,7 +10,6 @@ import time
 import json
 from shared.models import FCMTokenUpdate
 from shared import redis_client
-from utils.security import mask_aadhaar, timing_safe_equal
 from services.spatial_telemetry import ingest_worker_telemetry, query_nearby_workers_fast
 
 logger = logging.getLogger(__name__)

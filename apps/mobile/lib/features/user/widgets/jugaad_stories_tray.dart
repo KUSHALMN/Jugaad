@@ -620,41 +620,42 @@ class JugaadStoriesTray extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // 5 Tip Video Cards (5-column grid on desktop, horizontal scroll on mobile)
+          // 5 Portrait Reel Tip Video Cards (5-column on desktop, horizontal scroll on mobile)
           LayoutBuilder(
             builder: (context, constraints) {
               final isDesktop = constraints.maxWidth >= 860;
               if (isDesktop) {
-                return Row(
-                  children: List.generate(stories.length, (index) {
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          right: index == stories.length - 1 ? 0 : 12,
+                return SizedBox(
+                  height: 268,
+                  child: Row(
+                    children: List.generate(stories.length, (index) {
+                      return Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            right: index == stories.length - 1 ? 0 : 14,
+                          ),
+                          child: _buildTipVideoCard(
+                            context,
+                            stories[index],
+                          ),
                         ),
-                        child: _buildTipVideoCard(
-                          context,
-                          stories[index],
-                          isHighlighted: index == 0,
-                        ),
-                      ),
-                    );
-                  }),
+                      );
+                    }),
+                  ),
                 );
               }
               return SizedBox(
-                height: 172,
+                height: 256,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   itemCount: stories.length,
                   separatorBuilder: (context, _) => const SizedBox(width: 12),
                   itemBuilder: (context, index) => SizedBox(
-                    width: 196,
+                    width: 170,
                     child: _buildTipVideoCard(
                       context,
                       stories[index],
-                      isHighlighted: index == 0,
                     ),
                   ),
                 ),
@@ -668,9 +669,8 @@ class JugaadStoriesTray extends StatelessWidget {
 
   Widget _buildTipVideoCard(
     BuildContext context,
-    StoryDiagnosisItem story, {
-    bool isHighlighted = false,
-  }) {
+    StoryDiagnosisItem story,
+  ) {
     bool isHovered = false;
     return StatefulBuilder(
       builder: (context, setLocal) => MouseRegion(
@@ -680,129 +680,155 @@ class JugaadStoriesTray extends StatelessWidget {
         child: GestureDetector(
           onTap: () => _showDiagnosisModal(context, story),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
+            duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
-            transform: Matrix4.translationValues(0, isHovered ? -2 : 0, 0),
+            transform: Matrix4.translationValues(0, isHovered ? -3 : 0, 0),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: (isHovered || isHighlighted)
-                    ? const Color(0xFFEA580C)
-                    : const Color(0xFFE2E8F0),
-                width: (isHovered || isHighlighted) ? 1.5 : 1.1,
-              ),
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(
                   color: isHovered
-                      ? const Color(0xFFEA580C).withValues(alpha: 0.14)
-                      : const Color(0x0A0F172A),
-                  blurRadius: isHovered ? 16 : 10,
-                  offset: Offset(0, isHovered ? 6 : 3),
+                      ? const Color(0x240F172A)
+                      : const Color(0x120F172A),
+                  blurRadius: isHovered ? 20 : 12,
+                  offset: Offset(0, isHovered ? 8 : 4),
                 ),
               ],
             ),
             clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                // Top Thumbnail + Centered Play Button
-                SizedBox(
-                  height: 108,
-                  width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        story.thumbnailAsset,
-                        fit: BoxFit.cover,
-                        cacheWidth: 420,
-                        errorBuilder: (_, _, _) => Container(
-                          color: story.cardBg,
-                          child: Icon(
-                            story.icon,
-                            color: story.iconColor,
-                            size: 36,
-                          ),
-                        ),
+                // Full-bleed thumbnail with subtle hover zoom
+                AnimatedScale(
+                  scale: isHovered ? 1.05 : 1.0,
+                  duration: const Duration(milliseconds: 240),
+                  curve: Curves.easeOutCubic,
+                  child: Image.asset(
+                    story.thumbnailAsset,
+                    fit: BoxFit.cover,
+                    cacheWidth: 480,
+                    errorBuilder: (_, _, _) => Container(
+                      color: story.cardBg,
+                      child: Icon(
+                        story.icon,
+                        color: story.iconColor,
+                        size: 40,
                       ),
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.05),
-                              Colors.black.withValues(alpha: 0.25),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Center(
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.56),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.88),
-                              width: 1.5,
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
 
-                // Bottom White Info Strip
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
-                  child: Row(
-                    children: [
-                      Icon(story.icon, color: const Color(0xFFEA580C), size: 19),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              story.titleLine1,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF0F172A),
-                                height: 1.15,
-                              ),
-                            ),
-                            Text(
-                              story.titleLine2,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF64748B),
-                                height: 1.2,
-                              ),
-                            ),
-                          ],
+                // Cinematic bottom scrim for crisp typography contrast
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.45, 1.0],
+                      colors: [
+                        Colors.black.withValues(alpha: 0.08),
+                        Colors.black.withValues(alpha: 0.16),
+                        Colors.black.withValues(alpha: 0.80),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Top-left minimal 30s tip badge
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.42),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.20),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(story.icon, color: Colors.white, size: 11),
+                        const SizedBox(width: 4),
+                        Text(
+                          '30s TIP',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Centered translucent glass play button
+                Center(
+                  child: AnimatedScale(
+                    scale: isHovered ? 1.1 : 1.0,
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.46),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          width: 1.4,
                         ),
                       ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: Color(0xFF0F172A),
-                        size: 18,
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Editorial mixed-typography title overlay at bottom-left
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  bottom: 14,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        story.titleLine2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.playfairDisplay(
+                          fontSize: 13.5,
+                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.92),
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        story.titleLine1.toUpperCase(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: 0.5,
+                          height: 1.1,
+                        ),
                       ),
                     ],
                   ),

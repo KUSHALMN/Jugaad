@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Activity, Flame, MapPin, TrendingUp, Zap } from 'lucide-react';
 
 /**
