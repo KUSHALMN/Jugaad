@@ -1035,131 +1035,174 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                   ),
                   // --- JUGAAD HOME PASS (₹299/yr Subscription Lock-In)
                   SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 0.0),
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: InkWell(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            showDialog(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                title: Row(
-                                  children: [
-                                    const Icon(Icons.bolt_rounded, color: Color(0xFFEA580C), size: 22),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'Jugaad Home Pass • ₹299/yr',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1100),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20.0, 8.0, 20.0, 0.0),
+                          child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: InkWell(
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                showDialog(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                    title: Row(
+                                      children: [
+                                        const Icon(Icons.bolt_rounded, color: Color(0xFFEA580C), size: 22),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Jugaad Home Pass • ₹299/yr',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                                content: Text(
-                                  '• ₹0 Visit & Inspection Charges all year\n'
-                                  '• Priority < 20-Min Urgent Dispatch\n'
-                                  '• 1 Free Seasonal AC / Geyser Health Check\n'
-                                  '• 30-Day Workmanship Warranty on every job',
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 13, height: 1.55),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.of(ctx).pop(),
-                                    child: const Text('Close'),
-                                  ),
-                                  FilledButton(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: const Color(0xFF059669),
+                                    content: Text(
+                                      '• ₹0 Visit & Inspection Charges all year\n'
+                                      '• Priority < 20-Min Urgent Dispatch\n'
+                                      '• 1 Free Seasonal AC / Geyser Health Check\n'
+                                      '• 30-Day Workmanship Warranty on every job',
+                                      style: GoogleFonts.plusJakartaSans(fontSize: 13, height: 1.55),
                                     ),
-                                    onPressed: () {
-                                      Navigator.of(ctx).pop();
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Jugaad Home Pass priority waitlist joined!'),
-                                          backgroundColor: Color(0xFF059669),
-                                          behavior: SnackBarBehavior.floating,
-                                        ),
-                                      );
-                                    },
-                                    child: const Text('Activate ₹299/yr'),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFF59E0B), Color(0xFFEA580C)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: const Color(0xFFFBBF24), width: 1.2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFEA580C).withValues(alpha: 0.22),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.22),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 16),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Jugaad Home Pass • ₹299/yr',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
-                                        ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.of(ctx).pop(),
+                                        child: const Text('Close'),
                                       ),
-                                      Text(
-                                        '₹0 visit fee • Priority < 20-min dispatch • Free seasonal checkup',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 10.5,
-                                          color: const Color(0xFFFFFBEB),
-                                          fontWeight: FontWeight.w600,
+                                      FilledButton(
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: const Color(0xFF059669),
                                         ),
+                                        onPressed: () {
+                                          Navigator.of(ctx).pop();
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('Jugaad Home Pass priority waitlist joined!'),
+                                              backgroundColor: Color(0xFF059669),
+                                              behavior: SnackBarBehavior.floating,
+                                            ),
+                                          );
+                                        },
+                                        child: const Text('Activate ₹299/yr'),
                                       ),
                                     ],
                                   ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
+                                );
+                              },
+                              borderRadius: BorderRadius.circular(16),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFFF59E0B), Color(0xFFEA580C)],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
                                   ),
-                                  child: Text(
-                                    'VIEW',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color(0xFFEA580C),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: const Color(0xFFFBBF24), width: 1.2),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFFEA580C).withValues(alpha: 0.22),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 4),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                              ],
+                                child: LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    final isWide = constraints.maxWidth >= 720;
+                                    return Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(alpha: 0.22),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 18),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Jugaad Home Pass • ₹299/yr',
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                              Text(
+                                                '₹0 visit fee • Priority < 20-min dispatch • Free seasonal checkup',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 11,
+                                                  color: const Color(0xFFFFFBEB),
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        if (isWide) ...[
+                                          const SizedBox(width: 12),
+                                          for (final perk in const ['₹0 Visit Fee', '< 20m Priority', '30-Day Warranty'])
+                                            Padding(
+                                              padding: const EdgeInsets.only(right: 8),
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white.withValues(alpha: 0.18),
+                                                  borderRadius: BorderRadius.circular(20),
+                                                  border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+                                                ),
+                                                child: Text(
+                                                  perk,
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                'VIEW PASS',
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: const Color(0xFFEA580C),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 3),
+                                              const Icon(Icons.arrow_forward_rounded, size: 12, color: Color(0xFFEA580C)),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),
                             ),
                           ),
                         ),

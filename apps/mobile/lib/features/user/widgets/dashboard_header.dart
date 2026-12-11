@@ -431,33 +431,39 @@ class DashboardHeader extends ConsumerWidget {
 
                     if (isNight) {
                       return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
+                          color: const Color(0xFFEEF2FF),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.6)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          border: Border.all(color: const Color(0xFFC7D2FE)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('🌙', style: TextStyle(fontSize: 10)),
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF4F46E5),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Icon(
+                              Icons.nightlight_round,
+                              size: 12,
+                              color: Color(0xFF4338CA),
+                            ),
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
-                                'Night Emergency Active • 24/7 Technicians in ${userLocation.city.isNotEmpty ? userLocation.city : "Mysuru"}',
+                                '24/7 Night Dispatch • ${userLocation.city.isNotEmpty ? userLocation.city : "Mysuru"}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFFCD34D),
+                                  color: const Color(0xFF1E1B4B),
                                 ),
                               ),
                             ),
