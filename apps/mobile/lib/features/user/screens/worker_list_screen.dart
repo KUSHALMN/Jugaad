@@ -2239,7 +2239,9 @@ class _WorkerCardState extends State<_WorkerCard> with SingleTickerProviderState
                       Positioned(
                         top: 10,
                         right: 10,
-                        child: InkWell(
+                        child: Tooltip(
+                          message: 'Call $name',
+                          child: InkWell(
                           onTap: widget.onCall,
                           borderRadius: BorderRadius.circular(18),
                           child: Container(
@@ -2260,6 +2262,7 @@ class _WorkerCardState extends State<_WorkerCard> with SingleTickerProviderState
                             child: Icon(Icons.call_rounded, color: palette.accent, size: 16),
                           ),
                         ),
+                      ),
                       ),
                       // Bottom-left: Monogram initials badge
                       Positioned(
@@ -2294,7 +2297,9 @@ class _WorkerCardState extends State<_WorkerCard> with SingleTickerProviderState
                       Positioned(
                         bottom: 10,
                         right: 10,
-                        child: Material(
+                        child: Tooltip(
+                          message: 'View profile & book',
+                          child: Material(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           elevation: 3,
@@ -2330,6 +2335,7 @@ class _WorkerCardState extends State<_WorkerCard> with SingleTickerProviderState
                             ),
                           ),
                         ),
+                      ),
                       ),
                     ],
                   ),

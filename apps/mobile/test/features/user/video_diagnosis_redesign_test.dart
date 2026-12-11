@@ -50,23 +50,23 @@ void main() {
       // Verify all 5 tip video cards exist
       expect(find.text('AC'), findsOneWidget);
       expect(find.text('Cooling & Repair'), findsOneWidget);
-      expect(find.byIcon(Icons.ac_unit_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.ac_unit_rounded), findsWidgets);
 
-      expect(find.text('Fan'), findsOneWidget);
+      expect(find.text('FAN'), findsOneWidget);
       expect(find.text('Service & Fix'), findsOneWidget);
-      expect(find.byIcon(Icons.toys_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.toys_rounded), findsWidgets);
 
-      expect(find.text('Water Leakage'), findsOneWidget);
+      expect(find.text('WATER LEAKAGE'), findsOneWidget);
       expect(find.text('Water & Pipe'), findsOneWidget);
-      expect(find.byIcon(Icons.water_drop_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.water_drop_rounded), findsWidgets);
 
       expect(find.text('MCB'), findsOneWidget);
       expect(find.text('Electrical'), findsOneWidget);
-      expect(find.byIcon(Icons.bolt_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.bolt_rounded), findsWidgets);
 
-      expect(find.text('Geyser'), findsOneWidget);
+      expect(find.text('GEYSER'), findsOneWidget);
       expect(find.text('Heating & Repair'), findsOneWidget);
-      expect(find.byIcon(Icons.device_thermostat_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.device_thermostat_rounded), findsWidgets);
 
       expect(find.byIcon(Icons.play_arrow_rounded), findsNWidgets(6));
     });

@@ -361,7 +361,9 @@ class _FirstOfferSlide extends StatelessWidget {
               children: [
                 Expanded(
                   flex: 3,
-                  child: Column(
+                  child: SingleChildScrollView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
@@ -370,7 +372,10 @@ class _FirstOfferSlide extends StatelessWidget {
                         isActive: isActive,
                         delayMs: 0,
                         reduceMotion: reduceMotion,
-                        child: Container(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: UserAppTheme.mintSoft,
@@ -401,6 +406,7 @@ class _FirstOfferSlide extends StatelessWidget {
                                 ),
                               ),
                             ],
+                          ),
                           ),
                         ),
                       ),
@@ -484,6 +490,7 @@ class _FirstOfferSlide extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
                   ),
                 ),
                 SizedBox(width: isCompact ? 8 : 14),

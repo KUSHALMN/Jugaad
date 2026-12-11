@@ -315,10 +315,18 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
   // Branded custom Pull to refresh state
   bool _isBrandedRefreshing = false;
   final ValueNotifier<double> _pullOffsetNotifier = ValueNotifier<double>(0.0);
+  final ScrollController _homeScrollController = ScrollController();
+  final ValueNotifier<bool> _showBackToTop = ValueNotifier<bool>(false);
 
   @override
   void initState() {
     super.initState();
+    _homeScrollController.addListener(() {
+      final shouldShow = _homeScrollController.hasClients && _homeScrollController.offset > 420;
+      if (_showBackToTop.value != shouldShow) {
+        _showBackToTop.value = shouldShow;
+      }
+    });
     DeviceContextService.instance.initialize().then((_) {
       if (mounted && !DeviceContextService.instance.hasSeenPrivacyConsent) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -490,6 +498,8 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
   void dispose() {
     _bellShakeController.dispose();
     _pullOffsetNotifier.dispose();
+    _homeScrollController.dispose();
+    _showBackToTop.dispose();
     super.dispose();
   }
 
@@ -541,6 +551,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
             fit: StackFit.expand,
             children: [
               CustomScrollView(
+                controller: _homeScrollController,
                 physics: const BouncingScrollPhysics(
                   parent: AlwaysScrollableScrollPhysics(),
                 ),
@@ -1368,6 +1379,69 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                 left: 0,
                 right: 0,
                 child: SyncAlertBanner(),
+              ),
+
+              // --- FLOATING BACK-TO-TOP PILL
+              ValueListenableBuilder<bool>(
+                valueListenable: _showBackToTop,
+                builder: (context, visible, _) {
+                  return Positioned(
+                    right: 20,
+                    bottom: 20,
+                    child: IgnorePointer(
+                      ignoring: !visible,
+                      child: AnimatedOpacity(
+                        opacity: visible ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOutCubic,
+                        child: AnimatedScale(
+                          scale: visible ? 1.0 : 0.88,
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOutBack,
+                          child: Material(
+                            color: const Color(0xFF0F172A),
+                            borderRadius: BorderRadius.circular(24),
+                            elevation: 6,
+                            shadowColor: const Color(0x300F172A),
+                            child: InkWell(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                _homeScrollController.animateTo(
+                                  0,
+                                  duration: const Duration(milliseconds: 420),
+                                  curve: Curves.easeOutCubic,
+                                );
+                              },
+                              borderRadius: BorderRadius.circular(24),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.arrow_upward_rounded,
+                                      size: 15,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'Top',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
 
               // --- FLOATING LIVE ACTIVITY ISLAND (When an active booking is in progress)

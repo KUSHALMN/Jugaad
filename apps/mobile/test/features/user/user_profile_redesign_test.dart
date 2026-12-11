@@ -26,8 +26,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header & Edit Profile pill
-      expect(find.text('User Account'), findsOneWidget);
-      expect(find.text('Edit Profile'), findsOneWidget);
+      expect(find.text('Account'), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
       expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
       expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
 

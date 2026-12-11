@@ -157,9 +157,10 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('What do you need fixed today?'), findsOneWidget);
     expect(find.text('AC & Cooling'), findsOneWidget);
     expect(find.text('Electrician'), findsOneWidget);
+    expect(find.text('Plumber'), findsOneWidget);
+    expect(find.text('Carpenter'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

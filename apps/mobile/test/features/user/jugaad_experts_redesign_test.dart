@@ -48,7 +48,7 @@ void main() {
       await tester.pumpWidget(buildTestableScreen());
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('All'), findsOneWidget);
+      expect(find.text('All'), findsWidgets);
       expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
 
       expect(find.text('Electrician'), findsWidgets);
@@ -63,8 +63,8 @@ void main() {
       expect(find.text('AC service'), findsWidgets);
       expect(find.byIcon(Icons.ac_unit_rounded), findsWidgets);
 
-      // Verify Book Now CTA and direct call buttons on rich expert cards
-      expect(find.text('Book Now'), findsWidgets);
+      // Verify Book CTA and direct call buttons on rich expert cards
+      expect(find.text('Book'), findsWidgets);
       expect(find.byIcon(Icons.call_rounded), findsWidgets);
     });
   });

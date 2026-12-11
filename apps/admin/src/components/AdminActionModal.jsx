@@ -92,6 +92,12 @@ export default function AdminActionModal({
               autoFocus
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && inputValue.trim()) {
+                  e.preventDefault();
+                  handleConfirm();
+                }
+              }}
               placeholder={inputPlaceholder}
               rows={3}
               className="w-full p-3 bg-zinc-50 border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-400 focus:bg-white transition"
@@ -104,7 +110,7 @@ export default function AdminActionModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 transition active:scale-98"
+              className="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 transition active:scale-98 cursor-pointer"
             >
               {cancelText}
             </button>
@@ -112,8 +118,9 @@ export default function AdminActionModal({
 
           <button
             type="button"
+            disabled={isPrompt && !inputValue.trim()}
             onClick={handleConfirm}
-            className={`px-5 py-2.5 rounded-xl text-sm font-medium transition active:scale-98 shadow-sm ${
+            className={`px-5 py-2.5 rounded-xl text-sm font-medium transition active:scale-98 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
               isDanger
                 ? 'bg-red-600 hover:bg-red-500 text-white'
                 : 'bg-zinc-950 hover:bg-zinc-800 text-white'

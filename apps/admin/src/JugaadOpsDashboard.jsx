@@ -1350,10 +1350,13 @@ export default function JugaadOpsDashboard() {
                     setCommandQuery('');
                     setShowCommandBar(true);
                   }}
-                  className="w-9 h-9 rounded-full bg-white hover:bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 text-zinc-600 hover:text-zinc-950 flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer shadow-xs"
+                  className="h-9 px-2.5 md:px-3 rounded-full bg-white hover:bg-zinc-50 border border-zinc-200/80 hover:border-zinc-300 text-zinc-600 hover:text-zinc-950 flex items-center gap-2 transition-all duration-150 active:scale-95 cursor-pointer shadow-xs"
                   title="Quick Command Palette (Ctrl+K)"
                 >
                   <Search className="w-4 h-4" />
+                  <span className="hidden lg:inline text-[11px] font-mono text-zinc-400 bg-zinc-100 px-1.5 py-0.5 rounded">
+                    Ctrl K
+                  </span>
                 </button>
                 <div className="hidden sm:inline-flex whitespace-nowrap items-center gap-2 h-9 px-3.5 rounded-full bg-white border border-emerald-200/90 text-emerald-700 text-xs font-semibold shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />

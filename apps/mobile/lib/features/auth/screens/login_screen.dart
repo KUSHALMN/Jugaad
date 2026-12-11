@@ -507,8 +507,8 @@ class _LoginScreenState extends State<LoginScreen> {
   // TOP NAVIGATION BAR
   // ═══════════════════════════════════════════════════════════════════════════
   Widget _buildTopNavigationBar(BuildContext context) {
-    return SizedBox(
-      height: 48,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
       child: Stack(
         alignment: Alignment.center,
         children: [
