@@ -445,7 +445,12 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
                                 key: const ValueKey('submit'),
                                 width: double.infinity,
                                 child: ElevatedButton(
-                                  onPressed: _selectedRating > 0 ? _submitRating : null,
+                                  onPressed: _selectedRating > 0
+                                      ? () {
+                                          JugaadHaptics.medium();
+                                          _submitRating();
+                                        }
+                                      : null,
                                   style: ElevatedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(vertical: 16),
                                     backgroundColor: const Color(0xFF0F172A),
