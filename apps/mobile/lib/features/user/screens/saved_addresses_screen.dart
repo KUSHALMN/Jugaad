@@ -5,6 +5,7 @@ import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/app_text_styles.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class SavedAddressesScreen extends StatefulWidget {
   const SavedAddressesScreen({super.key});
@@ -221,11 +222,15 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () {
+                AppHaptics.lightTick();
+                Navigator.pop(context);
+              },
               child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
             ),
             ElevatedButton(
               onPressed: () {
+                AppHaptics.mediumSnap();
                 final label = labelCtrl.text.trim();
                 final house = houseNoCtrl.text.trim();
                 final area = areaCtrl.text.trim();
@@ -265,6 +270,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () {
+            AppHaptics.lightTick();
             if (Navigator.of(context).canPop()) {
               Navigator.of(context).pop();
             } else if (context.canPop()) {
@@ -437,7 +443,10 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                                   MouseRegion(
                                     cursor: SystemMouseCursors.click,
                                     child: InkWell(
-                                      onTap: () => _setDefaultAddress(index),
+                                      onTap: () {
+                                        AppHaptics.selectionChange();
+                                        _setDefaultAddress(index);
+                                      },
                                       borderRadius: BorderRadius.circular(8),
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -460,7 +469,10 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                           const SizedBox(width: 8),
                           IconButton(
                             icon: const Icon(Icons.delete_outline_rounded, color: AppColors.danger, size: 20),
-                            onPressed: () => _deleteAddress(addr),
+                            onPressed: () {
+                              AppHaptics.heavySuccess();
+                              _deleteAddress(addr);
+                            },
                           ),
                         ],
                       ),
@@ -473,7 +485,10 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddAddressDialog,
+        onPressed: () {
+          AppHaptics.mediumSnap();
+          _showAddAddressDialog();
+        },
         backgroundColor: AppColors.kUserPrimary,
         label: const Text('Add Address', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         icon: const Icon(Icons.add_rounded, color: Colors.white),

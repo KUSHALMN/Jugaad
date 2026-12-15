@@ -5,6 +5,7 @@ import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/app_text_styles.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class EditUserProfileScreen extends StatefulWidget {
   final Map<String, dynamic> currentData;
@@ -123,6 +124,7 @@ class _EditUserProfileScreenState extends State<EditUserProfileScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () {
+            AppHaptics.lightTick();
             if (Navigator.of(context).canPop()) {
               Navigator.of(context).pop();
             } else if (context.canPop()) {
@@ -332,7 +334,12 @@ class _EditUserProfileScreenState extends State<EditUserProfileScreen> {
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: _isLoading ? null : _saveProfile,
+                onPressed: _isLoading
+                    ? null
+                    : () {
+                        AppHaptics.mediumSnap();
+                        _saveProfile();
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.kUserPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
