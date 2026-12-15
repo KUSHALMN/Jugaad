@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
 import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class WorkerDetailBottomSheet extends StatefulWidget {
   final String workerId;
@@ -119,7 +120,10 @@ class _WorkerDetailBottomSheetState extends State<WorkerDetailBottomSheet> {
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () {
+                      AppHaptics.lightTick();
+                      Navigator.pop(context);
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.kUserPrimary,
                     ),
@@ -282,7 +286,12 @@ class _WorkerDetailBottomSheetState extends State<WorkerDetailBottomSheet> {
 
                 // Call Action Button
                 ElevatedButton.icon(
-                  onPressed: phone.isNotEmpty ? () => _callWorker(phone) : null,
+                  onPressed: phone.isNotEmpty
+                      ? () {
+                          AppHaptics.mediumSnap();
+                          _callWorker(phone);
+                        }
+                      : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.kSuccess,
                     disabledBackgroundColor: AppColors.kSuccess.withValues(alpha: 0.4),

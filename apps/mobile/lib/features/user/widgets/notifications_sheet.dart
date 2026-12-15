@@ -4,6 +4,7 @@ import '../../../core/config/supabase_config.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/user_app_theme.dart';
 import '../../../shared/widgets/shimmer_card.dart';
+import '../../../core/utils/haptic_feedback_utils.dart';
 
 /// Draggable bottom sheet displaying live Supabase notifications with
 /// a realistic static fallback feed when empty or signed out.
@@ -79,6 +80,7 @@ class NotificationsSheet extends StatelessWidget {
                       children: [
                         TextButton(
                           onPressed: () async {
+                            AppHaptics.lightTick();
                             Navigator.pop(context);
                             if (uid != null) {
                               try {
@@ -111,6 +113,7 @@ class NotificationsSheet extends StatelessWidget {
                         const SizedBox(width: 4),
                         IconButton(
                           onPressed: () {
+                            AppHaptics.lightTick();
                             Navigator.pop(context);
                             onOpenSettings();
                           },

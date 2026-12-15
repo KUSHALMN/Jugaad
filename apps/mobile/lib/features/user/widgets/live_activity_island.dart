@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 /// Floating Glassmorphic Activity Island (Urban Company / Dynamic Island style).
 /// Hovers persistently above the bottom navigation bar during active bookings.
@@ -58,7 +59,10 @@ class LiveActivityIsland extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 InkWell(
-                  onTap: onCardTap,
+                  onTap: () {
+                    AppHaptics.mediumSnap();
+                    onCardTap();
+                  },
                   child: Row(
                     children: [
                       // Avatar with animated green status ring
@@ -135,7 +139,10 @@ class LiveActivityIsland extends StatelessWidget {
                       ),
                       // Action buttons
                       IconButton(
-                        onPressed: onChatTap,
+                        onPressed: () {
+                          AppHaptics.lightTick();
+                          onChatTap();
+                        },
                         icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white, size: 19),
                         tooltip: 'Chat with Technician',
                         style: IconButton.styleFrom(
@@ -145,7 +152,10 @@ class LiveActivityIsland extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       IconButton(
-                        onPressed: onCallTap,
+                        onPressed: () {
+                          AppHaptics.mediumSnap();
+                          onCallTap();
+                        },
                         icon: const Icon(Icons.phone_in_talk_rounded, color: Colors.white, size: 19),
                         tooltip: 'Call Technician',
                         style: IconButton.styleFrom(
@@ -155,7 +165,10 @@ class LiveActivityIsland extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       IconButton(
-                        onPressed: onShareTap,
+                        onPressed: () {
+                          AppHaptics.mediumSnap();
+                          onShareTap();
+                        },
                         icon: const Icon(Icons.share_location_rounded, color: Color(0xFF4ADE80), size: 19),
                         tooltip: 'Share Live Status',
                         style: IconButton.styleFrom(
