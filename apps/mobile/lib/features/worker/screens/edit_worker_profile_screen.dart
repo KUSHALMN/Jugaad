@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/app_text_styles.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class EditWorkerProfileScreen extends StatefulWidget {
   final Map<String, dynamic> currentData;
@@ -100,6 +101,7 @@ class _EditWorkerProfileScreenState extends State<EditWorkerProfileScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () {
+            AppHaptics.lightTick();
             if (Navigator.of(context).canPop()) {
               Navigator.of(context).pop();
             } else if (context.canPop()) {
@@ -178,6 +180,7 @@ class _EditWorkerProfileScreenState extends State<EditWorkerProfileScreen> {
                 final isSelected = _selectedSpecialities.contains(speciality);
                 return InkWell(
                   onTap: () {
+                    AppHaptics.selectionChange();
                     setState(() {
                       if (isSelected) {
                         _selectedSpecialities.remove(speciality);
@@ -224,7 +227,12 @@ class _EditWorkerProfileScreenState extends State<EditWorkerProfileScreen> {
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: _isLoading ? null : _saveProfile,
+                onPressed: _isLoading
+                    ? null
+                    : () {
+                        AppHaptics.mediumSnap();
+                        _saveProfile();
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.kWorkerPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

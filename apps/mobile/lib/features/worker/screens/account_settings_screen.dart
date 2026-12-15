@@ -6,6 +6,7 @@ import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/app_text_styles.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
 import 'package:jugaad_mvp/core/services/auth_service.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
   final Map<String, dynamic> currentData;
@@ -130,11 +131,17 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () {
+              AppHaptics.lightTick();
+              Navigator.pop(ctx, false);
+            },
             child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () {
+              AppHaptics.heavySuccess();
+              Navigator.pop(ctx, true);
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.danger,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -177,6 +184,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () {
+            AppHaptics.lightTick();
             if (Navigator.of(context).canPop()) {
               Navigator.of(context).pop();
             } else if (context.canPop()) {
@@ -294,7 +302,12 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: _isLoading ? null : _saveChanges,
+                onPressed: _isLoading
+                    ? null
+                    : () {
+                        AppHaptics.mediumSnap();
+                        _saveChanges();
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.kWorkerPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -349,7 +362,12 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   ),
                   const SizedBox(height: 14),
                   OutlinedButton.icon(
-                    onPressed: _isLoading ? null : _deleteAccount,
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                            AppHaptics.heavySuccess();
+                            _deleteAccount();
+                          },
                     icon: const Icon(Icons.delete_outline_rounded, color: AppColors.danger, size: 18),
                     label: const Text(
                       'Delete Partner Profile',
