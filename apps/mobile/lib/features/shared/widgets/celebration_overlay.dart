@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/jugaad_haptics.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 /// Reusable Micro-Celebration Widget with Confetti & Animated Green Checkmark
 class CelebrationOverlay extends StatefulWidget {
@@ -276,7 +277,12 @@ class _CelebrationOverlayState extends State<CelebrationOverlay> with TickerProv
                         width: double.infinity,
                         height: 46,
                         child: ElevatedButton(
-                          onPressed: widget.onDismiss,
+                          onPressed: widget.onDismiss == null
+                              ? null
+                              : () {
+                                  AppHaptics.lightTick();
+                                  widget.onDismiss!();
+                                },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF10B981),
                             foregroundColor: Colors.white,

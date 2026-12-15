@@ -8,6 +8,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 import 'package:jugaad_mvp/core/network/connectivity_service.dart';
 
 class OfflineBannerOverlay extends StatefulWidget {
@@ -171,7 +172,10 @@ class _OfflineBannerOverlayState extends State<OfflineBannerOverlay>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ElevatedButton(
-                    onPressed: () => ConnectivityService.retryConnection(),
+                    onPressed: () {
+                      AppHaptics.mediumSnap();
+                      ConnectivityService.retryConnection();
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.kSurface,
                       foregroundColor: AppColors.kTextPrimary,
@@ -190,7 +194,9 @@ class _OfflineBannerOverlayState extends State<OfflineBannerOverlay>
                   const SizedBox(width: 8),
                   IconButton(
                     icon: const Icon(Icons.close_rounded, size: 20),
+                    tooltip: 'Dismiss',
                     onPressed: () {
+                      AppHaptics.lightTick();
                       setState(() {
                         _isDismissed = true;
                       });

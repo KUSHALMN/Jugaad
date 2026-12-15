@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/portal_mode.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class ModeSwitchSheet extends StatelessWidget {
   final PortalMode currentMode;
@@ -67,7 +68,10 @@ class ModeSwitchSheet extends StatelessWidget {
           const SizedBox(height: 32),
           
           ElevatedButton(
-            onPressed: () => _switchMode(context),
+            onPressed: () {
+              AppHaptics.mediumSnap();
+              _switchMode(context);
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: targetColor,
               minimumSize: const Size.fromHeight(48),
@@ -77,7 +81,10 @@ class ModeSwitchSheet extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           OutlinedButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              AppHaptics.lightTick();
+              Navigator.pop(context);
+            },
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: AppColors.kNeutralBorder),
               minimumSize: const Size.fromHeight(44),
