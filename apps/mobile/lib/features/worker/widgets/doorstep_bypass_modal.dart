@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 /// Modal dialog enforcing physical proximity & selfie proof when a worker
 /// requests emergency PIN bypass at the customer doorstep.
@@ -142,6 +143,7 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
             // Mandatory selfie proof button
             InkWell(
               onTap: () {
+                AppHaptics.mediumSnap();
                 setState(() => _selfieTaken = true);
               },
               borderRadius: BorderRadius.circular(14),
@@ -178,7 +180,10 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
               children: [
                 Expanded(
                   child: TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () {
+                      AppHaptics.lightTick();
+                      Navigator.pop(context);
+                    },
                     child: Text('Cancel', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600)),
                   ),
                 ),
@@ -188,6 +193,7 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
                   child: ElevatedButton(
                     onPressed: _selfieTaken
                         ? () {
+                            AppHaptics.heavySuccess();
                             widget.onConfirmBypass(_selectedReason, 'selfie_captured_verified');
                             Navigator.pop(context);
                           }

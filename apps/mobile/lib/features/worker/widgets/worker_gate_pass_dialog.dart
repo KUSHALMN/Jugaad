@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 /// High-contrast digital ID pass modal for apartment & society security gates.
 class WorkerGatePassDialog extends StatelessWidget {
@@ -114,7 +115,10 @@ class WorkerGatePassDialog extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () {
+                        AppHaptics.lightTick();
+                        Navigator.of(context).pop();
+                      },
                       tooltip: 'Close Gate Pass',
                       icon: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
                     ),
@@ -250,7 +254,10 @@ class WorkerGatePassDialog extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: () {
+                        AppHaptics.lightTick();
+                        Navigator.of(context).pop();
+                      },
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Color(0xFF475569)),

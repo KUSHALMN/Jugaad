@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class RateCardItem {
   final String id;
@@ -150,6 +151,7 @@ class _DigitalRateCardSheetState extends State<DigitalRateCardSheet> {
                 final isSelected = _selectedIds.contains(item.id);
                 return InkWell(
                   onTap: () {
+                    AppHaptics.selectionChange();
                     setState(() {
                       if (isSelected) {
                         _selectedIds.remove(item.id);
@@ -232,6 +234,7 @@ class _DigitalRateCardSheetState extends State<DigitalRateCardSheet> {
                 ),
                 ElevatedButton(
                   onPressed: () {
+                    AppHaptics.mediumSnap();
                     final selected = _catalog.where((i) => _selectedIds.contains(i.id)).toList();
                     widget.onConfirm(selected, _totalAmount);
                     Navigator.pop(context);
