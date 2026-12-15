@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class ApprovalSubmittedScreen extends StatefulWidget {
   const ApprovalSubmittedScreen({super.key});
@@ -70,7 +71,10 @@ class _ApprovalSubmittedScreenState extends State<ApprovalSubmittedScreen> with 
               const Spacer(),
               
               ElevatedButton(
-                onPressed: () => context.go('/worker/home'),
+                onPressed: () {
+                  AppHaptics.mediumSnap();
+                  context.go('/worker/home');
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.kWorkerPrimary,
                   minimumSize: const Size.fromHeight(48),

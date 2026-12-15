@@ -7,6 +7,7 @@ import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/widgets/jugaad_step_header.dart';
 import 'package:jugaad_mvp/core/widgets/live_selfie_camera_modal.dart';
 import 'worker_registration_state.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class WorkerRegistrationStep2 extends ConsumerStatefulWidget {
   const WorkerRegistrationStep2({super.key});
@@ -110,6 +111,7 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                     style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                   ),
                   onTap: () {
+                    AppHaptics.lightTick();
                     context.pop();
                     if (isProfile) {
                       _takeLiveSelfie();
@@ -140,6 +142,7 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                     style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                   ),
                   onTap: () {
+                    AppHaptics.lightTick();
                     context.pop();
                     _pickImage(isProfile, ImageSource.gallery);
                   },
@@ -279,7 +282,10 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                       children: [
                         // Circular Face Preview
                         GestureDetector(
-                          onTap: _takeLiveSelfie,
+                          onTap: () {
+                            AppHaptics.mediumSnap();
+                            _takeLiveSelfie();
+                          },
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
@@ -341,7 +347,10 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                             Expanded(
                               flex: 3,
                               child: ElevatedButton.icon(
-                                onPressed: _takeLiveSelfie,
+                                onPressed: () {
+                                  AppHaptics.mediumSnap();
+                                  _takeLiveSelfie();
+                                },
                                 icon: const Icon(Icons.camera_front_rounded, size: 18, color: Colors.white),
                                 label: Text(
                                   state.profilePhotoBytes == null ? 'Take Live Selfie' : 'Retake Selfie',
@@ -359,7 +368,10 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                             Expanded(
                               flex: 2,
                               child: OutlinedButton.icon(
-                                onPressed: () => _pickImage(true, ImageSource.gallery),
+                                onPressed: () {
+                                  AppHaptics.lightTick();
+                                  _pickImage(true, ImageSource.gallery);
+                                },
                                 icon: const Icon(Icons.photo_library_outlined, size: 16, color: Color(0xFF475569)),
                                 label: const Text(
                                   'Gallery',
@@ -430,7 +442,10 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
 
                   // Aadhaar Card Box
                   GestureDetector(
-                    onTap: () => _showImageSourceBottomSheet(false),
+                    onTap: () {
+                      AppHaptics.lightTick();
+                      _showImageSourceBottomSheet(false);
+                    },
                     child: Container(
                       width: double.infinity,
                       height: 180,
@@ -526,7 +541,12 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
               ],
             ),
             child: ElevatedButton(
-              onPressed: isNextEnabled ? () => context.push('/worker/register/step3') : null,
+              onPressed: isNextEnabled
+                  ? () {
+                      AppHaptics.mediumSnap();
+                      context.push('/worker/register/step3');
+                    }
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF16A34A),
                 disabledBackgroundColor: const Color(0xFF16A34A).withValues(alpha: 0.35),

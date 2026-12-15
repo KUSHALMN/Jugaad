@@ -6,6 +6,7 @@ import 'package:jugaad_mvp/core/widgets/jugaad_step_header.dart';
 import 'worker_registration_state.dart';
 
 import 'package:jugaad_mvp/core/services/auth_service.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class WorkerRegistrationStep1 extends ConsumerStatefulWidget {
   const WorkerRegistrationStep1({super.key});
@@ -259,7 +260,12 @@ class _WorkerRegistrationStep1State extends ConsumerState<WorkerRegistrationStep
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
             child: ElevatedButton(
-              onPressed: isValid ? _next : null,
+              onPressed: isValid
+                  ? () {
+                      AppHaptics.mediumSnap();
+                      _next();
+                    }
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.kWorkerPrimary,
                 disabledBackgroundColor: AppColors.kWorkerPrimary.withValues(alpha: 0.5),

@@ -12,6 +12,7 @@ import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/widgets/jugaad_step_header.dart';
 import 'package:jugaad_mvp/core/services/auth_service.dart';
 import 'worker_registration_state.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class WorkerRegistrationStep3 extends ConsumerStatefulWidget {
   const WorkerRegistrationStep3({super.key});
@@ -172,6 +173,7 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
             actions: [
               TextButton(
                 onPressed: () {
+                  AppHaptics.lightTick();
                   context.pop();
                 },
                 child: const Text('OK', style: TextStyle(color: AppColors.kWorkerPrimary, fontWeight: FontWeight.bold)),
@@ -320,7 +322,12 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
                 child: ElevatedButton(
-                  onPressed: _isSubmitting ? null : _submit,
+                  onPressed: _isSubmitting
+                      ? null
+                      : () {
+                          AppHaptics.heavySuccess();
+                          _submit();
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.kSuccess,
                     disabledBackgroundColor: AppColors.kSuccess.withValues(alpha: 0.5),
