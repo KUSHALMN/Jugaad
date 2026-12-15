@@ -61,7 +61,7 @@ class LiveActivityIsland extends StatelessWidget {
                 InkWell(
                   onTap: () {
                     AppHaptics.mediumSnap();
-                    onCardTap();
+                    onCardTap?.call();
                   },
                   child: Row(
                     children: [
@@ -141,7 +141,7 @@ class LiveActivityIsland extends StatelessWidget {
                       IconButton(
                         onPressed: () {
                           AppHaptics.lightTick();
-                          onChatTap();
+                          onChatTap?.call();
                         },
                         icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white, size: 19),
                         tooltip: 'Chat with Technician',
@@ -154,7 +154,7 @@ class LiveActivityIsland extends StatelessWidget {
                       IconButton(
                         onPressed: () {
                           AppHaptics.mediumSnap();
-                          onCallTap();
+                          onCallTap?.call();
                         },
                         icon: const Icon(Icons.phone_in_talk_rounded, color: Colors.white, size: 19),
                         tooltip: 'Call Technician',
@@ -167,7 +167,7 @@ class LiveActivityIsland extends StatelessWidget {
                       IconButton(
                         onPressed: () {
                           AppHaptics.mediumSnap();
-                          onShareTap();
+                          onShareTap?.call();
                         },
                         icon: const Icon(Icons.share_location_rounded, color: Color(0xFF4ADE80), size: 19),
                         tooltip: 'Share Live Status',

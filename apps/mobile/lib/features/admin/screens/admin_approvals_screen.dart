@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../../core/network/environment_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/utils/haptic_feedback_utils.dart';
 
 class AdminApprovalsScreen extends StatefulWidget {
   const AdminApprovalsScreen({super.key});
@@ -193,11 +194,17 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () {
+              AppHaptics.lightTick();
+              Navigator.pop(ctx, false);
+            },
             child: Text('Cancel', style: GoogleFonts.plusJakartaSans(color: Colors.grey)),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () {
+              AppHaptics.heavySuccess();
+              Navigator.pop(ctx, true);
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -285,7 +292,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: () => Navigator.pop(ctx),
+                onPressed: () {
+                  AppHaptics.lightTick();
+                  Navigator.pop(ctx);
+                },
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
                 child: const Text('Close', style: TextStyle(color: Colors.white)),
               ),
@@ -309,7 +319,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primary),
-            onPressed: _fetchWorkers,
+            onPressed: () {
+              AppHaptics.lightTick();
+              _fetchWorkers();
+            },
           ),
         ],
         bottom: TabBar(
@@ -342,7 +355,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
                         Text(_errorMessage!, textAlign: TextAlign.center, style: GoogleFonts.plusJakartaSans()),
                         const SizedBox(height: 16),
                         ElevatedButton(
-                          onPressed: _fetchWorkers,
+                          onPressed: () {
+              AppHaptics.lightTick();
+              _fetchWorkers();
+            },
                           style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
                           child: const Text('Retry', style: TextStyle(color: Colors.white)),
                         ),
@@ -451,7 +467,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
                 if (docUrl != null && docUrl.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: () => _showDocumentDialog(docUrl, name),
+                    onPressed: () {
+                      AppHaptics.lightTick();
+                      _showDocumentDialog(docUrl, name);
+                    },
                     icon: const Icon(Icons.badge, size: 18),
                     label: Text('View Verification Document', style: GoogleFonts.plusJakartaSans(fontSize: 13)),
                     style: OutlinedButton.styleFrom(
@@ -467,7 +486,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
                     children: [
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () => _rejectWorker(id, name),
+                          onPressed: () {
+                            AppHaptics.heavySuccess();
+                            _rejectWorker(id, name);
+                          },
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.red,
                             side: const BorderSide(color: Colors.red),
@@ -480,7 +502,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
                       const SizedBox(width: 12),
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () => _approveWorker(id, name),
+                          onPressed: () {
+                            AppHaptics.heavySuccess();
+                            _approveWorker(id, name);
+                          },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF10B981),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
