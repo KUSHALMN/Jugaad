@@ -209,7 +209,10 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () {
+              JugaadHaptics.light();
+              Navigator.pop(ctx, false);
+            },
             child: const Text('Cancel'),
           ),
           ElevatedButton(
@@ -218,7 +221,10 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () {
+              JugaadHaptics.medium();
+              Navigator.pop(ctx, true);
+            },
             child: const Text('Simulate Success'),
           ),
         ],
@@ -270,7 +276,11 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: UserAppTheme.textPrimary, size: 20),
-            onPressed: handleBack,
+            tooltip: 'Back',
+            onPressed: () {
+              JugaadHaptics.light();
+              handleBack();
+            },
           ),
         ),
       body: Stack(
@@ -730,7 +740,12 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
                                 ),
                             child: ElevatedButton(
                               key: const ValueKey('pay_btn'),
-                              onPressed: _isProcessing ? null : _startPayment,
+                              onPressed: _isProcessing
+                                  ? null
+                                  : () {
+                                      JugaadHaptics.medium();
+                                      _startPayment();
+                                    },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 shadowColor: Colors.transparent,
@@ -864,6 +879,7 @@ class _PaymentScreenState extends State<PaymentScreen> with TickerProviderStateM
               Expanded(
                 child: GestureDetector(
                   onTap: () {
+                    JugaadHaptics.light();
                     setState(() => _paymentFailed = false);
                   },
                   child: Container(
