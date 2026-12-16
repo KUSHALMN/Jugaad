@@ -4,33 +4,47 @@ import 'package:camera/camera.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../theme/app_colors.dart';
+import '../utils/haptic_feedback_utils.dart';
 
 class LiveSelfieResult {
   final Uint8List bytes;
   final String name;
+  final DateTime capturedAt;
 
-  LiveSelfieResult({required this.bytes, required this.name});
+  LiveSelfieResult({
+    required this.bytes,
+    required this.name,
+    DateTime? capturedAt,
+  }) : capturedAt = capturedAt ?? DateTime.now().toUtc();
 }
 
 /// Dedicated in-app Live Selfie Camera with real-time video stream,
 /// oval face-framing guide, mirror preview, and zero gallery redirects.
 class LiveSelfieCameraModal extends StatefulWidget {
   final CameraLensDirection preferredLensDirection;
+  final String title;
+  final String subtitle;
 
   const LiveSelfieCameraModal({
     super.key,
     this.preferredLensDirection = CameraLensDirection.front,
+    this.title = 'Live Selfie Verification',
+    this.subtitle = 'Align face inside frame',
   });
 
   static Future<LiveSelfieResult?> show(
     BuildContext context, {
     CameraLensDirection preferredLensDirection = CameraLensDirection.front,
+    String title = 'Live Selfie Verification',
+    String subtitle = 'Align face inside frame',
   }) {
     return showDialog<LiveSelfieResult>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => LiveSelfieCameraModal(
         preferredLensDirection: preferredLensDirection,
+        title: title,
+        subtitle: subtitle,
       ),
     );
   }
@@ -163,6 +177,7 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
     try {
       final XFile file = await controller.takePicture();
       final bytes = await file.readAsBytes();
+      AppHaptics.mediumSnap();
       if (mounted) {
         setState(() {
           _isCapturing = false;
@@ -185,6 +200,7 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
   }
 
   void _retakePhoto() {
+    AppHaptics.lightTick();
     setState(() {
       _capturedBytes = null;
       _capturedName = null;
@@ -193,9 +209,12 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
 
   void _confirmPhoto() {
     if (_capturedBytes != null) {
+      AppHaptics.heavySuccess();
+      final now = DateTime.now().toUtc();
       final result = LiveSelfieResult(
         bytes: _capturedBytes!,
-        name: _capturedName ?? 'live_selfie_${DateTime.now().millisecondsSinceEpoch}.jpg',
+        name: _capturedName ?? 'live_selfie_${now.millisecondsSinceEpoch}.jpg',
+        capturedAt: now,
       );
       Navigator.of(context).pop(result);
     }
@@ -242,42 +261,53 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF0FDF4),
-                                borderRadius: BorderRadius.circular(10),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF0FDF4),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(Icons.camera_front_rounded, color: AppColors.primary, size: 20),
                               ),
-                              child: const Icon(Icons.camera_front_rounded, color: AppColors.primary, size: 20),
-                            ),
-                            const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Live Selfie Verification',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF0F172A),
-                                  ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      widget.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xFF0F172A),
+                                      ),
+                                    ),
+                                    Text(
+                                      _capturedBytes == null ? widget.subtitle : 'Review your photo',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 12,
+                                        color: const Color(0xFF64748B),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  _capturedBytes == null ? 'Align face inside frame' : 'Review your photo',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12,
-                                    color: const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                              ),
+                            ],
+                          ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed: () {
+                            AppHaptics.lightTick();
+                            Navigator.of(context).pop();
+                          },
                         ),
                       ],
                     ),
