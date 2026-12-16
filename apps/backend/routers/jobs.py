@@ -25,6 +25,13 @@ router = APIRouter()
 class PinVerifyRequest(BaseModel):
     pin: str
 
+
+class ArrivalSelfieRequest(BaseModel):
+    face_photo_url: str
+    face_hash: str
+    captured_at: Optional[str] = None
+    verification_type: str = "job_arrival"
+
 JOB_TIMEOUT_SECONDS = int(os.getenv("JOB_TIMEOUT_SECONDS", "120"))
 
 # Fast TTL in-memory cache for FCM tokens to avoid redundant Postgres queries during rapid job state transitions
@@ -673,6 +680,66 @@ def start_job_with_pin(job_id: str, body: PinVerifyRequest, uid: str = Depends(v
     }).eq("id", job_id).execute()
 
     return {"status": "ok", "job_id": job_id, "message": "Job started successfully"}
+
+
+@router.post("/{job_id}/arrival-selfie")
+def save_job_arrival_selfie(
+    job_id: str,
+    body: ArrivalSelfieRequest,
+    uid: str = Depends(verify_firebase_token),
+):
+    user_result = (
+        supabase.table("users")
+        .select("id")
+        .or_(f"firebase_uid.eq.{uid},id.eq.{uid}")
+        .maybe_single()
+        .execute()
+    )
+    worker_uuid = user_result.data["id"] if (user_result and user_result.data) else uid
+
+    result = supabase.table("jobs").select("id, worker_id").eq("id", job_id).maybe_single().execute()
+    if not result or not result.data:
+        raise HTTPException(404, "Job not found")
+
+    job = result.data
+    if str(job.get("worker_id")) not in (str(worker_uuid), str(uid)):
+        raise HTTPException(403, "Not the assigned worker")
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    captured_at = body.captured_at or now_iso
+    verification_id = str(uuid.uuid4())
+
+    try:
+        supabase.table("worker_face_verifications").insert({
+            "id": verification_id,
+            "worker_id": str(job.get("worker_id") or worker_uuid),
+            "job_id": job_id,
+            "verification_type": body.verification_type,
+            "face_photo_url": body.face_photo_url,
+            "face_hash": body.face_hash,
+            "live_verified": True,
+            "captured_at": captured_at,
+        }).execute()
+    except Exception as e:
+        logger.warning(f"worker_face_verifications job insert skipped/failed: {e}")
+
+    try:
+        supabase.table("jobs").update({
+            "arrival_selfie_url": body.face_photo_url,
+            "arrival_selfie_verified_at": captured_at,
+            "arrival_face_hash": body.face_hash,
+            "arrival_face_verification_id": verification_id,
+            "updated_at": now_iso,
+        }).eq("id", job_id).execute()
+    except Exception as e:
+        logger.warning(f"jobs arrival selfie update skipped/failed: {e}")
+
+    return {
+        "status": "ok",
+        "job_id": job_id,
+        "verification_id": verification_id,
+        "captured_at": captured_at,
+    }
 
 # 8c. Complete Job With Customer Inspection PIN
 @router.post("/{job_id}/complete-with-pin")

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'package:crypto/crypto.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../theme/app_colors.dart';
@@ -10,12 +11,15 @@ class LiveSelfieResult {
   final Uint8List bytes;
   final String name;
   final DateTime capturedAt;
+  final String faceHash;
 
   LiveSelfieResult({
     required this.bytes,
     required this.name,
     DateTime? capturedAt,
-  }) : capturedAt = capturedAt ?? DateTime.now().toUtc();
+    String? faceHash,
+  })  : capturedAt = capturedAt ?? DateTime.now().toUtc(),
+        faceHash = faceHash ?? sha256.convert(bytes).toString();
 }
 
 /// Dedicated in-app Live Selfie Camera with real-time video stream,

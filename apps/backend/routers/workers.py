@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from collections import defaultdict
 import time
 import json
+import uuid
 from shared.models import FCMTokenUpdate
 from shared import redis_client
 from services.spatial_telemetry import ingest_worker_telemetry, query_nearby_workers_fast
@@ -287,6 +288,75 @@ def upload_id_doc(doc_url: str, uid: str = Depends(verify_firebase_token)):
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }).eq("id", worker_id).execute()
     return {"status": "success", "message": "ID Document submitted for review"}
+
+
+class FaceVerificationRequest(BaseModel):
+    face_photo_url: str
+    aadhaar_document_url: Optional[str] = None
+    face_hash: str
+    captured_at: Optional[str] = None
+    live_verified: bool = True
+    verification_type: str = "registration"
+    job_id: Optional[str] = None
+
+
+@router.post("/me/face-verification")
+def save_worker_face_verification(
+    body: FaceVerificationRequest,
+    uid: str = Depends(verify_firebase_token),
+):
+    user_result = (
+        supabase.table("users")
+        .select("id")
+        .or_(f"firebase_uid.eq.{uid},id.eq.{uid}")
+        .maybe_single()
+        .execute()
+    )
+    worker_id = user_result.data["id"] if (user_result and user_result.data) else uid
+    now_iso = datetime.now(timezone.utc).isoformat()
+    captured_at = body.captured_at or now_iso
+    verification_id = str(uuid.uuid4())
+
+    record = {
+        "id": verification_id,
+        "worker_id": worker_id,
+        "job_id": body.job_id,
+        "verification_type": body.verification_type,
+        "face_photo_url": body.face_photo_url,
+        "aadhaar_document_url": body.aadhaar_document_url,
+        "face_hash": body.face_hash,
+        "live_verified": body.live_verified,
+        "captured_at": captured_at,
+    }
+
+    try:
+        supabase.table("worker_face_verifications").insert(record).execute()
+    except Exception as e:
+        logger.warning(f"worker_face_verifications insert skipped/failed: {e}")
+
+    try:
+        supabase.table("workers").update({
+            "face_photo_url": body.face_photo_url,
+            "face_verified": body.live_verified,
+            "face_captured_at": captured_at,
+            "face_hash": body.face_hash,
+            "face_verification_id": verification_id,
+            "updated_at": now_iso,
+        }).eq("id", worker_id).execute()
+    except Exception as e:
+        logger.warning(f"workers face column update fallback: {e}")
+        supabase.table("workers").update({
+            "id_document_url": body.face_photo_url,
+            "updated_at": now_iso,
+        }).eq("id", worker_id).execute()
+
+    return {
+        "status": "success",
+        "verification_id": verification_id,
+        "worker_id": worker_id,
+        "face_hash": body.face_hash,
+        "captured_at": captured_at,
+    }
 
 @router.post("/{worker_id}/heartbeat")
 def worker_heartbeat(worker_id: str, payload: dict, uid: str = Depends(verify_firebase_token)):

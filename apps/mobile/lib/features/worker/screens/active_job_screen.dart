@@ -1264,6 +1264,31 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
       debugPrint('[ACTIVE_JOB] Arrival selfie upload fallback (offline/RLS): $e');
     }
 
+    try {
+      await ApiService().saveJobArrivalSelfie(
+        jobId: widget.jobId,
+        facePhotoUrl: resolvedUrl,
+        faceHash: result.faceHash,
+        capturedAt: result.capturedAt,
+        verificationType: 'job_arrival',
+      );
+    } catch (e) {
+      debugPrint('[ACTIVE_JOB] Arrival selfie DB sync fallback (offline): $e');
+      try {
+        await SupabaseConfig.client.from('worker_face_verifications').insert({
+          'worker_id': uid,
+          'job_id': widget.jobId,
+          'verification_type': 'job_arrival',
+          'face_photo_url': resolvedUrl,
+          'face_hash': result.faceHash,
+          'live_verified': true,
+          'captured_at': result.capturedAt.toIso8601String(),
+        });
+      } catch (innerErr) {
+        debugPrint('[ACTIVE_JOB] Direct worker_face_verifications insert note: $innerErr');
+      }
+    }
+
     if (mounted) {
       setState(() {
         _arrivalSelfieUrl = resolvedUrl;

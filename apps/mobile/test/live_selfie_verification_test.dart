@@ -9,13 +9,14 @@ import 'package:jugaad_mvp/features/worker/widgets/doorstep_bypass_modal.dart';
 
 void main() {
   group('Live Selfie Verification Tests', () {
-    test('LiveSelfieResult captures bytes, name, and UTC timestamp', () {
+    test('LiveSelfieResult captures bytes, name, faceHash, and UTC timestamp', () {
       final bytes = Uint8List.fromList([1, 2, 3, 4]);
       final result = LiveSelfieResult(bytes: bytes, name: 'selfie.jpg');
 
       expect(result.bytes, bytes);
       expect(result.name, 'selfie.jpg');
       expect(result.capturedAt.isUtc, isTrue);
+      expect(result.faceHash.length, 64);
     });
 
     test('WorkerRegistrationNotifier tracks live selfie verification state', () {

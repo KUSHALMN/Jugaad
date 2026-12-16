@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:jugaad_mvp/core/network/environment_config.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/widgets/jugaad_step_header.dart';
+import 'package:jugaad_mvp/core/services/api_service.dart';
 import 'package:jugaad_mvp/core/services/auth_service.dart';
 import 'worker_registration_state.dart';
 import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
@@ -121,6 +123,9 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
       // Upload Aadhaar Card Photo to worker-verification bucket
       final aadhaarPath = '$uid/aadhaar_$timestamp.jpg';
       final aadhaarPhotoUrl = await _uploadToSupabase('worker-verification', aadhaarPath, state.aadhaarPhotoBytes!);
+      final faceHash = sha256.convert(state.profilePhotoBytes!).toString();
+      final capturedAt = state.liveSelfieCapturedAt ?? DateTime.now().toUtc();
+      final capturedAtIso = capturedAt.toIso8601String();
 
       // Insert or update record in workers table
       await SupabaseConfig.client.from('workers').upsert({
@@ -138,7 +143,8 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
             'name': 'profile_photo',
             'url': profilePhotoUrl,
             'live_verified': state.isLiveSelfieVerified,
-            'captured_at': (state.liveSelfieCapturedAt ?? DateTime.now().toUtc()).toIso8601String(),
+            'face_hash': faceHash,
+            'captured_at': capturedAtIso,
             'uploaded_at': DateTime.now().toUtc().toIso8601String(),
             'status': 'pending_review'
           },
@@ -150,6 +156,32 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
           }
         ],
       }, onConflict: 'id');
+
+      // Persist live face verification record linked to worker ID + Aadhaar ID
+      try {
+        await ApiService().saveWorkerFaceVerification(
+          facePhotoUrl: profilePhotoUrl,
+          aadhaarDocumentUrl: aadhaarPhotoUrl,
+          faceHash: faceHash,
+          capturedAt: capturedAt,
+          verificationType: 'registration',
+        );
+      } catch (e) {
+        debugPrint('[REGISTRATION] Backend face verification sync fallback: $e');
+        try {
+          await SupabaseConfig.client.from('worker_face_verifications').insert({
+            'worker_id': uid,
+            'verification_type': 'registration',
+            'face_photo_url': profilePhotoUrl,
+            'aadhaar_document_url': aadhaarPhotoUrl,
+            'face_hash': faceHash,
+            'live_verified': state.isLiveSelfieVerified,
+            'captured_at': capturedAtIso,
+          });
+        } catch (innerErr) {
+          debugPrint('[REGISTRATION] Direct worker_face_verifications insert note: $innerErr');
+        }
+      }
 
       if (!mounted) return;
 

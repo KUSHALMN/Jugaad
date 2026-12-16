@@ -45,6 +45,46 @@ class ApiService {
     await client.post('/v1/jobs/$jobId/ack');
   }
 
+  /// Persists live worker face verification data (photo URL, hash, timestamp, and Aadhaar ID linkage)
+  /// to the backend database (`worker_face_verifications` + `workers`).
+  Future<Map<String, dynamic>> saveWorkerFaceVerification({
+    required String facePhotoUrl,
+    String? aadhaarDocumentUrl,
+    required String faceHash,
+    required DateTime capturedAt,
+    String verificationType = 'registration',
+    String? jobId,
+  }) async {
+    final response = await client.post('/v1/workers/me/face-verification', data: {
+      'face_photo_url': facePhotoUrl,
+      if (aadhaarDocumentUrl != null) 'aadhaar_document_url': aadhaarDocumentUrl,
+      'face_hash': faceHash,
+      'captured_at': capturedAt.toUtc().toIso8601String(),
+      'live_verified': true,
+      'verification_type': verificationType,
+      if (jobId != null) 'job_id': jobId,
+    });
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  /// Persists house-job doorstep arrival live selfie verification data to the backend database
+  /// (`worker_face_verifications` + `jobs`).
+  Future<Map<String, dynamic>> saveJobArrivalSelfie({
+    required String jobId,
+    required String facePhotoUrl,
+    required String faceHash,
+    required DateTime capturedAt,
+    String verificationType = 'job_arrival',
+  }) async {
+    final response = await client.post('/v1/jobs/$jobId/arrival-selfie', data: {
+      'face_photo_url': facePhotoUrl,
+      'face_hash': faceHash,
+      'captured_at': capturedAt.toUtc().toIso8601String(),
+      'verification_type': verificationType,
+    });
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
   Future<void> completeJob(String jobId, {String confirmer = 'user'}) async {
     await client.post('/v1/jobs/$jobId/complete', data: {
       'confirmer': confirmer,
