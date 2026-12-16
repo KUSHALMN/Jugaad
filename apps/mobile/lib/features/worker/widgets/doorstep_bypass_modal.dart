@@ -1,6 +1,10 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:jugaad_mvp/core/config/supabase_config.dart';
+import 'package:jugaad_mvp/core/services/api_service.dart';
+import 'package:jugaad_mvp/core/services/auth_service.dart';
 import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 import 'package:jugaad_mvp/core/widgets/live_selfie_camera_modal.dart';
 
@@ -42,8 +46,56 @@ class DoorstepBypassModal extends StatefulWidget {
 class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
   String _selectedReason = 'Customer phone battery died';
   LiveSelfieResult? _capturedSelfie;
+  bool _isSubmitting = false;
 
   bool get _selfieTaken => _capturedSelfie != null;
+
+  Future<void> _confirmAndPersistBypass() async {
+    final selfie = _capturedSelfie;
+    if (selfie == null || _isSubmitting) return;
+
+    setState(() => _isSubmitting = true);
+    AppHaptics.heavySuccess();
+
+    final uid = AuthService().currentUser?.uid ?? 'worker';
+    final ts = selfie.capturedAt.millisecondsSinceEpoch;
+    final path = '$uid/job_${widget.jobId}_bypass_$ts.jpg';
+    String resolvedUrl = 'local://bypass_selfie_$ts.jpg';
+
+    try {
+      await SupabaseConfig.client.storage.from('worker-photos').uploadBinary(
+            path,
+            selfie.bytes,
+            fileOptions: const FileOptions(
+              contentType: 'image/jpeg',
+              upsert: true,
+            ),
+          );
+      resolvedUrl = SupabaseConfig.client.storage.from('worker-photos').getPublicUrl(path);
+    } catch (e) {
+      debugPrint('[BYPASS_MODAL] Selfie storage upload fallback: $e');
+    }
+
+    try {
+      await ApiService().saveJobArrivalSelfie(
+        jobId: widget.jobId,
+        facePhotoUrl: resolvedUrl,
+        faceHash: selfie.faceHash,
+        capturedAt: selfie.capturedAt,
+        verificationType: 'doorstep_bypass',
+      );
+    } catch (e) {
+      debugPrint('[BYPASS_MODAL] DB face verification sync fallback: $e');
+    }
+
+    widget.onConfirmBypass(
+      _selectedReason,
+      'live_selfie:$resolvedUrl#${selfie.faceHash.substring(0, 8)}',
+    );
+    if (mounted) {
+      Navigator.pop(context);
+    }
+  }
 
   Future<void> _captureBypassSelfie() async {
     AppHaptics.mediumSnap();
@@ -216,27 +268,23 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
                 Expanded(
                   flex: 2,
                   child: ElevatedButton(
-                    onPressed: _selfieTaken
-                        ? () {
-                            AppHaptics.heavySuccess();
-                            final selfie = _capturedSelfie!;
-                            widget.onConfirmBypass(
-                              _selectedReason,
-                              'live_selfie:${selfie.name}@${selfie.capturedAt.toIso8601String()}',
-                            );
-                            Navigator.pop(context);
-                          }
-                        : null,
+                    onPressed: (_selfieTaken && !_isSubmitting) ? _confirmAndPersistBypass : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFDC2626),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: Text(
-                      'Confirm Bypass',
-                      style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
-                    ),
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : Text(
+                            'Confirm Bypass',
+                            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+                          ),
                   ),
                 ),
               ],
