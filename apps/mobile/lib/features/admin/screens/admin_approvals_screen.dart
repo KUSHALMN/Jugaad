@@ -398,6 +398,14 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
         final category = w['work_category'] ?? 'General';
         final area = w['area'] ?? 'Mysuru';
         final docUrl = w['id_document_url'] as String?;
+        final faceUrl = w['face_photo_url'] as String?;
+        final avatarUrl = (faceUrl != null && faceUrl.isNotEmpty) ? faceUrl : docUrl;
+        final faceHash = w['face_hash'] as String?;
+        final bool isFaceVerified = (w['face_verified'] == true) ||
+            ((w['documents'] is List) &&
+                (w['documents'] as List).any(
+                  (d) => d is Map && d['name'] == 'profile_photo' && d['live_verified'] == true,
+                ));
         final status = w['status'] ?? 'pending_approval';
 
         return Card(
@@ -415,10 +423,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
                     CircleAvatar(
                       radius: 28,
                       backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                      backgroundImage: (docUrl != null && docUrl.isNotEmpty) 
-                          ? CachedNetworkImageProvider(docUrl) 
+                      backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty) 
+                          ? CachedNetworkImageProvider(avatarUrl) 
                           : null,
-                      child: (docUrl == null || docUrl.isEmpty)
+                      child: (avatarUrl == null || avatarUrl.isEmpty)
                           ? Text(
                               name.isNotEmpty ? name[0].toUpperCase() : 'W',
                               style: GoogleFonts.plusJakartaSans(
@@ -459,6 +467,34 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
                             'Phone: $phone',
                             style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.grey),
                           ),
+                          if (isFaceVerified) ...[
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFECFDF5),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFFA7F3D0)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.face_retouching_natural_rounded, color: Color(0xFF059669), size: 13),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    faceHash != null && faceHash.length >= 8
+                                        ? 'Live Face ID • ${faceHash.substring(0, 8)}'
+                                        : 'Live Face ID Verified',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF065F46),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
