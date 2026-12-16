@@ -1,6 +1,8 @@
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
+import 'package:jugaad_mvp/core/widgets/live_selfie_camera_modal.dart';
 
 /// Modal dialog enforcing physical proximity & selfie proof when a worker
 /// requests emergency PIN bypass at the customer doorstep.
@@ -39,7 +41,23 @@ class DoorstepBypassModal extends StatefulWidget {
 
 class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
   String _selectedReason = 'Customer phone battery died';
-  bool _selfieTaken = false;
+  LiveSelfieResult? _capturedSelfie;
+
+  bool get _selfieTaken => _capturedSelfie != null;
+
+  Future<void> _captureBypassSelfie() async {
+    AppHaptics.mediumSnap();
+    final result = await LiveSelfieCameraModal.show(
+      context,
+      preferredLensDirection: CameraLensDirection.front,
+      title: 'Doorstep Bypass Selfie',
+      subtitle: 'Capture a live selfie at the customer doorstep',
+    );
+    if (result != null && mounted) {
+      AppHaptics.heavySuccess();
+      setState(() => _capturedSelfie = result);
+    }
+  }
 
   final List<String> _reasons = [
     'Customer phone battery died',
@@ -142,10 +160,7 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
             const SizedBox(height: 14),
             // Mandatory selfie proof button
             InkWell(
-              onTap: () {
-                AppHaptics.mediumSnap();
-                setState(() => _selfieTaken = true);
-              },
+              onTap: _captureBypassSelfie,
               borderRadius: BorderRadius.circular(14),
               child: Container(
                 padding: const EdgeInsets.all(12),
@@ -156,14 +171,24 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      _selfieTaken ? Icons.photo_camera_front_rounded : Icons.camera_alt_outlined,
-                      color: _selfieTaken ? const Color(0xFF059669) : const Color(0xFF64748B),
-                    ),
+                    if (_capturedSelfie != null)
+                      ClipOval(
+                        child: Image.memory(
+                          _capturedSelfie!.bytes,
+                          width: 32,
+                          height: 32,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    else
+                      const Icon(
+                        Icons.camera_alt_outlined,
+                        color: Color(0xFF64748B),
+                      ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        _selfieTaken ? 'Doorstep Selfie Captured ✓' : 'Capture Doorstep Selfie (Required)',
+                        _selfieTaken ? 'Doorstep Live Selfie Verified ✓ (Tap to retake)' : 'Take Live Doorstep Selfie (Required)',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -194,7 +219,11 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
                     onPressed: _selfieTaken
                         ? () {
                             AppHaptics.heavySuccess();
-                            widget.onConfirmBypass(_selectedReason, 'selfie_captured_verified');
+                            final selfie = _capturedSelfie!;
+                            widget.onConfirmBypass(
+                              _selectedReason,
+                              'live_selfie:${selfie.name}@${selfie.capturedAt.toIso8601String()}',
+                            );
                             Navigator.pop(context);
                           }
                         : null,
