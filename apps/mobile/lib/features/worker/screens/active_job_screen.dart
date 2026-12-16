@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
+import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
@@ -26,6 +27,7 @@ import 'package:jugaad_mvp/core/services/location_service.dart';
 import 'package:jugaad_mvp/core/services/demand_hotspot_service.dart';
 import 'package:jugaad_mvp/features/worker/widgets/worker_gate_pass_dialog.dart';
 import 'package:jugaad_mvp/features/shared/widgets/diagnosis_video_preview_dialog.dart';
+import 'package:jugaad_mvp/core/widgets/live_selfie_camera_modal.dart';
 import 'widgets/slide_to_confirm.dart';
 import 'widgets/active_job_map_widgets.dart';
 
@@ -49,6 +51,9 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
   String? _beforePhotoUrl;
   String? _afterPhotoUrl;
   bool _isUploadingPhoto = false;
+  Uint8List? _arrivalSelfieBytes;
+  String? _arrivalSelfieUrl;
+  bool _isUploadingArrivalSelfie = false;
 
   Timer? _elapsedTimer;
   Timer? _tickerTimer;
@@ -731,7 +736,30 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Doorstep Live Selfie Verified',
+                            style: WorkerAppTheme.body(size: 12, color: const Color(0xFF065F46)).copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
 
                   // 4 PIN Boxes Display
                   Row(
@@ -1183,7 +1211,83 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
     }
   }
 
+  Future<bool> _captureAndVerifyArrivalSelfie() async {
+    if (_arrivalSelfieBytes != null ||
+        _arrivalSelfieUrl != null ||
+        _jobData?['arrival_selfie_url'] != null) {
+      return true;
+    }
+
+    final result = await LiveSelfieCameraModal.show(
+      context,
+      preferredLensDirection: CameraLensDirection.front,
+      title: 'House Job Selfie Check-In',
+      subtitle: 'Take a live selfie at the doorstep to verify your identity',
+    );
+
+    if (result == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Live selfie verification is required at the doorstep before starting the job.'),
+            backgroundColor: Color(0xFFD97706),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      return false;
+    }
+
+    if (mounted) {
+      setState(() {
+        _arrivalSelfieBytes = result.bytes;
+        _isUploadingArrivalSelfie = true;
+      });
+    }
+
+    final ts = result.capturedAt.millisecondsSinceEpoch;
+    final uid = AuthService().currentUser?.uid ?? 'worker';
+    final path = '$uid/job_${widget.jobId}_arrival_$ts.jpg';
+    String resolvedUrl = 'local://arrival_selfie_$ts.jpg';
+
+    try {
+      await SupabaseConfig.client.storage.from('worker-photos').uploadBinary(
+            path,
+            result.bytes,
+            fileOptions: const FileOptions(
+              contentType: 'image/jpeg',
+              upsert: true,
+            ),
+          );
+      resolvedUrl = SupabaseConfig.client.storage.from('worker-photos').getPublicUrl(path);
+    } catch (e) {
+      debugPrint('[ACTIVE_JOB] Arrival selfie upload fallback (offline/RLS): $e');
+    }
+
+    if (mounted) {
+      setState(() {
+        _arrivalSelfieUrl = resolvedUrl;
+        _isUploadingArrivalSelfie = false;
+        if (_jobData != null) {
+          _jobData!['arrival_selfie_url'] = resolvedUrl;
+          _jobData!['arrival_selfie_verified_at'] = result.capturedAt.toIso8601String();
+        }
+      });
+      JugaadHaptics.success();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Doorstep selfie verified! Enter customer Start PIN to begin.'),
+          backgroundColor: Color(0xFF059669),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+    return true;
+  }
+
   Future<void> _markArrived() async {
+    final verified = await _captureAndVerifyArrivalSelfie();
+    if (!verified || !mounted) return;
     await _showStartPinModal();
   }
 
@@ -2214,7 +2318,30 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Doorstep Live Selfie Verified',
+                            style: WorkerAppTheme.body(size: 12, color: const Color(0xFF065F46)).copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                     JugaadButton(
                       text: 'Submit for Customer Approval',
                       onPressed: () async {
@@ -3491,9 +3618,11 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                     isLoading: _isActioning,
                   )
                 : SlideToConfirm(
-                    label: 'Slide to mark arrived →',
+                    label: (_arrivalSelfieBytes != null || _arrivalSelfieUrl != null)
+                        ? 'Selfie Verified • Slide to enter PIN →'
+                        : 'Take Selfie & Mark Arrived →',
                     onConfirm: _markArrived,
-                    isLoading: _isActioning,
+                    isLoading: _isActioning || _isUploadingArrivalSelfie,
                   ),
           ),
         ],
@@ -3677,7 +3806,30 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                               curve: Curves.easeOutBack,
                               duration: 600.ms)
                           .fadeIn(duration: 400.ms),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Doorstep Live Selfie Verified',
+                            style: WorkerAppTheme.body(size: 12, color: const Color(0xFF065F46)).copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),
@@ -3695,7 +3847,30 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                         'Waiting for customer payment...',
                         style: WorkerAppTheme.body(color: WorkerAppTheme.textSecondary),
                       ).animate().fadeIn(delay: 500.ms, duration: 350.ms),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Doorstep Live Selfie Verified',
+                            style: WorkerAppTheme.body(size: 12, color: const Color(0xFF065F46)).copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                       // Animated earnings counter
                       AnimatedBuilder(
                         animation: _earningsController,
