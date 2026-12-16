@@ -23,10 +23,17 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
     final result = await LiveSelfieCameraModal.show(
       context,
       preferredLensDirection: CameraLensDirection.front,
+      title: 'Worker Registration Selfie',
+      subtitle: 'Look straight into the front camera',
     );
 
     if (result != null) {
-      ref.read(workerRegistrationProvider.notifier).setProfilePhoto(result.bytes, result.name);
+      ref.read(workerRegistrationProvider.notifier).setProfilePhoto(
+            result.bytes,
+            result.name,
+            isLiveVerified: true,
+            capturedAt: result.capturedAt,
+          );
     }
   }
 
@@ -124,29 +131,30 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                     }
                   },
                 ),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(12),
+                if (!isProfile)
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.photo_library_rounded, color: Color(0xFF475569), size: 24),
                     ),
-                    child: const Icon(Icons.photo_library_rounded, color: Color(0xFF475569), size: 24),
+                    title: const Text(
+                      'Choose from Gallery',
+                      style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                    ),
+                    subtitle: const Text(
+                      'Select existing photo from files',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                    ),
+                    onTap: () {
+                      AppHaptics.lightTick();
+                      context.pop();
+                      _pickImage(isProfile, ImageSource.gallery);
+                    },
                   ),
-                  title: const Text(
-                    'Choose from Gallery',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                  ),
-                  subtitle: const Text(
-                    'Select existing photo from files',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                  ),
-                  onTap: () {
-                    AppHaptics.lightTick();
-                    context.pop();
-                    _pickImage(isProfile, ImageSource.gallery);
-                  },
-                ),
                 const SizedBox(height: 8),
               ],
             ),
@@ -159,7 +167,9 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(workerRegistrationProvider);
-    final isNextEnabled = state.profilePhotoBytes != null && state.aadhaarPhotoBytes != null;
+    final isNextEnabled = state.profilePhotoBytes != null &&
+        state.isLiveSelfieVerified &&
+        state.aadhaarPhotoBytes != null;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -231,7 +241,7 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                         '1. Live Verification Selfie',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                       ),
-                      if (state.profilePhotoBytes != null)
+                      if (state.profilePhotoBytes != null && state.isLiveSelfieVerified)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
@@ -242,9 +252,9 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 14),
+                              Icon(Icons.verified_user_rounded, color: Color(0xFF16A34A), size: 14),
                               SizedBox(width: 4),
-                              Text('Captured', style: TextStyle(color: Color(0xFF15803D), fontSize: 11, fontWeight: FontWeight.w700)),
+                              Text('Live Verified', style: TextStyle(color: Color(0xFF15803D), fontSize: 11, fontWeight: FontWeight.w700)),
                             ],
                           ),
                         ),
@@ -341,50 +351,26 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
 
                         const SizedBox(height: 18),
 
-                        // Action Buttons: Take Selfie vs Gallery
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  AppHaptics.mediumSnap();
-                                  _takeLiveSelfie();
-                                },
-                                icon: const Icon(Icons.camera_front_rounded, size: 18, color: Colors.white),
-                                label: Text(
-                                  state.profilePhotoBytes == null ? 'Take Live Selfie' : 'Retake Selfie',
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Colors.white),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF16A34A),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                  elevation: 0,
-                                ),
-                              ),
+                        // Action Button: Live Camera Selfie Only (Anti-spoof)
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              AppHaptics.mediumSnap();
+                              _takeLiveSelfie();
+                            },
+                            icon: const Icon(Icons.camera_front_rounded, size: 18, color: Colors.white),
+                            label: Text(
+                              state.profilePhotoBytes == null ? 'Take Live Selfie' : 'Retake Live Selfie',
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Colors.white),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 2,
-                              child: OutlinedButton.icon(
-                                onPressed: () {
-                                  AppHaptics.lightTick();
-                                  _pickImage(true, ImageSource.gallery);
-                                },
-                                icon: const Icon(Icons.photo_library_outlined, size: 16, color: Color(0xFF475569)),
-                                label: const Text(
-                                  'Gallery',
-                                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: Color(0xFF334155)),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: Color(0xFFCBD5E1)),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                ),
-                              ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF16A34A),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              elevation: 0,
                             ),
-                          ],
+                          ),
                         ),
 
                         const SizedBox(height: 12),

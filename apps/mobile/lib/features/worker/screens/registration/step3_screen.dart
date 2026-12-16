@@ -137,6 +137,8 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
           {
             'name': 'profile_photo',
             'url': profilePhotoUrl,
+            'live_verified': state.isLiveSelfieVerified,
+            'captured_at': (state.liveSelfieCapturedAt ?? DateTime.now().toUtc()).toIso8601String(),
             'uploaded_at': DateTime.now().toUtc().toIso8601String(),
             'status': 'pending_review'
           },
@@ -272,9 +274,30 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
                             ),
                             const Divider(height: 24, color: AppColors.kBorder, thickness: 0.5),
 
-                            const Text(
-                              'Profile Photo Preview',
-                              style: TextStyle(fontSize: 12, color: AppColors.kTextSecond, fontWeight: FontWeight.bold),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Live Verification Selfie',
+                                  style: TextStyle(fontSize: 12, color: AppColors.kTextSecond, fontWeight: FontWeight.bold),
+                                ),
+                                if (state.isLiveSelfieVerified)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFDCFCE7),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.verified_user_rounded, color: Color(0xFF16A34A), size: 13),
+                                        SizedBox(width: 4),
+                                        Text('Live Verified', style: TextStyle(color: Color(0xFF15803D), fontSize: 11, fontWeight: FontWeight.w700)),
+                                      ],
+                                    ),
+                                  ),
+                              ],
                             ),
                             const SizedBox(height: 8),
                             if (state.profilePhotoBytes != null)

@@ -8,6 +8,8 @@ class WorkerRegistrationData {
   
   final Uint8List? profilePhotoBytes;
   final String? profilePhotoName;
+  final bool isLiveSelfieVerified;
+  final DateTime? liveSelfieCapturedAt;
   
   final Uint8List? aadhaarPhotoBytes;
   final String? aadhaarPhotoName;
@@ -21,6 +23,8 @@ class WorkerRegistrationData {
     this.workCategory = '',
     this.profilePhotoBytes,
     this.profilePhotoName,
+    this.isLiveSelfieVerified = false,
+    this.liveSelfieCapturedAt,
     this.aadhaarPhotoBytes,
     this.aadhaarPhotoName,
     this.profilePhotoUrl,
@@ -33,6 +37,8 @@ class WorkerRegistrationData {
     String? workCategory,
     Uint8List? profilePhotoBytes,
     String? profilePhotoName,
+    bool? isLiveSelfieVerified,
+    DateTime? liveSelfieCapturedAt,
     Uint8List? aadhaarPhotoBytes,
     String? aadhaarPhotoName,
     String? profilePhotoUrl,
@@ -46,6 +52,8 @@ class WorkerRegistrationData {
       workCategory: workCategory ?? this.workCategory,
       profilePhotoBytes: clearProfile ? null : (profilePhotoBytes ?? this.profilePhotoBytes),
       profilePhotoName: clearProfile ? null : (profilePhotoName ?? this.profilePhotoName),
+      isLiveSelfieVerified: clearProfile ? false : (isLiveSelfieVerified ?? this.isLiveSelfieVerified),
+      liveSelfieCapturedAt: clearProfile ? null : (liveSelfieCapturedAt ?? this.liveSelfieCapturedAt),
       aadhaarPhotoBytes: clearAadhaar ? null : (aadhaarPhotoBytes ?? this.aadhaarPhotoBytes),
       aadhaarPhotoName: clearAadhaar ? null : (aadhaarPhotoName ?? this.aadhaarPhotoName),
       profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
@@ -63,9 +71,19 @@ class WorkerRegistrationNotifier extends Notifier<WorkerRegistrationData> {
     print('[REGISTRATION] Step 1: name=$name, phone=$phone, category=$category');
   }
 
-  void setProfilePhoto(Uint8List bytes, String name) {
-    state = state.copyWith(profilePhotoBytes: bytes, profilePhotoName: name);
-    print('[REGISTRATION] Profile photo set: $name (${bytes.length} bytes)');
+  void setProfilePhoto(
+    Uint8List bytes,
+    String name, {
+    bool isLiveVerified = false,
+    DateTime? capturedAt,
+  }) {
+    state = state.copyWith(
+      profilePhotoBytes: bytes,
+      profilePhotoName: name,
+      isLiveSelfieVerified: isLiveVerified,
+      liveSelfieCapturedAt: capturedAt,
+    );
+    print('[REGISTRATION] Profile photo set: $name (${bytes.length} bytes, live=$isLiveVerified)');
   }
 
   void setAadhaarPhoto(Uint8List bytes, String name) {
