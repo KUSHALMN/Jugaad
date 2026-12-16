@@ -358,6 +358,36 @@ def save_worker_face_verification(
         "captured_at": captured_at,
     }
 
+
+@router.get("/me/face-verifications")
+def get_worker_face_verifications(
+    limit: int = 20,
+    uid: str = Depends(verify_firebase_token),
+):
+    user_result = (
+        supabase.table("users")
+        .select("id")
+        .or_(f"firebase_uid.eq.{uid},id.eq.{uid}")
+        .maybe_single()
+        .execute()
+    )
+    worker_id = user_result.data["id"] if (user_result and user_result.data) else uid
+    safe_limit = max(1, min(limit, 100))
+
+    try:
+        res = (
+            supabase.table("worker_face_verifications")
+            .select("*")
+            .eq("worker_id", worker_id)
+            .order("captured_at", desc=True)
+            .limit(safe_limit)
+            .execute()
+        )
+        return {"status": "success", "worker_id": worker_id, "verifications": res.data or []}
+    except Exception as e:
+        logger.warning(f"worker_face_verifications fetch failed: {e}")
+        return {"status": "success", "worker_id": worker_id, "verifications": []}
+
 @router.post("/{worker_id}/heartbeat")
 def worker_heartbeat(worker_id: str, payload: dict, uid: str = Depends(verify_firebase_token)):
     user_result = supabase.table("users").select("id, firebase_uid").or_(f"id.eq.{uid},firebase_uid.eq.{uid}").maybe_single().execute()
