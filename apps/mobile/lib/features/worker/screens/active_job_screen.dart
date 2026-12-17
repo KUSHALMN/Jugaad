@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
+import 'dart:convert';
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -1264,6 +1265,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
       debugPrint('[ACTIVE_JOB] Arrival selfie upload fallback (offline/RLS): $e');
     }
 
+    bool dbSynced = false;
     try {
       await ApiService().saveJobArrivalSelfie(
         jobId: widget.jobId,
@@ -1272,6 +1274,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         capturedAt: result.capturedAt,
         verificationType: 'job_arrival',
       );
+      dbSynced = !resolvedUrl.startsWith('local://');
     } catch (e) {
       debugPrint('[ACTIVE_JOB] Arrival selfie DB sync fallback (offline): $e');
       try {
@@ -1284,9 +1287,25 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
           'live_verified': true,
           'captured_at': result.capturedAt.toIso8601String(),
         });
+        dbSynced = !resolvedUrl.startsWith('local://');
       } catch (innerErr) {
         debugPrint('[ACTIVE_JOB] Direct worker_face_verifications insert note: $innerErr');
       }
+    }
+
+    if (!dbSynced) {
+      await OfflineQueueService().enqueue(
+        jobId: widget.jobId,
+        actionType: 'arrival_selfie',
+        payload: {
+          'face_photo_url': resolvedUrl,
+          'storage_path': path,
+          if (resolvedUrl.startsWith('local://')) 'bytes_b64': base64Encode(result.bytes),
+          'face_hash': result.faceHash,
+          'captured_at': result.capturedAt.toIso8601String(),
+          'verification_type': 'job_arrival',
+        },
+      );
     }
 
     if (mounted) {
