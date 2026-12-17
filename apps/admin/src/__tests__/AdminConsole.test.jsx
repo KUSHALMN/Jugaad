@@ -5,6 +5,7 @@ import { LayoutDashboard, CheckSquare, ShieldAlert } from 'lucide-react';
 import MobileNavDrawer from '../components/MobileNavDrawer';
 import DisputesManager from '../components/DisputesManager';
 import EnhancedKycAudit from '../components/EnhancedKycAudit';
+import { getProfilePhoto } from '../utils/workerUtils';
 
 vi.mock('../supabaseClient', () => ({
   supabase: {
@@ -56,5 +57,33 @@ describe('Jugaad Admin Console Components', () => {
     render(<EnhancedKycAudit workers={[]} />);
     expect(screen.getByText(/90%\+ Match/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Basavaraj S\. Patil/i).length).toBeGreaterThan(0);
+  });
+
+  it('getProfilePhoto prioritizes face_photo_url and EnhancedKycAudit shows Live Face ID badge', async () => {
+    expect(
+      getProfilePhoto({
+        face_photo_url: 'https://cdn.example/live-face.jpg',
+        avatar_url: 'https://cdn.example/old-avatar.jpg',
+      })
+    ).toBe('https://cdn.example/live-face.jpg');
+
+    render(
+      <EnhancedKycAudit
+        pendingWorkers={[
+          {
+            id: 'w-face-1',
+            name: 'Kiran Kumar',
+            status: 'pending',
+            approval_status: 'pending',
+            work_category: 'Plumber',
+            face_photo_url: 'https://cdn.example/live-face.jpg',
+            face_verified: true,
+            face_hash: 'abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890',
+          },
+        ]}
+      />
+    );
+
+    expect(await screen.findByText(/Live Face ID • abcdef12/i)).toBeInTheDocument();
   });
 });
