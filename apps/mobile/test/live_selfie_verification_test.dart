@@ -2,7 +2,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:jugaad_mvp/core/utils/face_frame_validator.dart';
 import 'package:jugaad_mvp/core/widgets/live_selfie_camera_modal.dart';
+import 'package:jugaad_mvp/features/user/widgets/doorstep_selfie_verified_badge.dart';
 import 'package:jugaad_mvp/features/worker/screens/registration/step2_screen.dart';
 import 'package:jugaad_mvp/features/worker/screens/registration/worker_registration_state.dart';
 import 'package:jugaad_mvp/features/worker/widgets/doorstep_bypass_modal.dart';
@@ -86,6 +89,44 @@ void main() {
         find.widgetWithText(ElevatedButton, 'Confirm Bypass'),
       );
       expect(confirmButton.onPressed, isNull);
+    });
+
+    test('FaceFrameValidator rejects pitch-dark frames and accepts textured frames', () {
+      // 1. Pitch-black 160x160 frame
+      final darkImg = img.Image(width: 160, height: 160);
+      img.fill(darkImg, color: img.ColorRgb8(4, 4, 4));
+      final darkBytes = Uint8List.fromList(img.encodeJpg(darkImg, quality: 90));
+      final darkRes = FaceFrameValidator.validate(darkBytes);
+      expect(darkRes.isValid, isFalse);
+
+      // 2. Textured mid-tone 160x160 frame (simulating well-lit face features)
+      final litImg = img.Image(width: 160, height: 160);
+      for (int y = 0; y < 160; y++) {
+        for (int x = 0; x < 160; x++) {
+          final v = ((x + y) % 2 == 0) ? 90 : 185;
+          litImg.setPixelRgb(x, y, v, v - 15, v - 30);
+        }
+      }
+      final litBytes = Uint8List.fromList(img.encodeJpg(litImg, quality: 95));
+      final litRes = FaceFrameValidator.validate(litBytes);
+      expect(litRes.isValid, isTrue);
+      expect(litRes.centerContrast, greaterThanOrEqualTo(10.0));
+    });
+
+    testWidgets('DoorstepSelfieVerifiedBadge displays customer trust banner', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: DoorstepSelfieVerifiedBadge(
+              verifiedAtIso: '2026-12-17T10:30:00Z',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Technician Identity Verified at Doorstep'), findsOneWidget);
+      expect(find.textContaining('Safe to share PIN'), findsOneWidget);
     });
   });
 }

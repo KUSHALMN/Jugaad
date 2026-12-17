@@ -1547,11 +1547,6 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
               ),
             ],
           ),
-          if (hasDoorstepSelfie)
-            DoorstepSelfieVerifiedBadge(
-              selfieUrl: arrivalSelfieUrl,
-              verifiedAtIso: arrivalSelfieAt,
-            ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -1596,11 +1591,6 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
               ),
             ],
           ),
-          if (hasDoorstepSelfie)
-            DoorstepSelfieVerifiedBadge(
-              selfieUrl: arrivalSelfieUrl,
-              verifiedAtIso: arrivalSelfieAt,
-            ),
           const SizedBox(height: 12),
           // Audio Voice Briefing Pill for vernacular customer reassurance
           VoiceBriefingPill(

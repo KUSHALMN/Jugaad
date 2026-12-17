@@ -154,8 +154,22 @@ def test_save_job_arrival_selfie_enforces_worker_ownership(monkeypatch):
         )
         assert ok_resp.status_code == 200
         assert ok_resp.json()["job_id"] == "job-101"
+        assert ok_resp.json()["verification_match_status"] in (
+            "verified_against_registered_profile",
+            "live_checkin_only",
+        )
         assert any(t == "worker_face_verifications" for t, _ in fake_db.storage["inserts"])
         assert any(t == "jobs" for t, _ in fake_db.storage["updates"])
+
+        # Invalid SHA-256 face_hash must return 400
+        bad_hash_resp = client.post(
+            "/v1/jobs/job-101/arrival-selfie",
+            json={
+                "face_photo_url": "https://cdn.example/arrival.jpg",
+                "face_hash": "not-a-valid-sha256",
+            },
+        )
+        assert bad_hash_resp.status_code == 400
 
         # Different worker must get 403
         main.app.dependency_overrides[verify_firebase_token] = lambda: "other-worker"

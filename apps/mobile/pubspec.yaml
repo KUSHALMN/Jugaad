@@ -74,6 +74,7 @@ dependencies:
   slide_action: ^0.0.2
   speech_to_text: ^7.4.0
   camera: ^0.12.1
+  image: ^4.8.0
   video_player: ^2.14.1
   battery_plus: ^7.1.2
 
