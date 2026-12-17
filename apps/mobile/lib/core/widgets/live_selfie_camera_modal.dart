@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../theme/app_colors.dart';
+import '../utils/face_frame_validator.dart';
 import '../utils/haptic_feedback_utils.dart';
 
 class LiveSelfieResult {
@@ -181,6 +182,20 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
     try {
       final XFile file = await controller.takePicture();
       final bytes = await file.readAsBytes();
+      final validation = FaceFrameValidator.validate(bytes);
+      if (!validation.isValid) {
+        AppHaptics.lightTick();
+        if (mounted) {
+          setState(() => _isCapturing = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(validation.errorMessage ?? 'Please center your face and retake.'),
+              backgroundColor: AppColors.danger,
+            ),
+          );
+        }
+        return;
+      }
       AppHaptics.mediumSnap();
       if (mounted) {
         setState(() {
