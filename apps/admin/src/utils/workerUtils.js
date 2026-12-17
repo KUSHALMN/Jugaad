@@ -147,6 +147,7 @@ export function getAadhaarUrl(worker) {
  */
 export function getProfilePhoto(worker) {
   if (!worker) return null;
+  if (worker.face_photo_url) return worker.face_photo_url;
   if (worker.avatar_url) return worker.avatar_url;
   if (worker.profile_photo) return worker.profile_photo;
   if (worker.photo_url) return worker.photo_url;

@@ -277,10 +277,15 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
         const trade = parseWorkerCategory(pw);
         const aadhaar = getAadhaarUrl(pw) || pw.id_document_url || null;
         const selfie =
+          pw.face_photo_url ||
           getProfilePhoto(pw) ||
           pw.avatar_url ||
           pw.avatarUrl ||
           null;
+        const docs = Array.isArray(pw.documents) ? pw.documents : [];
+        const profileDoc = docs.find((d) => d && d.name === 'profile_photo');
+        const faceVerified = Boolean(pw.face_verified || profileDoc?.live_verified);
+        const faceHash = pw.face_hash || profileDoc?.face_hash || null;
 
         return {
           id: pw.id,
@@ -298,6 +303,8 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
           aadhaarNumber: pw.aadhaar_number || 'XXXX-XXXX-' + (1000 + ((i * 73) % 9000)),
           aadhaarImageUrl: aadhaar,
           selfieUrl: selfie,
+          faceVerified,
+          faceHash,
           submittedAt: pw.created_at ? new Date(pw.created_at).toLocaleTimeString() : 'Today',
           heuristics: {
             nameMatchScore: 95,
@@ -615,6 +622,12 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
                       className="w-24 h-24 text-2xl border-4 border-white shadow-md mb-2.5"
                     />
                     <span className="text-xs font-bold text-zinc-900">Live Onboarding Selfie</span>
+                    {selectedApp.faceVerified && (
+                      <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                        <ShieldCheck className="w-3 h-3" />
+                        Live Face ID{selectedApp.faceHash ? ` • ${selectedApp.faceHash.slice(0, 8)}` : ''}
+                      </span>
+                    )}
                     <span className="text-[11px] text-zinc-500 mt-0.5 flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-orange-500" />
                       {selectedApp.locality}, {selectedApp.city}
