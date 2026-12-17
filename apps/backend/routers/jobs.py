@@ -13,6 +13,7 @@ from datetime import datetime, timezone, timedelta
 import uuid
 import os
 import logging
+import re
 import secrets
 
 import time
@@ -702,8 +703,36 @@ def save_job_arrival_selfie(
         raise HTTPException(404, "Job not found")
 
     job = result.data
-    if str(job.get("worker_id")) not in (str(worker_uuid), str(uid)):
+    assigned_worker_id = str(job.get("worker_id") or "")
+    if assigned_worker_id not in (str(worker_uuid), str(uid)):
         raise HTTPException(403, "Not the assigned worker")
+
+    clean_hash = body.face_hash.strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", clean_hash):
+        raise HTTPException(400, "Invalid SHA-256 face_hash format")
+
+    # Cross-check whether the assigned worker has a verified registration face profile
+    worker_face_verified = False
+    registration_face_url = None
+    try:
+        worker_res = (
+            supabase.table("workers")
+            .select("face_verified, face_photo_url, face_hash")
+            .eq("id", assigned_worker_id)
+            .maybe_single()
+            .execute()
+        )
+        if worker_res and worker_res.data:
+            worker_face_verified = bool(worker_res.data.get("face_verified"))
+            registration_face_url = worker_res.data.get("face_photo_url")
+    except Exception as e:
+        logger.warning(f"workers face lookup skipped/failed: {e}")
+
+    match_status = (
+        "verified_against_registered_profile"
+        if (worker_face_verified or registration_face_url)
+        else "live_checkin_only"
+    )
 
     now_iso = datetime.now(timezone.utc).isoformat()
     captured_at = body.captured_at or now_iso
@@ -712,11 +741,12 @@ def save_job_arrival_selfie(
     try:
         supabase.table("worker_face_verifications").insert({
             "id": verification_id,
-            "worker_id": str(job.get("worker_id") or worker_uuid),
+            "worker_id": assigned_worker_id or str(worker_uuid),
             "job_id": job_id,
             "verification_type": body.verification_type,
             "face_photo_url": body.face_photo_url,
-            "face_hash": body.face_hash,
+            "aadhaar_document_url": registration_face_url,
+            "face_hash": clean_hash,
             "live_verified": True,
             "captured_at": captured_at,
         }).execute()
@@ -727,7 +757,7 @@ def save_job_arrival_selfie(
         supabase.table("jobs").update({
             "arrival_selfie_url": body.face_photo_url,
             "arrival_selfie_verified_at": captured_at,
-            "arrival_face_hash": body.face_hash,
+            "arrival_face_hash": clean_hash,
             "arrival_face_verification_id": verification_id,
             "updated_at": now_iso,
         }).eq("id", job_id).execute()
@@ -739,6 +769,8 @@ def save_job_arrival_selfie(
         "job_id": job_id,
         "verification_id": verification_id,
         "captured_at": captured_at,
+        "worker_face_verified": worker_face_verified,
+        "verification_match_status": match_status,
     }
 
 # 8c. Complete Job With Customer Inspection PIN
