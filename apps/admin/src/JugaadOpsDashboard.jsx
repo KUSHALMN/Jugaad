@@ -1744,6 +1744,26 @@ export default function JugaadOpsDashboard() {
                                       30s Video
                                     </button>
                                   )}
+                                  {(job.arrival_selfie_url || job.arrival_selfie_verified_at) && (
+                                    job.arrival_selfie_url && String(job.arrival_selfie_url).startsWith('http') ? (
+                                      <a
+                                        href={job.arrival_selfie_url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        title={job.arrival_face_hash ? `Face hash: ${job.arrival_face_hash}` : 'View doorstep verification selfie'}
+                                        className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100"
+                                      >
+                                        Doorstep Selfie
+                                      </a>
+                                    ) : (
+                                      <span
+                                        title={job.arrival_face_hash ? `Face hash: ${job.arrival_face_hash}` : 'Doorstep selfie verified'}
+                                        className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold"
+                                      >
+                                        Doorstep Selfie
+                                      </span>
+                                    )
+                                  )}
                                 </div>
                               </td>
                               <td className="py-4 px-5 text-sm text-zinc-500 max-w-xs truncate">
@@ -2153,6 +2173,26 @@ export default function JugaadOpsDashboard() {
                                       30s Video
                                     </button>
                                   )}
+                                  {(job.arrival_selfie_url || job.arrival_selfie_verified_at) && (
+                                    job.arrival_selfie_url && String(job.arrival_selfie_url).startsWith('http') ? (
+                                      <a
+                                        href={job.arrival_selfie_url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        title={job.arrival_face_hash ? `Face hash: ${job.arrival_face_hash}` : 'View doorstep verification selfie'}
+                                        className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100"
+                                      >
+                                        Doorstep Selfie
+                                      </a>
+                                    ) : (
+                                      <span
+                                        title={job.arrival_face_hash ? `Face hash: ${job.arrival_face_hash}` : 'Doorstep selfie verified'}
+                                        className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold"
+                                      >
+                                        Doorstep Selfie
+                                      </span>
+                                    )
+                                  )}
                                 </div>
                               </td>
                               <td className="py-4 px-5 text-sm text-zinc-500 truncate max-w-xs" title={job.address}>
@@ -2180,6 +2220,26 @@ export default function JugaadOpsDashboard() {
                                         SLA &gt; 60s
                                       </span>
                                     )}
+                                  {(job.arrival_selfie_url || job.arrival_selfie_verified_at) && (
+                                    job.arrival_selfie_url && String(job.arrival_selfie_url).startsWith('http') ? (
+                                      <a
+                                        href={job.arrival_selfie_url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        title={job.arrival_face_hash ? `Face hash: ${job.arrival_face_hash}` : 'View doorstep verification selfie'}
+                                        className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100"
+                                      >
+                                        Doorstep Selfie
+                                      </a>
+                                    ) : (
+                                      <span
+                                        title={job.arrival_face_hash ? `Face hash: ${job.arrival_face_hash}` : 'Doorstep selfie verified'}
+                                        className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold"
+                                      >
+                                        Doorstep Selfie
+                                      </span>
+                                    )
+                                  )}
                                 </div>
                               </td>
                               <td className="py-4 px-5 text-xs text-zinc-400">
