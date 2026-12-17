@@ -36,9 +36,9 @@ jobs:
         working-directory: apps/backend
         run: |
           pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt pytest
 
-      - name: ⚡ Backend Syntax & Import Verification
+      - name: ⚡ Backend Syntax & Unit Test Verification
         working-directory: apps/backend
         env:
           ENV: local
@@ -47,6 +47,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: mock-service-key-for-ci
         run: |
           python -c "import firebase_admin; firebase_admin.initialize_app(); import main; print('Backend monolith imports verified!')"
+          pytest tests/ -q
 
       - name: ⚛️ Set up Node.js for Admin Dashboard
         uses: actions/setup-node@v4
@@ -55,10 +56,11 @@ jobs:
           cache: 'npm'
           cache-dependency-path: apps/admin/package-lock.json
 
-      - name: 🔨 Build Admin Dashboard
+      - name: 🔨 Test & Build Admin Dashboard
         working-directory: apps/admin
         run: |
           npm ci
+          npm run test
           npm run build
 
   # ============================================================================
