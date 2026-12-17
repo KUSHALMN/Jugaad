@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../config/supabase_config.dart';
 import '../models/offline_mutation.dart';
 import 'offline_queue_service.dart';
 import 'api_service.dart';
@@ -112,6 +115,41 @@ class OfflineSyncManager {
           final lng = (mutation.payload['lng'] as num?)?.toDouble() ?? 0.0;
           final isAvailable = mutation.payload['is_available'] as bool? ?? true;
           await _apiService.updateWorkerLocation(lat: lat, lng: lng, isAvailable: isAvailable);
+          break;
+
+        case 'arrival_selfie':
+          String photoUrl = mutation.payload['face_photo_url'] as String? ?? '';
+          final bytesB64 = mutation.payload['bytes_b64'] as String?;
+          final storagePath = mutation.payload['storage_path'] as String?;
+          if (photoUrl.startsWith('local://') &&
+              bytesB64 != null &&
+              bytesB64.isNotEmpty &&
+              storagePath != null &&
+              storagePath.isNotEmpty) {
+            final bytes = base64Decode(bytesB64);
+            await SupabaseConfig.client.storage.from('worker-photos').uploadBinary(
+                  storagePath,
+                  bytes,
+                  fileOptions: const FileOptions(
+                    contentType: 'image/jpeg',
+                    upsert: true,
+                  ),
+                );
+            photoUrl = SupabaseConfig.client.storage.from('worker-photos').getPublicUrl(storagePath);
+          }
+          final faceHash = mutation.payload['face_hash'] as String? ?? '';
+          final capturedAtRaw = mutation.payload['captured_at'] as String?;
+          final capturedAt = capturedAtRaw != null
+              ? (DateTime.tryParse(capturedAtRaw)?.toUtc() ?? DateTime.now().toUtc())
+              : DateTime.now().toUtc();
+          final verificationType = mutation.payload['verification_type'] as String? ?? 'job_arrival';
+          await _apiService.saveJobArrivalSelfie(
+            jobId: mutation.jobId,
+            facePhotoUrl: photoUrl,
+            faceHash: faceHash,
+            capturedAt: capturedAt,
+            verificationType: verificationType,
+          );
           break;
 
         default:
