@@ -17,6 +17,7 @@ import 'package:jugaad_mvp/core/services/api_service.dart';
 import 'package:jugaad_mvp/core/services/device_context_service.dart';
 import 'package:jugaad_mvp/core/utils/kalman_filter.dart';
 import 'package:jugaad_mvp/core/utils/smooth_location_interpolator.dart';
+import '../widgets/doorstep_selfie_verified_badge.dart';
 import '../widgets/landmark_route_tracker.dart';
 import '../widgets/realistic_live_route_map.dart';
 import '../../../../core/models/spare_part_quotation_item.dart';
@@ -1127,6 +1128,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
     final pinColor = isWorking ? const Color(0xFF0D7844) : const Color(0xFF059669);
     final pinBg = isWorking ? const Color(0xFFF0FDF4) : const Color(0xFFECFDF5);
     final pinBorder = isWorking ? const Color(0xFFBBF7D0) : const Color(0xFFBFDBFE);
+    final arrivalSelfieUrl = _jobData?['arrival_selfie_url']?.toString();
+    final arrivalSelfieAt = _jobData?['arrival_selfie_verified_at']?.toString();
+    final hasDoorstepSelfie =
+        (arrivalSelfieUrl != null && arrivalSelfieUrl.isNotEmpty) ||
+        (arrivalSelfieAt != null && arrivalSelfieAt.isNotEmpty);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -1240,6 +1246,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
               ),
             ],
           ),
+          if (hasDoorstepSelfie)
+            DoorstepSelfieVerifiedBadge(
+              selfieUrl: arrivalSelfieUrl,
+              verifiedAtIso: arrivalSelfieAt,
+            ),
           const SizedBox(height: 12),
           // Smooth animated arrival stage bar
           TweenAnimationBuilder<double>(
@@ -1536,6 +1547,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
               ),
             ],
           ),
+          if (hasDoorstepSelfie)
+            DoorstepSelfieVerifiedBadge(
+              selfieUrl: arrivalSelfieUrl,
+              verifiedAtIso: arrivalSelfieAt,
+            ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -1580,6 +1596,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
               ),
             ],
           ),
+          if (hasDoorstepSelfie)
+            DoorstepSelfieVerifiedBadge(
+              selfieUrl: arrivalSelfieUrl,
+              verifiedAtIso: arrivalSelfieAt,
+            ),
           const SizedBox(height: 12),
           // Audio Voice Briefing Pill for vernacular customer reassurance
           VoiceBriefingPill(
