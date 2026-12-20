@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1026,12 +1027,13 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
             borderRadius: BorderRadius.circular(16),
             child: Stack(
               children: [
-                Image.network(
-                  _showAfterPhoto ? afterUrl : beforeUrl,
+                CachedNetworkImage(
+                  imageUrl: _showAfterPhoto ? afterUrl : beforeUrl,
+                  memCacheWidth: 900,
                   height: 180,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
+                  errorWidget: (context, url, error) => Container(
                     height: 180,
                     color: const Color(0xFFE2E8F0),
                     alignment: Alignment.center,

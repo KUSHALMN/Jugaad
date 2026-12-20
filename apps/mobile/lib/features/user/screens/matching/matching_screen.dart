@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:flutter/material.dart';
@@ -3561,10 +3562,11 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         errorBuilder: (_, _, _) => fallback(),
       );
     }
-    return Image.network(
-      pathOrUrl,
+    return CachedNetworkImage(
+      imageUrl: pathOrUrl,
+      memCacheWidth: 400,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => fallback(),
+      errorWidget: (_, _, _) => fallback(),
     );
   }
 

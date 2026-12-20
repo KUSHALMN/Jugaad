@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -1256,10 +1257,12 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                           shape: BoxShape.circle,
                         ),
                         child: (_workerAvatarUrl != null && _workerAvatarUrl!.isNotEmpty)
-                            ? Image.network(
-                                _workerAvatarUrl!,
+                            ? CachedNetworkImage(
+                                imageUrl: _workerAvatarUrl!,
+                                memCacheWidth: 144,
+                                memCacheHeight: 144,
                                 fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) => Center(
+                                errorWidget: (context, url, error) => Center(
                                   child: Text(
                                     initialLetter,
                                     style: GoogleFonts.plusJakartaSans(
@@ -1652,10 +1655,12 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
                     shape: BoxShape.circle,
                   ),
                   child: (_workerAvatarUrl != null && _workerAvatarUrl!.isNotEmpty)
-                      ? Image.network(
-                          _workerAvatarUrl!,
+                      ? CachedNetworkImage(
+                          imageUrl: _workerAvatarUrl!,
+                          memCacheWidth: 162,
+                          memCacheHeight: 162,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Center(
+                          errorWidget: (context, url, error) => Center(
                             child: Text(
                               initialLetter,
                               style: GoogleFonts.plusJakartaSans(
