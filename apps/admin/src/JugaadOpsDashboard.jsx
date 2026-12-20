@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import AdminLoginView from './components/AdminLoginView';
 import {
@@ -27,13 +27,13 @@ import {
 } from 'lucide-react';
 import { supabase } from './supabaseClient';
 import { API_ENDPOINTS } from './apiConfig';
-import RadarMapModal from './components/RadarMapModal';
 import CommandCenterVisuals, { MiniSparkline } from './components/CommandCenterVisuals';
-import DisputesManager from './components/DisputesManager';
-import SurgeGeofencingHub from './components/SurgeGeofencingHub';
-import EnhancedKycAudit from './components/EnhancedKycAudit';
-import CustomersManager from './components/CustomersManager';
-import AnalyticsReportsHub from './components/AnalyticsReportsHub';
+const RadarMapModal = lazy(() => import('./components/RadarMapModal'));
+const DisputesManager = lazy(() => import('./components/DisputesManager'));
+const SurgeGeofencingHub = lazy(() => import('./components/SurgeGeofencingHub'));
+const EnhancedKycAudit = lazy(() => import('./components/EnhancedKycAudit'));
+const CustomersManager = lazy(() => import('./components/CustomersManager'));
+const AnalyticsReportsHub = lazy(() => import('./components/AnalyticsReportsHub'));
 import AdminLaunchOverlay from './components/AdminLaunchOverlay';
 import AdminActionModal from './components/AdminActionModal';
 import MobileNavDrawer from './components/MobileNavDrawer';
@@ -2637,53 +2637,61 @@ export default function JugaadOpsDashboard() {
             </div>
           )}
 
-          {/* ================= TAB: RADAR MAP ================= */}
-          {activeTab === 'Radar' && (
-            <RadarMapModal
-              liveWorkers={allWorkers}
-              liveJobs={allJobs}
-            />
-          )}
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-20 text-sm text-zinc-500">
+                Loading module...
+              </div>
+            }
+          >
+            {/* ================= TAB: RADAR MAP ================= */}
+            {activeTab === 'Radar' && (
+              <RadarMapModal
+                liveWorkers={allWorkers}
+                liveJobs={allJobs}
+              />
+            )}
 
-          {/* ================= TAB: DISPUTES ================= */}
-          {activeTab === 'Disputes' && (
-            <DisputesManager
-              liveJobs={allJobs}
-              session={session}
-            />
-          )}
+            {/* ================= TAB: DISPUTES ================= */}
+            {activeTab === 'Disputes' && (
+              <DisputesManager
+                liveJobs={allJobs}
+                session={session}
+              />
+            )}
 
-          {/* ================= TAB: SURGE HUB ================= */}
-          {activeTab === 'Surge' && (
-            <SurgeGeofencingHub
-              session={session}
-              onConfigUpdated={fetchPlatformConfig}
-            />
-          )}
+            {/* ================= TAB: SURGE HUB ================= */}
+            {activeTab === 'Surge' && (
+              <SurgeGeofencingHub
+                session={session}
+                onConfigUpdated={fetchPlatformConfig}
+              />
+            )}
 
-          {/* ================= TAB: KYC SUITE ================= */}
-          {activeTab === 'KYC' && (
-            <EnhancedKycAudit
-              pendingWorkers={pendingWorkers}
-              onApprove={handleApprove}
-              onReject={handleReject}
-            />
-          )}
+            {/* ================= TAB: KYC SUITE ================= */}
+            {activeTab === 'KYC' && (
+              <EnhancedKycAudit
+                pendingWorkers={pendingWorkers}
+                onApprove={handleApprove}
+                onReject={handleReject}
+              />
+            )}
 
-          {/* ================= TAB: USERS ================= */}
-          {activeTab === 'Users' && (
-            <CustomersManager
-              session={session}
-            />
-          )}
+            {/* ================= TAB: USERS ================= */}
+            {activeTab === 'Users' && (
+              <CustomersManager
+                session={session}
+              />
+            )}
 
-          {/* ================= TAB: ANALYTICS ================= */}
-          {activeTab === 'Analytics' && (
-            <AnalyticsReportsHub
-              session={session}
-              onExportTrigger={() => exportJobsToCsv(allJobs)}
-            />
-          )}
+            {/* ================= TAB: ANALYTICS ================= */}
+            {activeTab === 'Analytics' && (
+              <AnalyticsReportsHub
+                session={session}
+                onExportTrigger={() => exportJobsToCsv(allJobs)}
+              />
+            )}
+          </Suspense>
 
         </main>
       </div>
