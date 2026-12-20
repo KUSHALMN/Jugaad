@@ -2322,7 +2322,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Container(
           decoration: const BoxDecoration(
             color: Color(0xFF0F172A),

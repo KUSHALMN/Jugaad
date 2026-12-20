@@ -72,11 +72,12 @@ class _DiagnosisVideoPreviewDialogState
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(20),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
+      child: RepaintBoundary(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
             constraints: const BoxConstraints(maxWidth: 420),
             decoration: BoxDecoration(
               color: const Color(0xFF0F172A).withValues(alpha: 0.92),
@@ -139,7 +140,9 @@ class _DiagnosisVideoPreviewDialogState
                                 }
                                 setState(() {});
                               },
-                              child: VideoPlayer(_controller!),
+                              child: RepaintBoundary(
+                                child: VideoPlayer(_controller!),
+                              ),
                             ),
                 ),
                 const SizedBox(height: 12),
@@ -147,6 +150,7 @@ class _DiagnosisVideoPreviewDialogState
             ),
           ),
         ),
+      ),
       ),
     );
   }
