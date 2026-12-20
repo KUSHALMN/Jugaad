@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from shared.auth import verify_firebase_token
 from shared.database import supabase
 from datetime import datetime, timezone
@@ -158,8 +158,13 @@ def mask_phone_number(raw_phone: Optional[str]) -> Optional[str]:
     return "+91 ***** *****"
 
 
+_PUBLIC_PROFILE_CACHE: dict[str, tuple[float, dict]] = {}
+_PUBLIC_PROFILE_TTL_SECONDS = 30.0
+_PUBLIC_PROFILE_CACHE_MAX = 500
+
+
 @router.get("/{worker_id}/public-profile")
-def get_worker_public_profile(worker_id: str):
+def get_worker_public_profile(worker_id: str, response: Response):
     """
     Returns the audited, safe public profile of an approved worker.
     Includes aggregate rating, total completed jobs, member-since date,
@@ -167,6 +172,13 @@ def get_worker_public_profile(worker_id: str):
     Excludes sensitive/internal fields (documents, Aadhaar, rejection_reason, internal notes).
     Exposes only phone_masked — raw phone is removed from public payload.
     """
+    now = time.monotonic()
+    cached = _PUBLIC_PROFILE_CACHE.get(worker_id)
+    if cached and (now - cached[0]) < _PUBLIC_PROFILE_TTL_SECONDS:
+        response.headers["Cache-Control"] = "public, max-age=30"
+        response.headers["X-Profile-Cache"] = "HIT"
+        return cached[1]
+
     res = supabase.table("workers").select("*").eq("id", worker_id).maybe_single().execute()
     if not res or not res.data:
         raise HTTPException(status_code=404, detail="Worker not found")
@@ -202,7 +214,7 @@ def get_worker_public_profile(worker_id: str):
     except Exception as e:
         logger.warning(f"Failed to fetch worker reviews: {e}")
 
-    profile_photo = worker.get("profile_photo")
+    profile_photo = worker.get("face_photo_url") or worker.get("profile_photo")
     if not profile_photo and worker.get("documents"):
         for doc in (worker.get("documents") or []):
             if isinstance(doc, dict) and doc.get("name") == "profile_photo":
@@ -224,7 +236,7 @@ def get_worker_public_profile(worker_id: str):
     raw_phone = worker.get("phone") or ""
     phone_masked = mask_phone_number(raw_phone)
 
-    return {
+    payload = {
         "id": worker["id"],
         "name": worker.get("name") or "Worker",
         "phone_masked": phone_masked,
@@ -242,6 +254,13 @@ def get_worker_public_profile(worker_id: str):
         "bio": worker.get("bio") or "Verified local professional worker in Mysuru.",
         "recent_reviews": recent_reviews,
     }
+    if len(_PUBLIC_PROFILE_CACHE) >= _PUBLIC_PROFILE_CACHE_MAX:
+        oldest_key = next(iter(_PUBLIC_PROFILE_CACHE))
+        _PUBLIC_PROFILE_CACHE.pop(oldest_key, None)
+    _PUBLIC_PROFILE_CACHE[worker_id] = (now, payload)
+    response.headers["Cache-Control"] = "public, max-age=30"
+    response.headers["X-Profile-Cache"] = "MISS"
+    return payload
 
 
 
@@ -273,6 +292,7 @@ def update_worker_profile(profile: dict, uid: str = Depends(verify_firebase_toke
 
     safe_profile["updated_at"] = datetime.now(timezone.utc).isoformat()
     supabase.table("workers").update(safe_profile).eq("id", worker_id).execute()
+    _PUBLIC_PROFILE_CACHE.pop(worker_id, None)
     return {"status": "success", "message": "Worker profile updated"}
 
 @router.post("/me/id-doc")
@@ -350,6 +370,7 @@ def save_worker_face_verification(
             "updated_at": now_iso,
         }).eq("id", worker_id).execute()
 
+    _PUBLIC_PROFILE_CACHE.pop(worker_id, None)
     return {
         "status": "success",
         "verification_id": verification_id,
