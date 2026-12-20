@@ -184,3 +184,38 @@ def test_save_job_arrival_selfie_enforces_worker_ownership(monkeypatch):
         assert forbidden_resp.status_code == 403
     finally:
         main.app.dependency_overrides.clear()
+
+
+def test_public_worker_profile_uses_ttl_cache(monkeypatch):
+    workers_router._PUBLIC_PROFILE_CACHE.clear()
+    fake_db = _FakeSupabase(
+        tables={
+            "workers": [
+                {
+                    "id": "worker-cache-1",
+                    "name": "Ramesh",
+                    "status": "approved",
+                    "approval_status": "approved",
+                    "phone": "+919845012345",
+                    "face_photo_url": "https://cdn.example/face-cache.jpg",
+                    "total_completed_jobs": 12,
+                    "rating": 4.9,
+                }
+            ],
+            "reviews": [],
+        }
+    )
+    monkeypatch.setattr(workers_router, "supabase", fake_db)
+    client = TestClient(main.app)
+
+    r1 = client.get("/v1/workers/worker-cache-1/public-profile")
+    assert r1.status_code == 200
+    assert r1.headers.get("X-Profile-Cache") == "MISS"
+    assert r1.headers.get("Cache-Control") == "public, max-age=30"
+    assert r1.json()["profile_photo"] == "https://cdn.example/face-cache.jpg"
+
+    r2 = client.get("/v1/workers/worker-cache-1/public-profile")
+    assert r2.status_code == 200
+    assert r2.headers.get("X-Profile-Cache") == "HIT"
+    assert r2.json()["id"] == "worker-cache-1"
+    workers_router._PUBLIC_PROFILE_CACHE.clear()

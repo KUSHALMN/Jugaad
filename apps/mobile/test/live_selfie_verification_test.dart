@@ -113,6 +113,19 @@ void main() {
       expect(litRes.centerContrast, greaterThanOrEqualTo(10.0));
     });
 
+    test('FaceFrameValidator.validateAsync executes safely via background isolate', () async {
+      final litImg = img.Image(width: 160, height: 160);
+      for (int y = 0; y < 160; y++) {
+        for (int x = 0; x < 160; x++) {
+          final v = ((x + y) % 2 == 0) ? 85 : 190;
+          litImg.setPixelRgb(x, y, v, v - 10, v - 20);
+        }
+      }
+      final bytes = Uint8List.fromList(img.encodeJpg(litImg, quality: 90));
+      final result = await FaceFrameValidator.validateAsync(bytes);
+      expect(result.isValid, isTrue);
+    });
+
     testWidgets('DoorstepSelfieVerifiedBadge displays customer trust banner', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
