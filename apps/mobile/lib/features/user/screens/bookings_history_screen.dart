@@ -215,6 +215,8 @@ class BookingsHistoryScreen extends StatelessWidget {
           }
 
           return ListView.builder(
+            cacheExtent: 600,
+            addAutomaticKeepAlives: false,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.all(16.0),
             itemCount: sortedDocs.length + 1,

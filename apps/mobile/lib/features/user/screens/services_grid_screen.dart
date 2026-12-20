@@ -547,6 +547,7 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
 
     return GridView.builder(
       key: ValueKey('$_selectedCategory-$_searchQuery'),
+      cacheExtent: 600,
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.fromLTRB(screenWidth < 460 ? 12 : 20, 4, screenWidth < 460 ? 12 : 20, 24),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

@@ -389,6 +389,8 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
 
     return ListView.builder(
       padding: const EdgeInsets.all(16),
+      cacheExtent: 600,
+      addAutomaticKeepAlives: false,
       itemCount: workers.length,
       itemBuilder: (context, index) {
         final w = workers[index];
