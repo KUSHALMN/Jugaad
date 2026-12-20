@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
@@ -2676,10 +2677,11 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
-                                Image.network(
-                                  beforeUrl,
+                                CachedNetworkImage(
+                                  imageUrl: beforeUrl,
+                                  memCacheWidth: 400,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => const Center(
+                                  errorWidget: (context, url, error) => const Center(
                                     child: Icon(Icons.broken_image_rounded, color: Colors.grey),
                                   ),
                                 ),
@@ -2742,10 +2744,11 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
-                                Image.network(
-                                  afterUrl,
+                                CachedNetworkImage(
+                                  imageUrl: afterUrl,
+                                  memCacheWidth: 400,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => const Center(
+                                  errorWidget: (context, url, error) => const Center(
                                     child: Icon(Icons.broken_image_rounded, color: Colors.grey),
                                   ),
                                 ),

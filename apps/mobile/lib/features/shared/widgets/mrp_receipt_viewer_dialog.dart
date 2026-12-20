@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/models/spare_part_quotation_item.dart';
@@ -117,10 +118,11 @@ class MrpReceiptViewerDialog extends StatelessWidget {
                     child: item.receiptPhotoUrl.isNotEmpty &&
                             item.receiptPhotoUrl.startsWith('http') &&
                             !item.receiptPhotoUrl.contains('images.unsplash.com')
-                        ? Image.network(
-                            item.receiptPhotoUrl,
+                        ? CachedNetworkImage(
+                            imageUrl: item.receiptPhotoUrl,
+                            memCacheWidth: 1080,
                             fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) => _buildPlaceholderReceipt(),
+                            errorWidget: (context, url, error) => _buildPlaceholderReceipt(),
                           )
                         : _buildPlaceholderReceipt(),
                   ),

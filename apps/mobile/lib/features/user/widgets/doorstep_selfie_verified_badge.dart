@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -33,12 +34,14 @@ class DoorstepSelfieVerifiedBadge extends StatelessWidget {
         children: [
           if (hasRemotePhoto)
             ClipOval(
-              child: Image.network(
-                selfieUrl!,
+              child: CachedNetworkImage(
+                imageUrl: selfieUrl!,
                 width: 34,
                 height: 34,
+                memCacheWidth: 96,
+                memCacheHeight: 96,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const Icon(
+                errorWidget: (_, _, _) => const Icon(
                   Icons.verified_user_rounded,
                   color: Color(0xFF059669),
                   size: 22,
