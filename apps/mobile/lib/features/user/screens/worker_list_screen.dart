@@ -206,7 +206,8 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
       final response = await SupabaseConfig.client
           .from('workers')
           .select('*')
-          .order('rating', ascending: false);
+          .order('rating', ascending: false)
+          .limit(100);
 
       if (mounted && response.isNotEmpty) {
         final approved = response.where((w) {
@@ -679,6 +680,8 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
               margin: const EdgeInsets.only(bottom: 4),
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
+                cacheExtent: 300,
+                addAutomaticKeepAlives: false,
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
                 itemCount: _categories.length,
                 itemBuilder: (context, index) {
