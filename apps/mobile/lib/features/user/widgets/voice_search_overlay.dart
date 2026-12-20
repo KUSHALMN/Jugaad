@@ -275,7 +275,8 @@ class _VoiceSearchOverlayState extends ConsumerState<VoiceSearchOverlay> {
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-      child: Dialog(
+      child: RepaintBoundary(
+        child: Dialog(
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         elevation: 0,
@@ -825,6 +826,7 @@ class _VoiceSearchOverlayState extends ConsumerState<VoiceSearchOverlay> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
