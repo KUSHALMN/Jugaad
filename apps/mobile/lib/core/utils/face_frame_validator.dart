@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
 class FaceFrameValidationResult {
@@ -16,9 +16,19 @@ class FaceFrameValidationResult {
   });
 }
 
+/// Top-level isolate entrypoint so JPEG decoding never blocks UI frames.
+FaceFrameValidationResult _validateFrameIsolate(Uint8List bytes) {
+  return FaceFrameValidator.validate(bytes);
+}
+
 /// Validates a captured live selfie frame on-device to reject covered lenses,
 /// pitch-dark frames, or flat/untextured surfaces before upload.
 class FaceFrameValidator {
+  /// Runs frame validation on a background isolate to prevent UI jank.
+  static Future<FaceFrameValidationResult> validateAsync(Uint8List bytes) {
+    return compute(_validateFrameIsolate, bytes);
+  }
+
   static FaceFrameValidationResult validate(Uint8List bytes) {
     if (bytes.length < 1500) {
       return const FaceFrameValidationResult(

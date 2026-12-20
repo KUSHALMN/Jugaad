@@ -182,7 +182,7 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
     try {
       final XFile file = await controller.takePicture();
       final bytes = await file.readAsBytes();
-      final validation = FaceFrameValidator.validate(bytes);
+      final validation = await FaceFrameValidator.validateAsync(bytes);
       if (!validation.isValid) {
         AppHaptics.lightTick();
         if (mounted) {
