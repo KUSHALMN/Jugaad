@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
@@ -558,7 +559,10 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> with Single
               ],
             ),
           ),
-        );
+        )
+            .animate(delay: Duration(milliseconds: (index.clamp(0, 6) * 40)))
+            .fadeIn(duration: 240.ms, curve: Curves.easeOutCubic)
+            .slideY(begin: 0.05, end: 0, curve: Curves.easeOutCubic);
       },
     );
   }
