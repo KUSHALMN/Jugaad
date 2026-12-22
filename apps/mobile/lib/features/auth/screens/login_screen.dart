@@ -1370,23 +1370,42 @@ class _LoginScreenState extends State<LoginScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.0)),
               elevation: 0,
             ),
-            child: _isEmailLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: ScaleTransition(scale: Tween<double>(begin: 0.92, end: 1.0).animate(anim), child: child),
+              ),
+              child: _isEmailLoading
+                  ? const Row(
+                      key: ValueKey('email_loading'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Signing in...',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13.5),
+                        ),
+                      ],
+                    )
+                  : Text(
+                      _isSignUp ? 'Create Account' : 'Sign In',
+                      key: ValueKey(_isSignUp ? 'create_account' : 'sign_in'),
+                      style: GoogleFonts.plusJakartaSans(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                      ),
                     ),
-                  )
-                : Text(
-                    _isSignUp ? 'Create Account' : 'Sign In',
-                    style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                    ),
-                  ),
+            ),
           ),
         ),
 
