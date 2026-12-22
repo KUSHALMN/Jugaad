@@ -3048,36 +3048,54 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                                       ],
                                     ),
                                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                                    child: _isActioning
-                                        ? const Center(
-                                            child: SizedBox(
-                                              height: 20,
-                                              width: 20,
-                                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.2),
-                                            ),
-                                          )
-                                        : Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              const Icon(Icons.call_rounded, color: Colors.white, size: 18),
-                                              const SizedBox(width: 8),
-                                              Flexible(
-                                                child: Text(
-                                                  'Accept & Call Worker',
-                                                  style: GoogleFonts.plusJakartaSans(
+                                    child: AnimatedSwitcher(
+                                      duration: const Duration(milliseconds: 220),
+                                      child: _isActioning
+                                          ? const Row(
+                                              key: ValueKey('accept_loading'),
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                SizedBox(
+                                                  height: 16,
+                                                  width: 16,
+                                                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                                ),
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Connecting...',
+                                                  style: TextStyle(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w700,
-                                                    fontSize: 14,
-                                                    letterSpacing: 0.2,
+                                                    fontSize: 13.5,
                                                   ),
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
                                                 ),
+                                              ],
+                                            )
+                                          : Row(
+                                              key: const ValueKey('accept_idle'),
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                const Icon(Icons.call_rounded, color: Colors.white, size: 18),
+                                                const SizedBox(width: 8),
+                                                Flexible(
+                                                  child: Text(
+                                                    'Accept & Call Worker',
+                                                    style: GoogleFonts.plusJakartaSans(
+                                                      color: Colors.white,
+                                                      fontWeight: FontWeight.w700,
+                                                      fontSize: 14,
+                                                      letterSpacing: 0.2,
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
                                               ),
                                               const SizedBox(width: 4),
                                               const Icon(Icons.chevron_right_rounded, color: Colors.white70, size: 20),
                                             ],
                                           ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -3097,20 +3115,25 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                                       border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
                                     ),
                                     alignment: Alignment.center,
-                                    child: _isActioning
-                                        ? const SizedBox(
-                                            height: 20,
-                                            width: 20,
-                                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF64748B)),
-                                          )
-                                        : Text(
-                                            'Decline',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              color: const Color(0xFF0F172A),
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 14,
+                                    child: AnimatedSwitcher(
+                                      duration: const Duration(milliseconds: 200),
+                                      child: _isActioning
+                                          ? const SizedBox(
+                                              key: ValueKey('decline_loading'),
+                                              height: 18,
+                                              width: 18,
+                                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF64748B)),
+                                            )
+                                          : Text(
+                                              'Decline',
+                                              key: const ValueKey('decline_idle'),
+                                              style: GoogleFonts.plusJakartaSans(
+                                                color: const Color(0xFF0F172A),
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 14,
+                                              ),
                                             ),
-                                          ),
+                                    ),
                                   ),
                                 ),
                               ),
