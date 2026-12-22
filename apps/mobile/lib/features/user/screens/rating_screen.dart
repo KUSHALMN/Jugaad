@@ -186,12 +186,17 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
                                             ]
                                           : const [],
                                     ),
-                                    child: Icon(
-                                      isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
-                                      size: 46,
-                                      color: isFilled
-                                          ? const Color(0xFFF59E0B)
-                                          : const Color(0xFFCBD5E1),
+                                    child: AnimatedScale(
+                                      scale: isFilled ? 1.12 : 1.0,
+                                      duration: const Duration(milliseconds: 280),
+                                      curve: Curves.elasticOut,
+                                      child: Icon(
+                                        isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
+                                        size: 46,
+                                        color: isFilled
+                                            ? const Color(0xFFF59E0B)
+                                            : const Color(0xFFCBD5E1),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -203,18 +208,29 @@ class _RatingScreenState extends State<RatingScreen> with TickerProviderStateMix
 
                       if (_selectedRating > 0) ...[
                         const SizedBox(height: 8),
-                        Text(
-                          _selectedRating == 5
-                              ? 'Outstanding Service! ✨'
-                              : _selectedRating >= 4
-                                  ? 'Great Experience 👍'
-                                  : 'Thanks for the honest feedback',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF059669),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          transitionBuilder: (child, anim) => FadeTransition(
+                            opacity: anim,
+                            child: SlideTransition(
+                              position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(anim),
+                              child: child,
+                            ),
                           ),
-                        ).animate(key: ValueKey(_selectedRating)).fadeIn(duration: 200.ms).scale(begin: const Offset(0.92, 0.92)),
+                          child: Text(
+                            _selectedRating == 5
+                                ? 'Outstanding Service! ✨'
+                                : _selectedRating >= 4
+                                    ? 'Great Experience 👍'
+                                    : 'Thanks for the honest feedback',
+                            key: ValueKey(_selectedRating == 5 ? '5' : (_selectedRating >= 4 ? '4' : 'low')),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF059669),
+                            ),
+                          ),
+                        ),
                       ],
 
                       const SizedBox(height: 20),
