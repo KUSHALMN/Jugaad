@@ -58,13 +58,17 @@ class LiveSelfieCameraModal extends StatefulWidget {
   State<LiveSelfieCameraModal> createState() => _LiveSelfieCameraModalState();
 }
 
-class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
+class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal>
+    with SingleTickerProviderStateMixin {
   CameraController? _controller;
   List<CameraDescription> _cameras = [];
   int _selectedCameraIndex = 0;
   bool _isInitializing = true;
   bool _isCapturing = false;
+  bool _showShutterFlash = false;
+  bool _validationRejected = false;
   String? _errorMessage;
+  late final AnimationController _scanPulseController;
 
   // Captured preview state
   Uint8List? _capturedBytes;
@@ -73,6 +77,10 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
   @override
   void initState() {
     super.initState();
+    _scanPulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat(reverse: true);
     _setupCamera();
   }
 
@@ -177,16 +185,31 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized || _isCapturing) return;
 
-    setState(() => _isCapturing = true);
+    setState(() {
+      _isCapturing = true;
+      _validationRejected = false;
+    });
 
     try {
       final XFile file = await controller.takePicture();
+      if (mounted) {
+        setState(() => _showShutterFlash = true);
+        Future.delayed(const Duration(milliseconds: 130), () {
+          if (mounted) setState(() => _showShutterFlash = false);
+        });
+      }
       final bytes = await file.readAsBytes();
       final validation = await FaceFrameValidator.validateAsync(bytes);
       if (!validation.isValid) {
         AppHaptics.lightTick();
         if (mounted) {
-          setState(() => _isCapturing = false);
+          setState(() {
+            _isCapturing = false;
+            _validationRejected = true;
+          });
+          Future.delayed(const Duration(milliseconds: 900), () {
+            if (mounted) setState(() => _validationRejected = false);
+          });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(validation.errorMessage ?? 'Please center your face and retake.'),
@@ -241,6 +264,7 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
 
   @override
   void dispose() {
+    _scanPulseController.dispose();
     _controller?.dispose();
     super.dispose();
   }
@@ -335,7 +359,11 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
                   // ── Camera / Preview Viewport ──────────────────────────────
                   Padding(
                     padding: const EdgeInsets.all(20),
-                    child: _buildBody(),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 260),
+                      switchInCurve: Curves.easeOutCubic,
+                      child: _buildBody(),
+                    ),
                   ),
                 ],
               ),
@@ -507,23 +535,50 @@ class _LiveSelfieCameraModalState extends State<LiveSelfieCameraModal> {
               ),
             ),
 
-            // Oval face guide cutout overlay
+            // Breathing oval face guide cutout overlay (pulses red on reject)
             IgnorePointer(
-              child: Container(
-                width: 210,
-                height: 270,
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Radius.elliptical(105, 135)),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.85),
-                    width: 3.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.35),
-                      blurRadius: 10,
+              child: AnimatedBuilder(
+                animation: _scanPulseController,
+                builder: (context, _) {
+                  final pulse = _scanPulseController.value;
+                  final borderColor = _validationRejected
+                      ? AppColors.danger
+                      : AppColors.primary.withValues(alpha: 0.65 + (0.3 * pulse));
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: _validationRejected ? 218 : (208 + (4 * pulse)),
+                    height: _validationRejected ? 278 : (268 + (4 * pulse)),
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(Radius.elliptical(110, 140)),
+                      border: Border.all(
+                        color: borderColor,
+                        width: _validationRejected ? 4.0 : 3.2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: (_validationRejected ? AppColors.danger : AppColors.primary)
+                              .withValues(alpha: _validationRejected ? 0.45 : (0.18 + 0.16 * pulse)),
+                          blurRadius: 14 + (6 * pulse),
+                        ),
+                      ],
                     ),
-                  ],
+                  );
+                },
+              ),
+            ),
+
+            // Quick shutter flash overlay
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedOpacity(
+                  opacity: _showShutterFlash ? 0.85 : 0.0,
+                  duration: const Duration(milliseconds: 110),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
                 ),
               ),
             ),
