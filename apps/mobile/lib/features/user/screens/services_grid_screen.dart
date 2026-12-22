@@ -575,9 +575,15 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
             },
           ),
         )
-            .animate(delay: Duration(milliseconds: (index.clamp(0, 8) * 35)))
-            .fadeIn(duration: 280.ms, curve: Curves.easeOutCubic)
-            .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic);
+            .animate(delay: Duration(milliseconds: (index.clamp(0, 7) * 32)))
+            .fadeIn(duration: 240.ms, curve: Curves.easeOutCubic)
+            .slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic)
+            .scale(
+              begin: const Offset(0.96, 0.96),
+              end: const Offset(1, 1),
+              duration: 240.ms,
+              curve: Curves.easeOutCubic,
+            );
       },
     );
   }
