@@ -1,12 +1,15 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:jugaad_mvp/core/services/video_diagnosis_session.dart';
+import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
 class StoryDiagnosisItem {
   final String id;
@@ -634,9 +637,10 @@ class JugaadStoriesTray extends StatelessWidget {
                           padding: EdgeInsets.only(
                             right: index == stories.length - 1 ? 0 : 14,
                           ),
-                          child: _buildTipVideoCard(
-                            context,
-                            stories[index],
+                          child: _TipVideoCard(
+                            story: stories[index],
+                            index: index,
+                            onTap: () => _showDiagnosisModal(context, stories[index]),
                           ),
                         ),
                       );
@@ -653,9 +657,10 @@ class JugaadStoriesTray extends StatelessWidget {
                   separatorBuilder: (context, _) => const SizedBox(width: 12),
                   itemBuilder: (context, index) => SizedBox(
                     width: 170,
-                    child: _buildTipVideoCard(
-                      context,
-                      stories[index],
+                    child: _TipVideoCard(
+                      story: stories[index],
+                      index: index,
+                      onTap: () => _showDiagnosisModal(context, stories[index]),
                     ),
                   ),
                 ),
@@ -667,32 +672,457 @@ class JugaadStoriesTray extends StatelessWidget {
     );
   }
 
-  Widget _buildTipVideoCard(
-    BuildContext context,
-    StoryDiagnosisItem story,
-  ) {
-    bool isHovered = false;
-    return StatefulBuilder(
-      builder: (context, setLocal) => MouseRegion(
+}
+
+class _TipVideoCard extends StatefulWidget {
+  final StoryDiagnosisItem story;
+  final int index;
+  final VoidCallback onTap;
+
+  const _TipVideoCard({
+    required this.story,
+    required this.index,
+    required this.onTap,
+  });
+
+  @override
+  State<_TipVideoCard> createState() => _TipVideoCardState();
+}
+
+class _TipVideoCardState extends State<_TipVideoCard>
+    with SingleTickerProviderStateMixin {
+  bool _isHovered = false;
+  bool _isPressed = false;
+  int _slideIndex = 0;
+  Timer? _slideTimer;
+  late final AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat();
+    _slideTimer = Timer.periodic(
+      Duration(milliseconds: 2800 + (widget.index % 3) * 450),
+      (_) {
+        if (!mounted || _isHovered) return;
+        setState(() => _slideIndex = (_slideIndex + 1) % 3);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _slideTimer?.cancel();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  Widget _buildSlideContent(StoryDiagnosisItem story) {
+    switch (_slideIndex) {
+      case 1:
+        // Slide 1: Quick Diagnostic Steps Preview
+        final previewSteps = story.steps.take(2).toList();
+        return Stack(
+          key: const ValueKey('slide_steps'),
+          fit: StackFit.expand,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    story.gradientStart.withValues(alpha: 0.96),
+                    const Color(0xFF0F172A),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              right: -24,
+              bottom: -24,
+              child: Icon(
+                story.icon,
+                size: 118,
+                color: Colors.white.withValues(alpha: 0.09),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 38, 12, 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      'QUICK CHECK',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    story.titleLine1.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...previewSteps.asMap().entries.map((entry) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 16,
+                            height: 16,
+                            margin: const EdgeInsets.only(top: 1, right: 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${entry.key + 1}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              entry.value,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10,
+                                height: 1.25,
+                                color: Colors.white.withValues(alpha: 0.90),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ],
+        );
+
+      case 2:
+        // Slide 2: Doorstep Fare & Trust Spotlight
+        return Stack(
+          key: const ValueKey('slide_fare'),
+          fit: StackFit.expand,
+          children: [
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [
+                    Color(0xFF064E3B),
+                    Color(0xFF0F172A),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              top: -28,
+              right: -28,
+              child: Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFF10B981).withValues(alpha: 0.18),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 40, 12, 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFF34D399).withValues(alpha: 0.5)),
+                    ),
+                    child: Text(
+                      '⚡ 15m ETA',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFFA7F3D0),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Starts at',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10.5,
+                      color: Colors.white.withValues(alpha: 0.72),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    '₹${story.estimatedFare.toInt()}',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      letterSpacing: -0.6,
+                      height: 1.05,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '30-Day Warranty • Zero Visit Fee',
+                    maxLines: 2,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 9.8,
+                      color: const Color(0xFFD1FAE5),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Watch Tip →',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF065F46),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+      default:
+        // Slide 0: Editorial Cover (Full-bleed image + play pulse)
+        return Stack(
+          key: const ValueKey('slide_cover'),
+          fit: StackFit.expand,
+          children: [
+            AnimatedScale(
+              scale: _isHovered ? 1.10 : 1.02,
+              duration: const Duration(milliseconds: 360),
+              curve: Curves.easeOutCubic,
+              child: Image.asset(
+                story.thumbnailAsset,
+                fit: BoxFit.cover,
+                cacheWidth: 480,
+                errorBuilder: (_, _, _) => Container(
+                  color: story.cardBg,
+                  child: Icon(
+                    story.icon,
+                    color: story.iconColor,
+                    size: 40,
+                  ),
+                ),
+              ),
+            ),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.45, 1.0],
+                  colors: [
+                    Colors.black.withValues(alpha: _isHovered ? 0.04 : 0.08),
+                    Colors.black.withValues(alpha: _isHovered ? 0.14 : 0.18),
+                    Colors.black.withValues(alpha: _isHovered ? 0.88 : 0.80),
+                  ],
+                ),
+              ),
+            ),
+            Center(
+              child: AnimatedBuilder(
+                animation: _pulseController,
+                builder: (context, child) {
+                  final t = (_pulseController.value + widget.index * 0.2) % 1.0;
+                  return Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Transform.scale(
+                        scale: 1.0 + (t * (_isHovered ? 0.65 : 0.42)),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: (_isHovered ? const Color(0xFFFB923C) : Colors.white)
+                                  .withValues(alpha: (1.0 - t) * (_isHovered ? 0.75 : 0.42)),
+                              width: _isHovered ? 2.0 : 1.4,
+                            ),
+                          ),
+                        ),
+                      ),
+                      child!,
+                    ],
+                  );
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  width: _isHovered ? 48 : 44,
+                  height: _isHovered ? 48 : 44,
+                  decoration: BoxDecoration(
+                    color: _isHovered
+                        ? const Color(0xFFEA580C)
+                        : Colors.black.withValues(alpha: 0.48),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: _isHovered ? 1.0 : 0.85),
+                      width: _isHovered ? 1.8 : 1.4,
+                    ),
+                    boxShadow: _isHovered
+                        ? const [
+                            BoxShadow(
+                              color: Color(0x66EA580C),
+                              blurRadius: 14,
+                              spreadRadius: 1,
+                            ),
+                          ]
+                        : const [],
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 26,
+                  ),
+                ),
+              ),
+            ),
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              left: 14,
+              right: 14,
+              bottom: _isHovered ? 22 : 18,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    story.titleLine2,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.playfairDisplay(
+                      fontSize: 13.5,
+                      fontStyle: FontStyle.italic,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white.withValues(alpha: 0.92),
+                      height: 1.15,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    story.titleLine1.toUpperCase(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.5,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final story = widget.story;
+    final scale = _isPressed ? 0.96 : (_isHovered ? 1.015 : 1.0);
+    final translateY = _isPressed ? 0.0 : (_isHovered ? -3.0 : 0.0);
+
+    return RepaintBoundary(
+      child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        onEnter: (_) => setLocal(() => isHovered = true),
-        onExit: (_) => setLocal(() => isHovered = false),
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() {
+          _isHovered = false;
+          _isPressed = false;
+        }),
         child: GestureDetector(
-          onTap: () => _showDiagnosisModal(context, story),
+          onTapDown: (_) => setState(() => _isPressed = true),
+          onTapCancel: () => setState(() => _isPressed = false),
+          onTapUp: (_) => setState(() => _isPressed = false),
+          onTap: () {
+            AppHaptics.lightTick();
+            widget.onTap();
+          },
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            transform: Matrix4.translationValues(0, isHovered ? -3 : 0, 0),
+            transformAlignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..translateByDouble(0.0, translateY, 0.0, 1.0)
+              ..scaleByDouble(scale, scale, 1.0, 1.0),
             decoration: BoxDecoration(
               color: const Color(0xFF0F172A),
               borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: _isHovered
+                    ? const Color(0xFFEA580C).withValues(alpha: 0.85)
+                    : Colors.white.withValues(alpha: 0.08),
+                width: _isHovered ? 1.8 : 1.0,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: isHovered
-                      ? const Color(0x240F172A)
-                      : const Color(0x120F172A),
-                  blurRadius: isHovered ? 20 : 12,
-                  offset: Offset(0, isHovered ? 8 : 4),
+                  color: _isHovered
+                      ? const Color(0x38EA580C)
+                      : const Color(0x140F172A),
+                  blurRadius: _isHovered ? 18 : 12,
+                  offset: Offset(0, _isHovered ? 6 : 4),
                 ),
               ],
             ),
@@ -700,53 +1130,88 @@ class JugaadStoriesTray extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // Full-bleed thumbnail with subtle hover zoom
-                AnimatedScale(
-                  scale: isHovered ? 1.05 : 1.0,
-                  duration: const Duration(milliseconds: 240),
+                // 3 distinct animated slides with unique transition per slide
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 420),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, anim) {
+                    final keyVal = (child.key as ValueKey<String>?)?.value;
+                    if (keyVal == 'slide_steps') {
+                      return FadeTransition(
+                        opacity: anim,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0.35, 0),
+                            end: Offset.zero,
+                          ).animate(anim),
+                          child: child,
+                        ),
+                      );
+                    }
+                    if (keyVal == 'slide_fare') {
+                      return FadeTransition(
+                        opacity: anim,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.30),
+                            end: Offset.zero,
+                          ).animate(anim),
+                          child: child,
+                        ),
+                      );
+                    }
+                    return FadeTransition(
+                      opacity: anim,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 1.06, end: 1.0).animate(anim),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: _buildSlideContent(story),
+                ),
+
+                // Diagonal glass sheen sweep on hover
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 420),
                   curve: Curves.easeOutCubic,
-                  child: Image.asset(
-                    story.thumbnailAsset,
-                    fit: BoxFit.cover,
-                    cacheWidth: 480,
-                    errorBuilder: (_, _, _) => Container(
-                      color: story.cardBg,
-                      child: Icon(
-                        story.icon,
-                        color: story.iconColor,
-                        size: 40,
+                  top: -60,
+                  bottom: -60,
+                  left: _isHovered ? 240 : -140,
+                  width: 90,
+                  child: IgnorePointer(
+                    child: Transform.rotate(
+                      angle: 0.35,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.white.withValues(alpha: 0.0),
+                              Colors.white.withValues(alpha: 0.16),
+                              Colors.white.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
 
-                // Cinematic bottom scrim for crisp typography contrast
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.45, 1.0],
-                      colors: [
-                        Colors.black.withValues(alpha: 0.08),
-                        Colors.black.withValues(alpha: 0.16),
-                        Colors.black.withValues(alpha: 0.80),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Top-left minimal 30s tip badge
+                // Top-left minimal 30s tip badge (shared across all 3 slides)
                 Positioned(
                   top: 10,
                   left: 10,
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.42),
+                      color: _isHovered
+                          ? const Color(0xFFEA580C).withValues(alpha: 0.92)
+                          : Colors.black.withValues(alpha: 0.45),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.20),
+                        color: Colors.white.withValues(alpha: _isHovered ? 0.5 : 0.22),
                         width: 0.8,
                       ),
                     ),
@@ -769,68 +1234,29 @@ class JugaadStoriesTray extends StatelessWidget {
                   ),
                 ),
 
-                // Centered translucent glass play button
-                Center(
-                  child: AnimatedScale(
-                    scale: isHovered ? 1.1 : 1.0,
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.46),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          width: 1.4,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Editorial mixed-typography title overlay at bottom-left
+                // Bottom 3-slide progress indicator pills
                 Positioned(
                   left: 14,
                   right: 14,
-                  bottom: 14,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        story.titleLine2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.playfairDisplay(
-                          fontSize: 13.5,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white.withValues(alpha: 0.92),
-                          height: 1.15,
+                  bottom: 8,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(3, (dotIndex) {
+                      final active = dotIndex == _slideIndex;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                        width: active ? 16 : 5,
+                        height: 3.5,
+                        decoration: BoxDecoration(
+                          color: active
+                              ? (_isHovered ? const Color(0xFFFB923C) : Colors.white)
+                              : Colors.white.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(999),
                         ),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        story.titleLine1.toUpperCase(),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: 0.5,
-                          height: 1.1,
-                        ),
-                      ),
-                    ],
+                      );
+                    }),
                   ),
                 ),
               ],
@@ -838,7 +1264,11 @@ class JugaadStoriesTray extends StatelessWidget {
           ),
         ),
       ),
-    );
+    )
+        .animate(delay: Duration(milliseconds: widget.index.clamp(0, 6) * 65))
+        .fadeIn(duration: 320.ms, curve: Curves.easeOutCubic)
+        .slideY(begin: 0.12, end: 0, duration: 340.ms, curve: Curves.easeOutCubic)
+        .scale(begin: const Offset(0.95, 0.95), end: const Offset(1.0, 1.0), curve: Curves.easeOutCubic);
   }
 }
 
