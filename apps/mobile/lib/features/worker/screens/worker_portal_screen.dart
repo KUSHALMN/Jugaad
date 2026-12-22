@@ -158,38 +158,50 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
               icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF0F172A), size: 20),
               onPressed: () => context.go('/worker/home'),
             ),
+            titleSpacing: 0,
             title: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  ref.watch(translationsProvider).workerAccountTitle,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: const Color(0xFF0F172A),
-                    fontWeight: FontWeight.w800,
-                    fontSize: 20,
+                Flexible(
+                  child: Text(
+                    ref.watch(translationsProvider).workerAccountTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      color: const Color(0xFF0F172A),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.location_on_rounded, size: 12, color: Color(0xFF059669)),
-                      const SizedBox(width: 3),
-                      Text(
-                        'Mysuru',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF475569),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.location_on_rounded, size: 12, color: Color(0xFF059669)),
+                        const SizedBox(width: 2),
+                        Flexible(
+                          child: Text(
+                            'Mysuru',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF475569),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],

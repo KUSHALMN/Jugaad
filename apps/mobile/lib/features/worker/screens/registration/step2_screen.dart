@@ -376,13 +376,13 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                         const SizedBox(height: 12),
 
                         // Selfie Rules Chips
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        const Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 12,
+                          runSpacing: 6,
                           children: [
                             Text('💡 Good lighting', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                            SizedBox(width: 12),
                             Text('🕶️ No sunglasses', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                            SizedBox(width: 12),
                             Text('🧢 No caps', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                           ],
                         ),
