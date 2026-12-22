@@ -623,7 +623,11 @@ export default function EnhancedKycAudit({ pendingWorkers = [], onApprove, onRej
                     />
                     <span className="text-xs font-bold text-zinc-900">Live Onboarding Selfie</span>
                     {selectedApp.faceVerified && (
-                      <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                      <span className="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-200">
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-600" />
+                        </span>
                         <ShieldCheck className="w-3 h-3" />
                         Live Face ID{selectedApp.faceHash ? ` • ${selectedApp.faceHash.slice(0, 8)}` : ''}
                       </span>

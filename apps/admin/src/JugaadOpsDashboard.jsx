@@ -2639,8 +2639,14 @@ export default function JugaadOpsDashboard() {
 
           <Suspense
             fallback={
-              <div className="flex items-center justify-center py-20 text-sm text-zinc-500">
-                Loading module...
+              <div className="space-y-4 animate-pulse py-4" aria-label="Loading module">
+                <div className="h-20 rounded-2xl bg-zinc-200/70" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="h-28 rounded-2xl bg-zinc-200/60" />
+                  <div className="h-28 rounded-2xl bg-zinc-200/60" />
+                  <div className="h-28 rounded-2xl bg-zinc-200/60" />
+                </div>
+                <div className="h-64 rounded-2xl bg-zinc-200/50" />
               </div>
             }
           >
