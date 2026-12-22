@@ -214,29 +214,42 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
             InkWell(
               onTap: _captureBypassSelfie,
               borderRadius: BorderRadius.circular(14),
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: _selfieTaken ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: _selfieTaken ? const Color(0xFF10B981) : const Color(0xFFE2E8F0)),
+                  border: Border.all(
+                    color: _selfieTaken ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
+                    width: _selfieTaken ? 1.5 : 1.0,
+                  ),
                 ),
                 child: Row(
                   children: [
-                    if (_capturedSelfie != null)
-                      ClipOval(
-                        child: Image.memory(
-                          _capturedSelfie!.bytes,
-                          width: 32,
-                          height: 32,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    else
-                      const Icon(
-                        Icons.camera_alt_outlined,
-                        color: Color(0xFF64748B),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 280),
+                      transitionBuilder: (child, anim) => ScaleTransition(
+                        scale: CurvedAnimation(parent: anim, curve: Curves.elasticOut),
+                        child: FadeTransition(opacity: anim, child: child),
                       ),
+                      child: _capturedSelfie != null
+                          ? ClipOval(
+                              key: const ValueKey('selfie_thumb'),
+                              child: Image.memory(
+                                _capturedSelfie!.bytes,
+                                width: 32,
+                                height: 32,
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.camera_alt_outlined,
+                              key: ValueKey('selfie_icon'),
+                              color: Color(0xFF64748B),
+                            ),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -275,16 +288,31 @@ class _DoorstepBypassModalState extends State<DoorstepBypassModal> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: _isSubmitting
-                        ? const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
-                        : Text(
-                            'Confirm Bypass',
-                            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
-                          ),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: _isSubmitting
+                          ? const Row(
+                              key: ValueKey('bypass_submitting'),
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  height: 15,
+                                  width: 15,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Saving proof...',
+                                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                                ),
+                              ],
+                            )
+                          : Text(
+                              'Confirm Bypass',
+                              key: const ValueKey('bypass_idle'),
+                              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+                            ),
+                    ),
                   ),
                 ),
               ],
