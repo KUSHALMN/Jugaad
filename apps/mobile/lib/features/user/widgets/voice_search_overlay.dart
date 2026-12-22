@@ -453,15 +453,29 @@ class _VoiceSearchOverlayState extends ConsumerState<VoiceSearchOverlay> {
                       constraints: const BoxConstraints(minHeight: 36),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        _speechText,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: _isListening ? const Color(0xFF1E293B) : const Color(0xFF64748B),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.18),
+                              end: Offset.zero,
+                            ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+                            child: child,
+                          ),
+                        ),
+                        child: Text(
+                          _speechText,
+                          key: ValueKey(_speechText),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: _isListening ? const Color(0xFF1E293B) : const Color(0xFF64748B),
+                          ),
                         ),
                       ),
                     ),
