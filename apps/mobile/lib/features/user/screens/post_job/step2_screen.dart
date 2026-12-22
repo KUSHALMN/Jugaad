@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -54,12 +56,95 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
     _fetchLocation();
   }
 
+  static final RegExp _rawCoordsRegex = RegExp(r'^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$');
+
+  bool _isRawCoordinates(String value) => _rawCoordsRegex.hasMatch(value);
+
+  Future<String> _reverseGeocodeName(double lat, double lon) async {
+    try {
+      final uri = Uri.parse(
+        'https://nominatim.openstreetmap.org/reverse?format=json&lat=$lat&lon=$lon&zoom=16&addressdetails=1',
+      );
+      final response = await http
+          .get(
+            uri,
+            headers: {'User-Agent': 'JugaadHyperlocalMarketplace/2.0'},
+          )
+          .timeout(const Duration(seconds: 4));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final address = data['address'] as Map<String, dynamic>? ?? {};
+
+        final parts = <String>[];
+        final locality = (address['suburb'] ??
+                address['neighbourhood'] ??
+                address['residential'] ??
+                address['quarter'] ??
+                address['road'] ??
+                '')
+            .toString()
+            .trim();
+        var city = (address['city'] ??
+                address['town'] ??
+                address['municipality'] ??
+                address['city_district'] ??
+                address['county'] ??
+                '')
+            .toString()
+            .trim();
+
+        if (city.toLowerCase().contains('mysore') || city.toLowerCase().contains('mysuru')) {
+          city = 'Mysuru';
+        } else if (city.toLowerCase().contains('bangalore') || city.toLowerCase().contains('bengaluru')) {
+          city = 'Bengaluru';
+        }
+
+        if (locality.isNotEmpty) parts.add(locality);
+        if (city.isNotEmpty && !locality.toLowerCase().contains(city.toLowerCase())) {
+          parts.add(city);
+        }
+        if (parts.isNotEmpty) {
+          return parts.join(', ');
+        }
+        final displayName = (data['display_name'] ?? '').toString().trim();
+        if (displayName.isNotEmpty) {
+          final shortParts = displayName.split(',').take(2).map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+          if (shortParts.isNotEmpty) return shortParts.join(', ');
+        }
+      }
+    } catch (_) {}
+
+    if (lat >= 12.15 && lat <= 12.45 && lon >= 76.50 && lon <= 76.80) {
+      return 'Mysuru, Karnataka';
+    } else if (lat >= 12.75 && lat <= 13.25 && lon >= 77.35 && lon <= 77.85) {
+      return 'Bengaluru, Karnataka';
+    }
+    return 'Selected Location';
+  }
+
   Future<void> _loadLastUsedAddress() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getString('last_booking_address');
-      if (mounted && saved != null && saved.trim().isNotEmpty) {
-        setState(() => _lastUsedAddress = saved.trim());
+      final saved = prefs.getString('last_booking_address')?.trim();
+      if (saved == null || saved.isEmpty) return;
+
+      if (_isRawCoordinates(saved)) {
+        final coords = saved.split(',');
+        final lat = double.tryParse(coords[0].trim());
+        final lon = double.tryParse(coords[1].trim());
+        if (lat != null && lon != null) {
+          final resolved = await _reverseGeocodeName(lat, lon);
+          if (mounted) {
+            setState(() => _lastUsedAddress = resolved);
+          }
+          await prefs.setString('last_booking_address', resolved);
+        }
+        return;
+      }
+
+      if (mounted) {
+        setState(() => _lastUsedAddress = saved);
       }
     } catch (_) {}
   }
@@ -107,17 +192,22 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
 
       String addr = '';
       if (kIsWeb) {
-        addr = '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+        addr = await _reverseGeocodeName(pos.latitude, pos.longitude);
       } else {
         try {
           final placemarks = await placemarkFromCoordinates(pos.latitude, pos.longitude);
           final place = placemarks.isNotEmpty ? placemarks.first : null;
-          addr = place != null
-              ? '${place.subLocality ?? place.locality}, ${place.administrativeArea}'
-              : '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+          final locality = (place?.subLocality?.trim().isNotEmpty == true)
+              ? place!.subLocality!.trim()
+              : (place?.locality?.trim() ?? '');
+          final admin = place?.administrativeArea?.trim() ?? '';
+          final built = [locality, admin].where((p) => p.isNotEmpty).join(', ');
+          addr = built.isNotEmpty
+              ? built
+              : await _reverseGeocodeName(pos.latitude, pos.longitude);
         } catch (geocodeErr) {
-          print('[POST_JOB] Geocoding failed, falling back to coords: $geocodeErr');
-          addr = '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+          print('[POST_JOB] Geocoding failed, trying Nominatim: $geocodeErr');
+          addr = await _reverseGeocodeName(pos.latitude, pos.longitude);
         }
       }
 
@@ -703,6 +793,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
                                     ),
                                     if (_lastUsedAddress != null &&
                                         _lastUsedAddress!.isNotEmpty &&
+                                        !_isRawCoordinates(_lastUsedAddress!) &&
                                         _lastUsedAddress != _address) ...[
                                       const SizedBox(height: 6),
                                       Tooltip(
