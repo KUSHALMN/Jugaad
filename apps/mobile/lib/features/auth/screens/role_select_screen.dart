@@ -239,11 +239,14 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(9),
-                child: Image.asset(
-                  'assets/images/jugaad_app_logo.png',
-                  width: 34,
-                  height: 34,
-                  fit: BoxFit.cover,
+                child: Hero(
+                  tag: 'jugaad-brand-logo',
+                  child: Image.asset(
+                    'assets/images/jugaad_app_logo.png',
+                    width: 34,
+                    height: 34,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
             ),

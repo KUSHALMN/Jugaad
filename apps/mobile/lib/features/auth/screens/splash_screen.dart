@@ -205,9 +205,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(26.0),
-                              child: Image.asset(
-                                'assets/images/jugaad_app_logo.png',
-                                fit: BoxFit.cover,
+                              child: Hero(
+                                tag: 'jugaad-brand-logo',
+                                child: Image.asset(
+                                  'assets/images/jugaad_app_logo.png',
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
                           ),
