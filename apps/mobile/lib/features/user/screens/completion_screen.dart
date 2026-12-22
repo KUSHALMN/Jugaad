@@ -1027,17 +1027,22 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
             borderRadius: BorderRadius.circular(16),
             child: Stack(
               children: [
-                CachedNetworkImage(
-                  imageUrl: _showAfterPhoto ? afterUrl : beforeUrl,
-                  memCacheWidth: 900,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorWidget: (context, url, error) => Container(
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 280),
+                  switchInCurve: Curves.easeOutCubic,
+                  child: CachedNetworkImage(
+                    key: ValueKey(_showAfterPhoto ? 'after' : 'before'),
+                    imageUrl: _showAfterPhoto ? afterUrl : beforeUrl,
+                    memCacheWidth: 900,
                     height: 180,
-                    color: const Color(0xFFE2E8F0),
-                    alignment: Alignment.center,
-                    child: const Icon(Icons.broken_image_rounded, color: Colors.grey, size: 36),
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorWidget: (context, url, error) => Container(
+                      height: 180,
+                      color: const Color(0xFFE2E8F0),
+                      alignment: Alignment.center,
+                      child: const Icon(Icons.broken_image_rounded, color: Colors.grey, size: 36),
+                    ),
                   ),
                 ),
                 Positioned(
