@@ -771,39 +771,52 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                       final isFocused = index == pin.length;
                       final digitChar = isFilled ? pin[index] : '';
 
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        width: 58,
-                        height: 64,
-                        margin: const EdgeInsets.symmetric(horizontal: 6),
-                        decoration: BoxDecoration(
-                          color: isFilled ? const Color(0xFFF0FDF4) : Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: pinError != null
-                                ? const Color(0xFFDC2626)
-                                : (isFocused
-                                    ? const Color(0xFF059669)
-                                    : (isFilled ? const Color(0xFF10B981) : const Color(0xFFE2E8F0))),
-                            width: (isFocused || isFilled) ? 2.0 : 1.5,
+                      return AnimatedScale(
+                        scale: isFilled ? 1.05 : (isFocused ? 1.02 : 1.0),
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.elasticOut,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          width: 58,
+                          height: 64,
+                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                          decoration: BoxDecoration(
+                            color: isFilled ? const Color(0xFFF0FDF4) : Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: pinError != null
+                                  ? const Color(0xFFDC2626)
+                                  : (isFocused
+                                      ? const Color(0xFF059669)
+                                      : (isFilled ? const Color(0xFF10B981) : const Color(0xFFE2E8F0))),
+                              width: (isFocused || isFilled) ? 2.0 : 1.5,
+                            ),
+                            boxShadow: isFocused
+                                ? [
+                                    BoxShadow(
+                                      color: const Color(0xFF059669).withValues(alpha: 0.2),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ]
+                                : [],
                           ),
-                          boxShadow: isFocused
-                              ? [
-                                  BoxShadow(
-                                    color: const Color(0xFF059669).withValues(alpha: 0.2),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ]
-                              : [],
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          digitChar,
-                          style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF0F172A),
+                          alignment: Alignment.center,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 140),
+                            transitionBuilder: (child, anim) => ScaleTransition(
+                              scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
+                              child: FadeTransition(opacity: anim, child: child),
+                            ),
+                            child: Text(
+                              digitChar,
+                              key: ValueKey('$index-$digitChar'),
+                              style: const TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF0F172A),
+                              ),
+                            ),
                           ),
                         ),
                       );
