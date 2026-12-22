@@ -194,6 +194,10 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
   @override
   Widget build(BuildContext context) {
     final currentCatItems = allItems.where((it) => it.categoryId == _selectedCategory).toList();
+    final activeCat = categories.firstWhere(
+      (c) => c.id == _selectedCategory,
+      orElse: () => categories.first,
+    );
 
     return DraggableScrollableSheet(
       initialChildSize: 0.88,
@@ -205,7 +209,7 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
             color: Color(0xFFF8FAFC),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             boxShadow: [
-              BoxShadow(color: Colors.black26, blurRadius: 30, offset: Offset(0, -6)),
+              BoxShadow(color: Color(0x28000000), blurRadius: 32, offset: Offset(0, -8)),
             ],
           ),
           child: Column(
@@ -213,70 +217,86 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
               // ── DRAG HANDLE ──
               Center(
                 child: Container(
-                  margin: const EdgeInsets.only(top: 12, bottom: 8),
-                  width: 44,
-                  height: 5,
+                  margin: const EdgeInsets.only(top: 10, bottom: 6),
+                  width: 40,
+                  height: 4,
                   decoration: BoxDecoration(
                     color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
 
               // ── HEADER ──
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 8, 16, 12),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF8FAFC),
+                ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              'Transparent Rate Card',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF0F172A),
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFECFDF5),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFFA7F3D0)),
-                              ),
-                              child: Text(
-                                'Mysuru & BLR',
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              Text(
+                                'Transparent Rate Card',
                                 style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF059669),
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF0F172A),
+                                  letterSpacing: -0.4,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Fixed price estimates • Zero doorstep bargaining',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF64748B),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFECFDF5),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                                ),
+                                child: Text(
+                                  'Mysuru & BLR',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: const Color(0xFF047857),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 3),
+                          Text(
+                            'Fixed price estimates • Zero doorstep bargaining',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
-                      splashRadius: 20,
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: () => Navigator.of(context).pop(),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFE2E8F0),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.close_rounded, color: Color(0xFF334155), size: 18),
+                      ),
                     ),
                   ],
                 ),
@@ -284,10 +304,10 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
 
               // ── CATEGORY TABS (HORIZONTAL SCROLL) ──
               SizedBox(
-                height: 44,
+                height: 42,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: categories.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
@@ -299,24 +319,25 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
                         setState(() => _selectedCategory = cat.id);
                       },
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF059669) : Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          color: isSelected ? cat.color : Colors.white,
+                          borderRadius: BorderRadius.circular(999),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF059669) : const Color(0xFFE2E8F0),
+                            color: isSelected ? cat.color : const Color(0xFFE2E8F0),
                             width: 1.2,
                           ),
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: const Color(0xFF059669).withValues(alpha: 0.25),
-                                    blurRadius: 8,
+                                    color: cat.color.withValues(alpha: 0.28),
+                                    blurRadius: 10,
                                     offset: const Offset(0, 3),
-                                  )
+                                  ),
                                 ]
-                              : null,
+                              : const [],
                         ),
                         child: Row(
                           children: [
@@ -348,54 +369,73 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
               Expanded(
                 child: ListView(
                   controller: scrollController,
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                   children: [
                     // ── VISITING FEE TRANSPARENCY NOTICE ──
-                    Container(
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 260),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFF0FDF4), Color(0xFFECFDF5)],
+                        gradient: LinearGradient(
+                          colors: _isVisitingFeeWaived
+                              ? const [Color(0xFF059669), Color(0xFF047857)]
+                              : const [Color(0xFFF0FDF4), Color(0xFFECFDF5)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFA7F3D0)),
+                        border: Border.all(
+                          color: _isVisitingFeeWaived
+                              ? const Color(0xFF059669)
+                              : const Color(0xFFA7F3D0),
+                        ),
                       ),
                       child: Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(9),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                              color: _isVisitingFeeWaived
+                                  ? Colors.white.withValues(alpha: 0.2)
+                                  : const Color(0xFF10B981).withValues(alpha: 0.14),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.shield_outlined, color: Color(0xFF059669), size: 20),
+                            child: Icon(
+                              _isVisitingFeeWaived ? Icons.verified_rounded : Icons.shield_outlined,
+                              color: _isVisitingFeeWaived ? Colors.white : const Color(0xFF059669),
+                              size: 20,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 6,
+                                  runSpacing: 4,
                                   children: [
                                     Text(
-                                      'Doorstep Diagnostic: ₹${kVisitingFee.toInt()}',
+                                      _isVisitingFeeWaived
+                                          ? 'Doorstep Diagnostic: FREE'
+                                          : 'Doorstep Diagnostic: ₹${kVisitingFee.toInt()}',
                                       style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF065F46),
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: _isVisitingFeeWaived ? Colors.white : const Color(0xFF065F46),
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF059669),
-                                        borderRadius: BorderRadius.circular(4),
+                                        color: _isVisitingFeeWaived
+                                            ? Colors.white.withValues(alpha: 0.22)
+                                            : const Color(0xFF059669),
+                                        borderRadius: BorderRadius.circular(5),
                                       ),
                                       child: Text(
-                                        'WAIVED > ₹199',
+                                        _isVisitingFeeWaived ? '₹99 SAVED' : 'WAIVED > ₹199',
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w800,
@@ -405,12 +445,16 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: 3),
                                 Text(
-                                  'If your repair total is ₹199 or more, the visiting fee is 100% waived or adjusted in your final bill.',
+                                  _isVisitingFeeWaived
+                                      ? 'Your estimate qualifies — visiting fee is 100% waived.'
+                                      : 'Add services worth ₹199 or more to get the visiting fee 100% waived.',
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 11.5,
-                                    color: const Color(0xFF047857),
+                                    color: _isVisitingFeeWaived
+                                        ? Colors.white.withValues(alpha: 0.9)
+                                        : const Color(0xFF047857),
                                     height: 1.3,
                                   ),
                                 ),
@@ -421,26 +465,30 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
                       ),
                     ),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
 
                     // ── SECTION TITLE ──
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Standard Job Estimates',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF0F172A),
+                        Expanded(
+                          child: Text(
+                            'Standard Job Estimates',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF0F172A),
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
-                          'Tap + to calculate',
+                          '${currentCatItems.length} services',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF94A3B8),
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF64748B),
                           ),
                         ),
                       ],
@@ -451,11 +499,13 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
                     // ── ITEM CARDS ──
                     ...currentCatItems.map((item) {
                       final qty = _quantities[item.id] ?? 0;
-                      return Container(
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: qty > 0 ? const Color(0xFFF0FDF4) : Colors.white,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: qty > 0 ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
@@ -463,91 +513,145 @@ class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorShee
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.03),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
+                              color: qty > 0
+                                  ? const Color(0x16059669)
+                                  : const Color(0x0A0F172A),
+                              blurRadius: qty > 0 ? 12 : 8,
+                              offset: const Offset(0, 3),
                             ),
                           ],
                         ),
                         child: Row(
                           children: [
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: activeCat.color.withValues(alpha: 0.10),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(activeCat.icon, color: activeCat.color, size: 20),
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     item.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 14,
+                                      fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF1E293B),
+                                      color: const Color(0xFF0F172A),
                                     ),
                                   ),
-                                  const SizedBox(height: 3),
-                                  Row(
+                                  const SizedBox(height: 5),
+                                  Wrap(
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    spacing: 8,
+                                    runSpacing: 4,
                                     children: [
-                                      const Icon(Icons.schedule_rounded, size: 12, color: Color(0xFF94A3B8)),
-                                      const SizedBox(width: 4),
                                       Text(
-                                        item.duration,
+                                        '₹${item.price.toInt()}',
                                         style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11.5,
-                                          color: const Color(0xFF64748B),
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                          color: const Color(0xFF059669),
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF1F5F9),
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.schedule_rounded, size: 11, color: Color(0xFF64748B)),
+                                            const SizedBox(width: 3),
+                                            Text(
+                                              item.duration,
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: const Color(0xFF64748B),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    '₹${item.price.toInt()}',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF059669),
-                                    ),
-                                  ),
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 10),
 
-                            // Quantity Selector Stepper
-                            Container(
+                            // Quantity Selector Stepper / Add Pill
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
                               height: 36,
                               decoration: BoxDecoration(
-                                color: qty > 0 ? const Color(0xFFECFDF5) : const Color(0xFFF1F5F9),
+                                color: qty > 0 ? const Color(0xFF059669) : Colors.white,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: qty > 0 ? const Color(0xFFA7F3D0) : const Color(0xFFE2E8F0),
+                                  color: qty > 0 ? const Color(0xFF059669) : const Color(0xFFCBD5E1),
+                                  width: 1.2,
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (qty > 0) ...[
-                                    IconButton(
-                                      icon: const Icon(Icons.remove, size: 16),
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                      color: const Color(0xFF065F46),
-                                      onPressed: () => _decrement(item.id),
-                                    ),
-                                    Text(
-                                      '$qty',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF065F46),
+                              child: qty == 0
+                                  ? InkWell(
+                                      onTap: () => _increment(item.id),
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.add_rounded, size: 16, color: Color(0xFF059669)),
+                                            const SizedBox(width: 2),
+                                            Text(
+                                              'Add',
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: const Color(0xFF059669),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
+                                    )
+                                  : Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(Icons.remove_rounded, size: 15),
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                          color: Colors.white,
+                                          onPressed: () => _decrement(item.id),
+                                        ),
+                                        Text(
+                                          '$qty',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.add_rounded, size: 15),
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                          color: Colors.white,
+                                          onPressed: () => _increment(item.id),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                  IconButton(
-                                    icon: Icon(Icons.add, size: 16, color: qty > 0 ? const Color(0xFF065F46) : const Color(0xFF334155)),
-                                    padding: EdgeInsets.zero,
-                                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                    onPressed: () => _increment(item.id),
-                                  ),
-                                ],
-                              ),
                             ),
                           ],
                         ),
