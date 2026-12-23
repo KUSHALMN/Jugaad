@@ -209,49 +209,30 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
               ],
             ),
             actions: [
-              TextButton.icon(
-                onPressed: () {
-                  JugaadHaptics.selection();
-                  final rawSkills = data['skills'];
-                  final trade = (rawSkills is List && rawSkills.isNotEmpty)
-                      ? rawSkills.first.toString()
-                      : (data['trade']?.toString() ?? 'Verified Technician');
-                  WorkerGatePassDialog.show(
-                    context,
-                    workerName: (data['full_name'] ?? data['name'] ?? 'Jugaad Partner').toString(),
-                    trade: trade,
-                    avatarUrl: data['avatar_url']?.toString(),
-                    isVerified: (data['approval_status'] ?? 'approved') == 'approved',
-                  );
-                },
-                icon: const Icon(Icons.badge_rounded, size: 15, color: Color(0xFF0F172A)),
-                label: Text(
-                  'Gate ID',
-                  style: GoogleFonts.plusJakartaSans(
-                    color: const Color(0xFF0F172A),
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ),
               Padding(
                 padding: const EdgeInsets.only(right: 12.0),
                 child: TextButton.icon(
                   onPressed: () {
-                    Navigator.push(
+                    JugaadHaptics.selection();
+                    final rawSkills = data['skills'];
+                    final trade = (rawSkills is List && rawSkills.isNotEmpty)
+                        ? rawSkills.first.toString()
+                        : (data['trade']?.toString() ?? 'Verified Technician');
+                    WorkerGatePassDialog.show(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => EditWorkerProfileScreen(currentData: data),
-                      ),
+                      workerName: (data['full_name'] ?? data['name'] ?? 'Jugaad Partner').toString(),
+                      trade: trade,
+                      avatarUrl: (data['face_photo_url'] ?? data['avatar_url'])?.toString(),
+                      isVerified: (data['approval_status'] ?? 'approved') == 'approved',
                     );
                   },
-                  icon: const Icon(Icons.edit_outlined, size: 15, color: Color(0xFF059669)),
+                  icon: const Icon(Icons.badge_rounded, size: 15, color: Color(0xFF065F46)),
                   label: Text(
-                    'Edit',
+                    'Gate ID',
                     style: GoogleFonts.plusJakartaSans(
-                      color: const Color(0xFF059669),
+                      color: const Color(0xFF065F46),
                       fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                      fontSize: 12.5,
                     ),
                   ),
                   style: TextButton.styleFrom(
