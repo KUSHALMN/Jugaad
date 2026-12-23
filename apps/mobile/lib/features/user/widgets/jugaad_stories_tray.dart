@@ -55,8 +55,11 @@ class StoryDiagnosisItem {
   String get title => '$titleLine1 $titleLine2';
 }
 
-class JugaadStoriesTray extends StatelessWidget {
+class JugaadStoriesTray extends StatefulWidget {
   const JugaadStoriesTray({super.key});
+
+  @override
+  State<JugaadStoriesTray> createState() => _JugaadStoriesTrayState();
 
   static const List<StoryDiagnosisItem> stories = [
     StoryDiagnosisItem(
@@ -511,8 +514,38 @@ class JugaadStoriesTray extends StatelessWidget {
     );
   }
 
+}
+
+class _JugaadStoriesTrayState extends State<JugaadStoriesTray>
+    with SingleTickerProviderStateMixin {
+  int _slideIndex = 0;
+  int _hoveredCount = 0;
+  Timer? _slideTimer;
+  late final AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat();
+    _slideTimer = Timer.periodic(const Duration(milliseconds: 3000), (_) {
+      if (!mounted || _hoveredCount > 0) return;
+      setState(() => _slideIndex = (_slideIndex + 1) % 3);
+    });
+  }
+
+  @override
+  void dispose() {
+    _slideTimer?.cancel();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final stories = JugaadStoriesTray.stories;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -524,7 +557,7 @@ class JugaadStoriesTray extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               GestureDetector(
-                onTap: () => _showVideoRecordingSheet(context),
+                onTap: () => widget._showVideoRecordingSheet(context),
                 child: Container(
                   width: 38,
                   height: 38,
@@ -590,7 +623,7 @@ class JugaadStoriesTray extends StatelessWidget {
               MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
-                  onTap: () => _showVideoRecordingSheet(context),
+                  onTap: () => widget._showVideoRecordingSheet(context),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
@@ -640,7 +673,15 @@ class JugaadStoriesTray extends StatelessWidget {
                           child: _TipVideoCard(
                             story: stories[index],
                             index: index,
-                            onTap: () => _showDiagnosisModal(context, stories[index]),
+                            slideIndex: _slideIndex,
+                            pulseController: _pulseController,
+                            onHoverChanged: (hovered) {
+                              if (!mounted) return;
+                              setState(() {
+                                _hoveredCount = (_hoveredCount + (hovered ? 1 : -1)).clamp(0, stories.length);
+                              });
+                            },
+                            onTap: () => widget._showDiagnosisModal(context, stories[index]),
                           ),
                         ),
                       );
@@ -660,7 +701,15 @@ class JugaadStoriesTray extends StatelessWidget {
                     child: _TipVideoCard(
                       story: stories[index],
                       index: index,
-                      onTap: () => _showDiagnosisModal(context, stories[index]),
+                      slideIndex: _slideIndex,
+                      pulseController: _pulseController,
+                      onHoverChanged: (hovered) {
+                        if (!mounted) return;
+                        setState(() {
+                          _hoveredCount = (_hoveredCount + (hovered ? 1 : -1)).clamp(0, stories.length);
+                        });
+                      },
+                      onTap: () => widget._showDiagnosisModal(context, stories[index]),
                     ),
                   ),
                 ),
@@ -677,11 +726,17 @@ class JugaadStoriesTray extends StatelessWidget {
 class _TipVideoCard extends StatefulWidget {
   final StoryDiagnosisItem story;
   final int index;
+  final int slideIndex;
+  final AnimationController pulseController;
+  final ValueChanged<bool> onHoverChanged;
   final VoidCallback onTap;
 
   const _TipVideoCard({
     required this.story,
     required this.index,
+    required this.slideIndex,
+    required this.pulseController,
+    required this.onHoverChanged,
     required this.onTap,
   });
 
@@ -689,36 +744,12 @@ class _TipVideoCard extends StatefulWidget {
   State<_TipVideoCard> createState() => _TipVideoCardState();
 }
 
-class _TipVideoCardState extends State<_TipVideoCard>
-    with SingleTickerProviderStateMixin {
+class _TipVideoCardState extends State<_TipVideoCard> {
   bool _isHovered = false;
   bool _isPressed = false;
-  int _slideIndex = 0;
-  Timer? _slideTimer;
-  late final AnimationController _pulseController;
 
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1600),
-    )..repeat();
-    _slideTimer = Timer.periodic(
-      Duration(milliseconds: 2800 + (widget.index % 3) * 450),
-      (_) {
-        if (!mounted || _isHovered) return;
-        setState(() => _slideIndex = (_slideIndex + 1) % 3);
-      },
-    );
-  }
-
-  @override
-  void dispose() {
-    _slideTimer?.cancel();
-    _pulseController.dispose();
-    super.dispose();
-  }
+  int get _slideIndex => widget.slideIndex;
+  AnimationController get _pulseController => widget.pulseController;
 
   Widget _buildSlideContent(StoryDiagnosisItem story) {
     switch (_slideIndex) {
@@ -979,7 +1010,7 @@ class _TipVideoCardState extends State<_TipVideoCard>
               child: AnimatedBuilder(
                 animation: _pulseController,
                 builder: (context, child) {
-                  final t = (_pulseController.value + widget.index * 0.2) % 1.0;
+                  final t = _pulseController.value;
                   return Stack(
                     alignment: Alignment.center,
                     children: [
@@ -1087,11 +1118,17 @@ class _TipVideoCardState extends State<_TipVideoCard>
     return RepaintBoundary(
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() {
-          _isHovered = false;
-          _isPressed = false;
-        }),
+        onEnter: (_) {
+          setState(() => _isHovered = true);
+          widget.onHoverChanged(true);
+        },
+        onExit: (_) {
+          setState(() {
+            _isHovered = false;
+            _isPressed = false;
+          });
+          widget.onHoverChanged(false);
+        },
         child: GestureDetector(
           onTapDown: (_) => setState(() => _isPressed = true),
           onTapCancel: () => setState(() => _isPressed = false),
@@ -1265,7 +1302,7 @@ class _TipVideoCardState extends State<_TipVideoCard>
         ),
       ),
     )
-        .animate(delay: Duration(milliseconds: widget.index.clamp(0, 6) * 65))
+        .animate()
         .fadeIn(duration: 320.ms, curve: Curves.easeOutCubic)
         .slideY(begin: 0.12, end: 0, duration: 340.ms, curve: Curves.easeOutCubic)
         .scale(begin: const Offset(0.95, 0.95), end: const Offset(1.0, 1.0), curve: Curves.easeOutCubic);
