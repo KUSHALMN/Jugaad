@@ -555,6 +555,14 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
     required bool isVerified,
     required Map<String, dynamic> data,
   }) {
+    final facePhotoUrl = (data['face_photo_url'] ?? data['avatar_url'] ?? data['profile_photo'])?.toString();
+    final hasFacePhoto = facePhotoUrl != null && facePhotoUrl.startsWith('http');
+    final isFaceVerified = data['face_verified'] == true ||
+        (data['documents'] is List &&
+            (data['documents'] as List).any(
+              (d) => d is Map && d['name'] == 'profile_photo' && d['live_verified'] == true,
+            ));
+
     return Container(
       padding: const EdgeInsets.all(18.0),
       decoration: BoxDecoration(
@@ -585,14 +593,19 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
                 child: CircleAvatar(
                   radius: 30,
                   backgroundColor: const Color(0xFFECFDF5),
-                  child: Text(
-                    initials,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF059669),
-                    ),
-                  ),
+                  backgroundImage: hasFacePhoto
+                      ? CachedNetworkImageProvider(facePhotoUrl, maxWidth: 160, maxHeight: 160)
+                      : null,
+                  child: hasFacePhoto
+                      ? null
+                      : Text(
+                          initials,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF059669),
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -643,28 +656,63 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF0FDF4),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFBBF7D0)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.verified_outlined, size: 12, color: Color(0xFF16A34A)),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Level 2 Certified • Top Fleet',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF16A34A),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0FDF4),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: const Color(0xFFBBF7D0)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.verified_outlined, size: 12, color: Color(0xFF16A34A)),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Level 2 Certified',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF16A34A),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: isFaceVerified ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: isFaceVerified ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
                             ),
                           ),
-                        ],
-                      ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                isFaceVerified ? Icons.face_retouching_natural_rounded : Icons.warning_amber_rounded,
+                                size: 12,
+                                color: isFaceVerified ? const Color(0xFF059669) : const Color(0xFFD97706),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                isFaceVerified ? 'Live Face ID' : 'Face KYC Pending',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: isFaceVerified ? const Color(0xFF047857) : const Color(0xFFB45309),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
