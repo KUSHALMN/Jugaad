@@ -1634,60 +1634,7 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
     required String label,
     required VoidCallback onTap,
   }) {
-    bool isHovered = false;
-    return StatefulBuilder(
-      builder: (context, setHoverState) {
-        return MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => setHoverState(() => isHovered = true),
-          onExit: (_) => setHoverState(() => isHovered = false),
-          child: InkWell(
-            onTap: () {
-              JugaadHaptics.light();
-              onTap();
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 140),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: isHovered ? const Color(0xFFF8FAFC) : Colors.transparent,
-                border: Border(
-                  bottom: BorderSide(
-                    color: isHovered ? const Color(0xFFCBD5E1) : const Color(0xFFF1F5F9),
-                    width: 1.0,
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    icon,
-                    color: isHovered ? const Color(0xFF059669) : const Color(0xFF64748B),
-                    size: 20,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: const Color(0xFF0F172A),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: isHovered ? const Color(0xFF059669) : const Color(0xFF94A3B8),
-                    size: 13,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
+    return _PortalMenuListItem(icon: icon, label: label, onTap: onTap);
   }
 
   Widget _buildSkeleton() {
@@ -1841,6 +1788,86 @@ class _PortalActionTileState extends State<_PortalActionTile> {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PortalMenuListItem extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _PortalMenuListItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  State<_PortalMenuListItem> createState() => _PortalMenuListItemState();
+}
+
+class _PortalMenuListItemState extends State<_PortalMenuListItem> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: InkWell(
+        onTap: () {
+          JugaadHaptics.light();
+          widget.onTap();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          decoration: BoxDecoration(
+            color: _isHovered ? const Color(0xFFF8FAFC) : Colors.transparent,
+            border: Border(
+              bottom: BorderSide(
+                color: _isHovered ? const Color(0xFFE2E8F0) : const Color(0xFFF1F5F9),
+                width: 1.0,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: _isHovered ? const Color(0xFFECFDF5) : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  widget.icon,
+                  color: _isHovered ? const Color(0xFF059669) : const Color(0xFF475569),
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  widget.label,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: const Color(0xFF0F172A),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: _isHovered ? const Color(0xFF059669) : const Color(0xFF94A3B8),
+                size: 13,
+              ),
+            ],
           ),
         ),
       ),
