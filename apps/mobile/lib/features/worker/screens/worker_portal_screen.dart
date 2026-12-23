@@ -894,21 +894,29 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.account_balance_wallet_rounded, size: 16, color: Color(0xFF16A34A)),
-                  const SizedBox(width: 6),
-                  Text(
-                    'TODAY\'S NET EARNINGS',
-                    style: GoogleFonts.plusJakartaSans(
-                      color: const Color(0xFF15803D),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.account_balance_wallet_rounded, size: 16, color: Color(0xFF059669)),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'TODAY\'S EARNINGS',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: const Color(0xFF065F46),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.9,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () {
                   JugaadHaptics.selection();
@@ -917,15 +925,15 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
                     MaterialPageRoute(builder: (_) => const EarningsScreen()),
                   );
                 },
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(999),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF16A34A),
-                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xFF059669),
+                    borderRadius: BorderRadius.circular(999),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF16A34A).withValues(alpha: 0.22),
+                        color: const Color(0xFF059669).withValues(alpha: 0.25),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -934,16 +942,16 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.bolt_rounded, size: 14, color: Colors.white),
-                      const SizedBox(width: 4),
                       Text(
-                        'Withdraw / Bank',
+                        'Withdraw',
                         style: GoogleFonts.plusJakartaSans(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                           fontSize: 11.5,
                         ),
                       ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward_rounded, size: 13, color: Colors.white),
                     ],
                   ),
                 ),
