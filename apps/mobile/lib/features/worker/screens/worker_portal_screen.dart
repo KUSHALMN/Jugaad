@@ -1499,6 +1499,20 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
               spacing: 8,
               runSpacing: 8,
               children: specialities.map((skill) {
+                final lower = skill.toLowerCase();
+                final IconData skillIcon = lower.contains('electr')
+                    ? Icons.bolt_rounded
+                    : lower.contains('plumb')
+                        ? Icons.water_drop_rounded
+                        : lower.contains('ac')
+                            ? Icons.ac_unit_rounded
+                            : lower.contains('carpent')
+                                ? Icons.carpenter_rounded
+                                : lower.contains('paint')
+                                    ? Icons.format_paint_rounded
+                                    : lower.contains('clean')
+                                        ? Icons.cleaning_services_rounded
+                                        : Icons.build_rounded;
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
@@ -1509,7 +1523,7 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 14),
+                      Icon(skillIcon, color: const Color(0xFF059669), size: 14),
                       const SizedBox(width: 6),
                       Text(
                         skill,
