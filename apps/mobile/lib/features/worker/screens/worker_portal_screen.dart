@@ -469,34 +469,44 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
 
               // Status Description
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          activeOnlineStatus ? 'ONLINE — READY FOR JOBS' : 'OFFLINE — DUTY PAUSED',
-                          style: GoogleFonts.plusJakartaSans(
-                            color: activeOnlineStatus ? const Color(0xFF065F46) : const Color(0xFF0F172A),
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.6,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Column(
+                    key: ValueKey(activeOnlineStatus),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              activeOnlineStatus ? 'ON DUTY • LIVE' : 'OFFLINE • PAUSED',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: activeOnlineStatus ? const Color(0xFF065F46) : const Color(0xFF0F172A),
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      activeOnlineStatus
-                          ? 'Broadcasting GPS • Priority dispatch active'
-                          : 'Switch online to receive new client bookings',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: activeOnlineStatus ? const Color(0xFF047857) : const Color(0xFF64748B),
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        activeOnlineStatus
+                            ? 'Mysuru • 15 km radius • Priority dispatch'
+                            : 'Toggle on to receive nearby house jobs',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: activeOnlineStatus ? const Color(0xFF047857) : const Color(0xFF64748B),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
