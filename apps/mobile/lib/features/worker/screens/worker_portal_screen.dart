@@ -759,6 +759,63 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    JugaadHaptics.selection();
+                    final rawSkills = data['skills'];
+                    final trade = (rawSkills is List && rawSkills.isNotEmpty)
+                        ? rawSkills.first.toString()
+                        : (data['trade']?.toString() ?? 'Verified Technician');
+                    WorkerGatePassDialog.show(
+                      context,
+                      workerName: name,
+                      trade: trade,
+                      avatarUrl: facePhotoUrl,
+                      isVerified: isVerified,
+                    );
+                  },
+                  icon: const Icon(Icons.badge_outlined, size: 15),
+                  label: const Text('Gate ID Pass'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF065F46),
+                    backgroundColor: const Color(0xFFF0FDF4),
+                    side: const BorderSide(color: Color(0xFFA7F3D0)),
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    textStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    JugaadHaptics.light();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => EditWorkerProfileScreen(currentData: data),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.edit_outlined, size: 15),
+                  label: const Text('Edit Profile'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF334155),
+                    backgroundColor: const Color(0xFFF8FAFC),
+                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    textStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     ).animate().fadeIn(delay: 100.ms, duration: 400.ms).slideY(begin: 0.05, duration: 400.ms);
