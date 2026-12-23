@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -423,44 +424,46 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
           padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 16.0),
           child: Row(
             children: [
-              // Animated Pulse Radar Ring
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (activeOnlineStatus)
-                    AnimatedBuilder(
-                      animation: _pulseController,
-                      builder: (context, child) {
-                        final scale = 1.0 + (_pulseController.value * 0.45);
-                        final opacity = (1.0 - _pulseController.value).clamp(0.0, 1.0);
-                        return Container(
-                          width: 44 * scale,
-                          height: 44 * scale,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: const Color(0xFF34D399).withValues(alpha: opacity * 0.4),
-                          ),
-                        );
-                      },
-                    ),
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: activeOnlineStatus ? const Color(0xFF16A34A) : const Color(0xFFF1F5F9),
-                      border: Border.all(
-                        color: activeOnlineStatus ? const Color(0xFFA7F3D0) : const Color(0xFFCBD5E1),
-                        width: 2.0,
+              // Animated Pulse Radar Ring (isolated from surrounding repaints)
+              RepaintBoundary(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (activeOnlineStatus)
+                      AnimatedBuilder(
+                        animation: _pulseController,
+                        builder: (context, child) {
+                          final scale = 1.0 + (_pulseController.value * 0.45);
+                          final opacity = (1.0 - _pulseController.value).clamp(0.0, 1.0);
+                          return Container(
+                            width: 44 * scale,
+                            height: 44 * scale,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF34D399).withValues(alpha: opacity * 0.4),
+                            ),
+                          );
+                        },
+                      ),
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: activeOnlineStatus ? const Color(0xFF16A34A) : const Color(0xFFF1F5F9),
+                        border: Border.all(
+                          color: activeOnlineStatus ? const Color(0xFFA7F3D0) : const Color(0xFFCBD5E1),
+                          width: 2.0,
+                        ),
+                      ),
+                      child: Icon(
+                        activeOnlineStatus ? Icons.radar_rounded : Icons.nightlight_round,
+                        color: activeOnlineStatus ? Colors.white : const Color(0xFF475569),
+                        size: 20,
                       ),
                     ),
-                    child: Icon(
-                      activeOnlineStatus ? Icons.radar_rounded : Icons.nightlight_round,
-                      color: activeOnlineStatus ? Colors.white : const Color(0xFF475569),
-                      size: 20,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(width: 14),
 
