@@ -37,6 +37,7 @@ class WorkerPortalScreen extends ConsumerStatefulWidget {
 
 class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with TickerProviderStateMixin {
   bool? _optimisticOnlineStatus;
+  int? _selectedSparkDay;
 
   late AnimationController _entryController;
   late AnimationController _ratingController;
@@ -1074,12 +1075,18 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              Text(
-                'Peak ₹$maxVal',
-                style: GoogleFonts.plusJakartaSans(
-                  color: const Color(0xFF059669),
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                child: Text(
+                  _selectedSparkDay != null
+                      ? '${dayLabels[_selectedSparkDay!]}: ₹${dayValues[_selectedSparkDay!]}'
+                      : 'Peak ₹$maxVal',
+                  key: ValueKey(_selectedSparkDay ?? -1),
+                  style: GoogleFonts.plusJakartaSans(
+                    color: const Color(0xFF059669),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -1096,39 +1103,48 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: List.generate(dayValues.length, (i) {
                     final isToday = i == dayValues.length - 1;
+                    final isSelected = _selectedSparkDay == i || (_selectedSparkDay == null && isToday);
                     final ratio = (dayValues[i] / maxVal).clamp(0.18, 1.0);
                     final barHeight = (30.0 * ratio * t).clamp(4.0, 30.0);
                     return Expanded(
-                      child: Tooltip(
-                        message: '${dayLabels[i]}: ₹${dayValues[i]}',
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Container(
-                              width: isToday ? 14 : 10,
-                              height: barHeight,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                  colors: isToday
-                                      ? const [Color(0xFF059669), Color(0xFF34D399)]
-                                      : const [Color(0xFFA7F3D0), Color(0xFF6EE7B7)],
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          JugaadHaptics.selection();
+                          setState(() => _selectedSparkDay = i);
+                        },
+                        child: Tooltip(
+                          message: '${dayLabels[i]}: ₹${dayValues[i]}',
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                width: isSelected ? 14 : 10,
+                                height: barHeight,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: isSelected
+                                        ? const [Color(0xFF059669), Color(0xFF34D399)]
+                                        : const [Color(0xFFA7F3D0), Color(0xFF6EE7B7)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(5),
                                 ),
-                                borderRadius: BorderRadius.circular(5),
                               ),
-                            ),
                             const SizedBox(height: 4),
                             Text(
                               dayLabels[i],
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 9.5,
-                                fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
-                                color: isToday ? const Color(0xFF059669) : const Color(0xFF64748B),
+                                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                color: isSelected ? const Color(0xFF059669) : const Color(0xFF64748B),
                               ),
                             ),
                           ],
                         ),
+                      ),
                       ),
                     );
                   }),
