@@ -18,7 +18,8 @@ void main() {
   group('Watch Tip Videos Redesign Widget Tests', () {
     testWidgets('renders Watch Tip Videos header, subtitle, and 30s record pill', (tester) async {
       await tester.pumpWidget(buildTestableWidget(const JugaadStoriesTray()));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
 
       // Check header title (RichText "Watch Tip Videos") and subtitle
       expect(
@@ -45,7 +46,8 @@ void main() {
       });
 
       await tester.pumpWidget(buildTestableWidget(const JugaadStoriesTray()));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
 
       // Verify all 5 tip video cards exist
       expect(find.text('AC'), findsOneWidget);
@@ -73,11 +75,13 @@ void main() {
 
     testWidgets('tapping an issue card opens full-screen blurred video player without step text', (tester) async {
       await tester.pumpWidget(buildTestableWidget(const JugaadStoriesTray()));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
 
       // Tap the AC issue card
       await tester.tap(find.text('AC'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       // Full-screen blurred player opens without text step instructions
       expect(find.text('30-SECOND QUICK DIAGNOSIS GUIDE'), findsNothing);
@@ -89,11 +93,13 @@ void main() {
 
     testWidgets('tapping camera button opens 30s video recording sheet', (tester) async {
       await tester.pumpWidget(buildTestableWidget(const JugaadStoriesTray()));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
 
       // Tap the video camera badge
       await tester.tap(find.byIcon(Icons.videocam_rounded));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       // Video recording bottom sheet appears
       expect(find.text('AI AUDIO/VIDEO'), findsOneWidget);
