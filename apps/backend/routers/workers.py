@@ -12,6 +12,7 @@ import uuid
 from shared.models import FCMTokenUpdate
 from shared import redis_client
 from services.spatial_telemetry import ingest_worker_telemetry, query_nearby_workers_fast
+from services.recommendation_engine import recommend_workers
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -156,6 +157,80 @@ def mask_phone_number(raw_phone: Optional[str]) -> Optional[str]:
         last2 = cleaned[-2:]
         return f"+91 {first2}*** ***{last2}"
     return "+91 ***** *****"
+
+
+@router.get("/recommended")
+def get_recommended_workers(
+    response: Response,
+    lat: Optional[float] = None,
+    lng: Optional[float] = None,
+    service_type: Optional[str] = None,
+    user_id: Optional[str] = None,
+    diversify: bool = True,
+    limit: int = 20,
+):
+    """
+    Returns workers ranked by the hybrid Bayesian + proximity + trust + affinity engine.
+    Includes explainable `recommendation_score` (0-100), `score_breakdown`, and `recommendation_reasons`.
+    """
+    try:
+        res = supabase.table("workers").select("*").limit(200).execute()
+        all_rows = res.data or []
+    except Exception as e:
+        logger.warning(f"Recommended workers query failed: {e}")
+        return {"status": "ok", "algorithm": "hybrid_bayesian_v1", "total": 0, "workers": []}
+
+    approved_rows = [
+        w
+        for w in all_rows
+        if str(w.get("status") or w.get("approval_status") or "").lower() in ("approved", "verified", "active")
+    ]
+    candidates = approved_rows if approved_rows else all_rows
+
+    past_ratings: dict[str, float] = {}
+    if user_id:
+        try:
+            rev_res = (
+                supabase.table("reviews")
+                .select("reviewee_id, rating")
+                .eq("reviewer_id", user_id)
+                .limit(100)
+                .execute()
+            )
+            for row in (rev_res.data or []):
+                wid = str(row.get("reviewee_id") or "")
+                if wid and row.get("rating") is not None:
+                    past_ratings[wid] = float(row["rating"])
+        except Exception as rev_err:
+            logger.warning(f"Personalization review history lookup skipped: {rev_err}")
+
+    ranked = recommend_workers(
+        candidates,
+        user_lat=lat,
+        user_lng=lng,
+        service_type=service_type,
+        past_worker_ratings=past_ratings or None,
+        diversify=diversify,
+        limit=limit,
+    )
+
+    # Strip internal/sensitive fields from public recommendation payload
+    safe_workers = []
+    for w in ranked:
+        safe = dict(w)
+        safe.pop("documents", None)
+        safe.pop("rejection_reason", None)
+        if safe.get("phone"):
+            safe["phone_masked"] = mask_phone_number(str(safe.pop("phone")))
+        safe_workers.append(safe)
+
+    response.headers["Cache-Control"] = "public, max-age=15"
+    return {
+        "status": "ok",
+        "algorithm": "hybrid_bayesian_v1",
+        "total": len(safe_workers),
+        "workers": safe_workers,
+    }
 
 
 _PUBLIC_PROFILE_CACHE: dict[str, tuple[float, dict]] = {}
