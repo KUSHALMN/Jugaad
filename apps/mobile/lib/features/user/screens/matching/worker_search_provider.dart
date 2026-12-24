@@ -155,11 +155,23 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
         ),
       );
 
+      final resolvedArea = (position.latitude >= 12.15 &&
+              position.latitude <= 12.45 &&
+              position.longitude >= 76.50 &&
+              position.longitude <= 76.80)
+          ? 'Mysuru'
+          : (position.latitude >= 12.75 &&
+                  position.latitude <= 13.25 &&
+                  position.longitude >= 77.35 &&
+                  position.longitude <= 77.85)
+              ? 'Bengaluru'
+              : 'Nearby Area';
+
       state = state.copyWith(
         hasLocationPermission: true,
         lat: position.latitude,
         lng: position.longitude,
-        activeLocationName: 'GPS (${position.latitude.toStringAsFixed(2)}, ${position.longitude.toStringAsFixed(2)})',
+        activeLocationName: resolvedArea,
         isResolvingLocation: false,
       );
 

@@ -502,42 +502,69 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                     child: _buildMapCanvas(state),
                   ),
 
-                  // 2. Fallback Banner if citywide fallback
-                  if (state.isCitywideFallback || (state.total == 0 && state.workers.isNotEmpty))
+                  // 2. Compact Dispatch Coverage HUD Pill (replaces duplicate amber banner)
+                  if (state.workers.isNotEmpty)
                     Positioned(
                       top: 12,
                       left: 16,
                       right: 16,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFFBEB),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFFCD34D)),
-                          boxShadow: [
-                            BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2)),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.stars_rounded, color: Color(0xFFD97706), size: 20),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                state.serviceType.isNotEmpty
-                                    ? 'No nearest ${state.serviceType}s within 5km — showing top-rated ${state.serviceType}s in Mysore.'
-                                    : 'No nearest workers within 5km — showing top-rated workers in Mysore.',
-                                style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF92400E)),
-                              ),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.96),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: (state.isCitywideFallback || state.total == 0)
+                                  ? const Color(0xFFFDE68A)
+                                  : const Color(0xFFA7F3D0),
                             ),
-                          ],
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x140F172A),
+                                blurRadius: 12,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: (state.isCitywideFallback || state.total == 0)
+                                      ? const Color(0xFFF59E0B)
+                                      : const Color(0xFF10B981),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  (state.isCitywideFallback || state.total == 0)
+                                      ? '${state.workers.length} Top-Rated Pros • Expanded to ${state.activeLocationName} • ~15m ETA'
+                                      : '${state.workers.length} Verified Pros Nearby • ${state.activeLocationName} • ~12m ETA',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: const Color(0xFF0F172A),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
 
                   // 3. Draggable Scrollable Sheet (Uber / Rapido Style)
                   DraggableScrollableSheet(
-                    initialChildSize: 0.45,
+                    initialChildSize: MediaQuery.sizeOf(context).width > 900 ? 0.50 : 0.45,
                     minChildSize: 0.18,
                     maxChildSize: 0.88,
                     builder: (context, scrollController) {
@@ -569,80 +596,113 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
   Widget _buildMapCanvas(WorkerSearchState state) {
     final categoryName = state.serviceType.isEmpty ? 'Workers' : state.serviceType;
     return Container(
-      color: const Color(0xFFE8ECEF),
+      color: const Color(0xFFEEF4F2),
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Background grid map pattern simulation
-          CustomPaint(
-            size: Size.infinite,
-            painter: _GridMapPainter(),
+          // Rich vector city map backdrop (isolated for 60fps static caching)
+          RepaintBoundary(
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: _GridMapPainter(),
+            ),
           ),
 
           // Search radar pulse when loading
           if (state.isLoading || state.isResolvingLocation)
-            LocalPulsingRadar(
-              color: AppColors.primary,
-              serviceType: categoryName,
+            Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.sizeOf(context).height * 0.28),
+              child: LocalPulsingRadar(
+                color: AppColors.primary,
+                serviceType: categoryName,
+              ),
             )
-          else ...[
-            // Subtle concentric dispatch range rings
-            Container(
-              width: 240,
-              height: 240,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.14),
-                  width: 1.2,
-                ),
-              ),
-            ),
-            Container(
-              width: 148,
-              height: 148,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.primary.withValues(alpha: 0.04),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.22),
-                  width: 1.2,
-                ),
-              ),
-            ),
-            // User location pin marker
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 3),
-                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
+          else
+            Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.sizeOf(context).height * 0.32),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Outer 10km coverage ring
+                  Container(
+                    width: MediaQuery.sizeOf(context).width > 900 ? 440 : 320,
+                    height: MediaQuery.sizeOf(context).width > 900 ? 250 : 210,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(Radius.elliptical(220, 125)),
+                      color: AppColors.primary.withValues(alpha: 0.02),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                        width: 1.0,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
+                  // Middle 5km dispatch ring
+                  Container(
+                    width: MediaQuery.sizeOf(context).width > 900 ? 290 : 220,
+                    height: MediaQuery.sizeOf(context).width > 900 ? 175 : 148,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(Radius.elliptical(145, 88)),
+                      color: AppColors.primary.withValues(alpha: 0.035),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.20),
+                        width: 1.2,
+                      ),
+                    ),
+                  ),
+                  // Range labels
+                  Positioned(
+                    top: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: Text(
+                        '5 km dispatch zone',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF475569),
+                        ),
+                      ),
+                    ),
+                  ),
+                  // User location pin marker
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
+                        ),
+                      ),
+                    ),
+                  ),
 
-            // Worker pins distributed cleanly around radial ring without overlap
-            ...List.generate(state.workers.length.clamp(0, 6), (index) {
-              final w = state.workers[index];
-              final isSelected = _selectedWorker != null && _selectedWorker['id'] == w['id'];
-              final name = (w['name'] ?? 'Worker').toString();
-              final count = state.workers.length.clamp(1, 6);
-              final angle = -math.pi / 2 + (index * (2 * math.pi / count));
-              final radiusX = 115.0 + (index.isEven ? 18.0 : 0.0);
-              final radiusY = 66.0 + (index.isOdd ? 12.0 : 0.0);
-              final dx = math.cos(angle) * radiusX;
-              final dy = math.sin(angle) * radiusY - 12.0;
+                  // Worker pins distributed cleanly around wider radial ring without clipping
+                  ...List.generate(state.workers.length.clamp(0, 6), (index) {
+                    final w = state.workers[index];
+                    final isSelected = _selectedWorker != null && _selectedWorker['id'] == w['id'];
+                    final name = (w['name'] ?? 'Worker').toString();
+                    final count = state.workers.length.clamp(1, 6);
+                    final isWide = MediaQuery.sizeOf(context).width > 900;
+                    final angle = -math.pi / 2 + (index * (2 * math.pi / count));
+                    final radiusX = (isWide ? 185.0 : 122.0) + (index.isEven ? 20.0 : 0.0);
+                    final radiusY = (isWide ? 82.0 : 62.0) + (index.isOdd ? 10.0 : 0.0);
+                    final dx = math.cos(angle) * radiusX;
+                    final dy = math.sin(angle) * radiusY;
 
               return Transform.translate(
                 offset: Offset(dx, dy),
@@ -694,7 +754,9 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                 ),
               );
             }),
-          ],
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -1144,17 +1206,131 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
 class _GridMapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFDCDFE3)
-      ..strokeWidth = 1.0;
+    final w = size.width;
+    final h = size.height;
 
-    const double step = 40.0;
-    for (double x = 0; x < size.width; x += step) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    // 1. Soft map canvas base with radial emerald dispatch vignette
+    final basePaint = Paint()..color = const Color(0xFFEEF4F2);
+    canvas.drawRect(Offset.zero & size, basePaint);
+
+    final glowCenter = Offset(w * 0.5, h * 0.34);
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          const Color(0xFF10B981).withValues(alpha: 0.14),
+          const Color(0xFF10B981).withValues(alpha: 0.04),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.45, 1.0],
+      ).createShader(Rect.fromCircle(center: glowCenter, radius: w * 0.42));
+    canvas.drawCircle(glowCenter, w * 0.42, glowPaint);
+
+    // 2. Subtle city park & green zone polygons
+    final parkPaint = Paint()..color = const Color(0xFFD5ECE0);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.06, h * 0.10, w * 0.16, h * 0.14),
+        const Radius.circular(28),
+      ),
+      parkPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.76, h * 0.08, w * 0.18, h * 0.16),
+        const Radius.circular(32),
+      ),
+      parkPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.14, h * 0.42, w * 0.11, h * 0.09),
+        const Radius.circular(20),
+      ),
+      parkPaint,
+    );
+
+    // 3. Soft lake / water feature accent
+    final waterPath = Path()
+      ..moveTo(w * 0.80, h * 0.30)
+      ..quadraticBezierTo(w * 0.90, h * 0.28, w * 0.95, h * 0.36)
+      ..quadraticBezierTo(w * 0.92, h * 0.46, w * 0.82, h * 0.44)
+      ..quadraticBezierTo(w * 0.74, h * 0.39, w * 0.80, h * 0.30)
+      ..close();
+    canvas.drawPath(waterPath, Paint()..color = const Color(0xFFCFE6F7));
+
+    // 4. Subtle city block buildings grid
+    final blockPaint = Paint()..color = const Color(0xFFE3EBE8);
+    const double blockStep = 64.0;
+    for (double x = 16; x < w; x += blockStep) {
+      for (double y = 16; y < h; y += blockStep) {
+        final hash = ((x.toInt() * 31 + y.toInt() * 17) % 100);
+        if (hash < 45) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(x, y, 26 + (hash % 14).toDouble(), 18 + (hash % 12).toDouble()),
+              const Radius.circular(4),
+            ),
+            blockPaint,
+          );
+        }
+      }
     }
-    for (double y = 0; y < size.height; y += step) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+
+    // 5. Fine secondary street network
+    final streetPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.72)
+      ..strokeWidth = 2.0
+      ..style = PaintingStyle.stroke;
+    for (double x = 0; x < w; x += 64) {
+      canvas.drawLine(Offset(x, 0), Offset(x, h), streetPaint);
     }
+    for (double y = 0; y < h; y += 64) {
+      canvas.drawLine(Offset(0, y), Offset(w, y), streetPaint);
+    }
+
+    // 6. Major curved arterial roads & ring road (casing + crisp white fill)
+    final roadCasing = Paint()
+      ..color = const Color(0xFFCBD5E1).withValues(alpha: 0.55)
+      ..strokeWidth = 10.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final roadFill = Paint()
+      ..color = Colors.white.withValues(alpha: 0.96)
+      ..strokeWidth = 7.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    final hArterial = Path()
+      ..moveTo(0, h * 0.28)
+      ..cubicTo(w * 0.28, h * 0.24, w * 0.62, h * 0.36, w, h * 0.26);
+    final vArterial = Path()
+      ..moveTo(w * 0.32, 0)
+      ..cubicTo(w * 0.36, h * 0.22, w * 0.44, h * 0.42, w * 0.38, h);
+    final diagArterial = Path()
+      ..moveTo(w * 0.70, 0)
+      ..quadraticBezierTo(w * 0.56, h * 0.26, w * 0.78, h * 0.62);
+
+    for (final p in [hArterial, vArterial, diagArterial]) {
+      canvas.drawPath(p, roadCasing);
+      canvas.drawPath(p, roadFill);
+    }
+
+    // Subtle Ring Road loop around dispatch center
+    final ringRect = Rect.fromCenter(center: glowCenter, width: w * 0.56, height: h * 0.52);
+    canvas.drawOval(
+      ringRect,
+      Paint()
+        ..color = const Color(0xFFCBD5E1).withValues(alpha: 0.45)
+        ..strokeWidth = 6.0
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.drawOval(
+      ringRect,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.85)
+        ..strokeWidth = 3.5
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override
