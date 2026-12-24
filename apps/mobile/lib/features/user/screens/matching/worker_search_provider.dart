@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../../../core/services/api_service.dart';
+import '../../../../core/services/recommendation_service.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/utils/category_utils.dart';
 
@@ -268,9 +269,15 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
         advisory = 'Workers in your region ($resolvedDiv) are currently busy. You can book these high-rated $catLabel workers across the entire city of $resolvedCity!';
       }
 
-      final updatedWorkers = refresh 
-          ? fetchedWorkers 
+      final merged = refresh
+          ? fetchedWorkers
           : [...state.workers, ...fetchedWorkers];
+      final updatedWorkers = WorkerRecommendationService.rankWorkers(
+        merged.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList(),
+        userLat: state.lat,
+        userLng: state.lng,
+        serviceType: canonicalService,
+      );
 
       state = state.copyWith(
         workers: updatedWorkers,
@@ -302,11 +309,18 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
       final catLabel = canonicalService.isNotEmpty ? canonicalService : 'Service';
       final fallbackAdvisory = 'Workers in your region (${state.activeLocationName}) are currently busy. You can book these high-rated $catLabel workers across the entire city of Mysuru!';
 
+      final rankedFallback = WorkerRecommendationService.rankWorkers(
+        mysoreWorkers.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList(),
+        userLat: state.lat,
+        userLng: state.lng,
+        serviceType: canonicalService,
+      );
+
       state = state.copyWith(
-        workers: mysoreWorkers,
+        workers: rankedFallback,
         isLoading: false,
         isLoadingMore: false,
-        total: mysoreWorkers.length,
+        total: rankedFallback.length,
         isCitywideFallback: true,
         advisoryMessage: fallbackAdvisory,
         userCity: 'Mysuru',
