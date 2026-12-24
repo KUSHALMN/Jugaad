@@ -433,37 +433,37 @@ class DashboardHeader extends ConsumerWidget {
                       return Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEEF2FF),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFC7D2FE)),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF1E1B4B), Color(0xFF312E81)],
+                          ),
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF312E81).withValues(alpha: 0.22),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              width: 7,
-                              height: 7,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF4F46E5),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
                             const Icon(
                               Icons.nightlight_round,
                               size: 12,
-                              color: Color(0xFF4338CA),
+                              color: Color(0xFFFCD34D),
                             ),
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
-                                '24/7 Night Dispatch • ${userLocation.city.isNotEmpty ? userLocation.city : "Mysuru"}',
+                                '24/7 Night Dispatch',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF1E1B4B),
+                                  color: Colors.white,
+                                  letterSpacing: 0.2,
                                 ),
                               ),
                             ),

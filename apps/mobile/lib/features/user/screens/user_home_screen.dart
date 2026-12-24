@@ -1771,17 +1771,17 @@ class _LiveNearbyProsRadarPill extends ConsumerWidget {
                   color: const Color(0xFFE2E8F0),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(12),
+                    color: const Color(0xFF059669),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '~10m arrival',
+                    '~10m ETA',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
-                      color: const Color(0xFF065F46),
+                      color: Colors.white,
                     ),
                   ),
                 ),
