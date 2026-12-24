@@ -156,6 +156,10 @@ def test_recommended_workers_api_contract(monkeypatch):
                         "is_online": True,
                         "face_verified": True,
                         "documents": [{"name": "aadhaar", "url": "secret"}],
+                        "id_document_url": "https://secret/id.png",
+                        "face_hash": "deadbeefhash",
+                        "fcm_token": "secret-fcm",
+                        "rejection_reason": "internal note",
                     }
                 ],
                 "reviews": [],
@@ -166,12 +170,213 @@ def test_recommended_workers_api_contract(monkeypatch):
     client = TestClient(main.app)
     resp = client.get("/v1/workers/recommended?lat=12.304&lng=76.644&service_type=plumber&limit=5")
     assert resp.status_code == 200
+    assert resp.headers.get("cache-control") == "public, max-age=15"
     body = resp.json()
     assert body["algorithm"] == "hybrid_bayesian_v1"
     assert body["total"] == 1
     first = body["workers"][0]
     assert "recommendation_score" in first
     assert "recommendation_reasons" in first
-    assert "documents" not in first
-    assert "phone" not in first
+    for leaked in (
+        "documents",
+        "id_document_url",
+        "face_hash",
+        "fcm_token",
+        "rejection_reason",
+        "phone",
+        "lat",
+        "lng",
+        "location",
+    ):
+        assert leaked not in first
     assert "phone_masked" in first
+
+
+def test_recommended_never_falls_back_to_unapproved_or_suspended(monkeypatch):
+    monkeypatch.setattr(
+        workers_router,
+        "supabase",
+        _FakeSupabase(
+            {
+                "workers": [
+                    {"id": "w-rej", "name": "Rejected", "status": "rejected", "skills": ["plumber"]},
+                    {"id": "w-sus", "name": "Suspended", "status": "approved", "suspended": True, "skills": ["plumber"]},
+                    {"id": "w-pen", "name": "Pending", "approval_status": "pending", "skills": ["plumber"]},
+                ],
+                "reviews": [],
+            }
+        ),
+    )
+    client = TestClient(main.app)
+    resp = client.get("/v1/workers/recommended?service_type=plumber")
+    assert resp.status_code == 200
+    assert resp.json()["total"] == 0
+    assert resp.json()["workers"] == []
+
+
+def test_recommended_uses_verified_token_not_query_user_id(monkeypatch):
+    seen_tables = []
+
+    class _TrackingQuery(_FakeQuery):
+        def __init__(self, name, rows):
+            super().__init__(rows)
+            self._name = name
+
+        def maybe_single(self):
+            self._single = True
+            return self
+
+        def execute(self):
+            if getattr(self, "_single", False) and isinstance(self._rows, list):
+                return SimpleNamespace(data=self._rows[0] if self._rows else None)
+            return SimpleNamespace(data=self._rows)
+
+        def eq(self, col, val):
+            seen_tables.append((self._name, col, val))
+            return self
+
+    class _TrackingSupabase:
+        def __init__(self, tables):
+            self._tables = tables
+
+        def table(self, name):
+            return _TrackingQuery(name, self._tables.get(name, []))
+
+    monkeypatch.setattr(
+        workers_router,
+        "supabase",
+        _TrackingSupabase(
+            {
+                "workers": [
+                    {
+                        "id": "w1",
+                        "name": "Pro",
+                        "status": "approved",
+                        "skills": ["AC Service"],
+                        "rating": 4.8,
+                        "total_jobs": 50,
+                        "is_online": False,
+                        "is_available": True,
+                        "location": "POINT(76.645 12.305)",
+                    }
+                ],
+                "users": [{"id": "internal-u-99", "firebase_uid": "fb-uid-1"}],
+                "reviews": [{"reviewee_id": "w1", "rating": 5.0}],
+            }
+        ),
+    )
+
+    client = TestClient(main.app)
+    # Guest passing ?user_id=victim must NOT trigger reviews lookup
+    guest_resp = client.get("/v1/workers/recommended?user_id=victim&service_type=ac_service&lat=12.304&lng=76.644")
+    assert guest_resp.status_code == 200
+    assert guest_resp.headers.get("cache-control") == "public, max-age=15"
+    assert not any(t == "reviews" for t, _, _ in seen_tables)
+    guest_w = guest_resp.json()["workers"][0]
+    # WKT POINT parsed for distance, offline+available not marked online, ac_service == "AC Service"
+    assert guest_w["distance_km"] is not None
+    assert guest_w["score_breakdown"]["availability"] == 0.35
+    assert "Online Now" not in guest_w["recommendation_reasons"]
+    assert guest_w["score_breakdown"]["skill_match"] == 1.0
+
+    # Signed-in user gets private Cache-Control and uses internal users.id from token
+    main.app.dependency_overrides[workers_router.get_optional_firebase_uid] = lambda: "fb-uid-1"
+    try:
+        auth_resp = client.get("/v1/workers/recommended?user_id=victim&service_type=ac_service&lat=12.304&lng=76.644")
+        assert auth_resp.status_code == 200
+        assert auth_resp.headers.get("cache-control") == "private, max-age=15"
+        assert ("reviews", "reviewer_id", "internal-u-99") in seen_tables
+        assert not any(val == "victim" for _, _, val in seen_tables)
+    finally:
+        main.app.dependency_overrides.pop(workers_router.get_optional_firebase_uid, None)
+
+
+def test_wkb_point_parsing_and_put_me_blocks_protected_fields(monkeypatch):
+    import struct
+    from services.recommendation_engine import parse_wkb_point
+
+    # Build EWKB hex for POINT(76.645 12.305) with SRID 4326
+    ewkb = struct.pack("<BII2d", 1, 0x20000001, 4326, 76.645, 12.305).hex()
+    lat, lng = parse_wkb_point(ewkb)
+    assert abs(lat - 12.305) < 1e-6
+    assert abs(lng - 76.645) < 1e-6
+
+    captured_updates = []
+
+    class _UpdateQuery:
+        def __init__(self, name, rows):
+            self._name = name
+            self._rows = rows
+
+        def select(self, *args, **kwargs):
+            return self
+
+        def eq(self, *args, **kwargs):
+            return self
+
+        def maybe_single(self):
+            self._single = True
+            return self
+
+        def execute(self):
+            if getattr(self, "_single", False) and isinstance(self._rows, list):
+                return SimpleNamespace(data=self._rows[0] if self._rows else None)
+            return SimpleNamespace(data=self._rows)
+
+        def update(self, payload):
+            captured_updates.append((self._name, payload))
+            return self
+
+        def insert(self, payload):
+            captured_updates.append((self._name, payload))
+            return self
+
+        def or_(self, *args, **kwargs):
+            return self
+
+        def execute(self):
+            return SimpleNamespace(data=self._rows[0] if isinstance(self._rows, list) and self._rows else self._rows)
+
+    class _UpdateSupabase:
+        def table(self, name):
+            if name == "users":
+                return _UpdateQuery(name, [{"id": "w-self"}])
+            return _UpdateQuery(name, [])
+
+    monkeypatch.setattr(workers_router, "supabase", _UpdateSupabase())
+    main.app.dependency_overrides[workers_router.verify_firebase_token] = lambda: "fb-self"
+    try:
+        client = TestClient(main.app)
+        resp = client.put(
+            "/v1/workers/me",
+            json={
+                "bio": "Updated bio",
+                "id_verified": True,
+                "face_verified": True,
+                "last_strike_at": "2020-01-01T00:00:00Z",
+            },
+        )
+        assert resp.status_code == 200
+        _, upd = [x for x in captured_updates if x[0] == "workers"][0]
+        assert upd["bio"] == "Updated bio"
+        for blocked in ("id_verified", "face_verified", "last_strike_at"):
+            assert blocked not in upd
+
+        captured_updates.clear()
+        fv_resp = client.post(
+            "/v1/workers/me/face-verification",
+            json={
+                "face_photo_url": "https://cdn.example/selfie.jpg",
+                "face_hash": "abc123",
+                "live_verified": True,
+            },
+        )
+        assert fv_resp.status_code == 200
+        for tbl, payload in captured_updates:
+            if tbl == "worker_face_verifications":
+                assert payload["live_verified"] is False
+            if tbl == "workers":
+                assert payload["face_verified"] is False
+                assert "id_document_url" not in payload
+    finally:
+        main.app.dependency_overrides.pop(workers_router.verify_firebase_token, None)

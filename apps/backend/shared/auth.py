@@ -226,6 +226,26 @@ def verify_firebase_token(
     return uid
 
 
+def get_optional_firebase_uid(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+) -> str | None:
+    """
+    Optional Firebase auth dependency for public endpoints with optional personalization.
+    Returns None for unauthenticated guest requests.
+    If an Authorization header IS provided, verifies it and returns the uid.
+    """
+    auth_header = request.headers.get("X-Forwarded-Authorization")
+    if not auth_header:
+        auth_header = request.headers.get("Authorization", "")
+
+    if not auth_header:
+        return None
+
+    decoded = verify_token(auth_header)
+    return decoded["uid"]
+
+
 # ─── 2. Internal service-to-service auth (Render shared secret) ──
 #     Replaces GCP OIDC (verify_pubsub_oidc + verify_oidc_token)
 

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from shared.auth import verify_firebase_token
+from shared.auth import verify_firebase_token, get_optional_firebase_uid
 from shared.database import supabase
 from datetime import datetime, timezone
 import logging
@@ -159,41 +159,118 @@ def mask_phone_number(raw_phone: Optional[str]) -> Optional[str]:
     return "+91 ***** *****"
 
 
+WORKER_RECOMMENDED_FIELDS = (
+    "id, name, phone, work_category, category, skills, specialities, area, city, division, "
+    "status, approval_status, suspended, is_verified, isVerified, id_verified, face_verified, "
+    "is_online, is_available, rating, total_jobs, total_completed_jobs, completed_jobs, "
+    "totalJobsCompleted, hourly_rate, rate_per_hour, profile_photo, face_photo_url, "
+    "lat, lng, location"
+)
+
+
+def _is_approved_and_active_worker(w: dict) -> bool:
+    """Returns True only for approved/verified/active workers who are not suspended."""
+    if w.get("suspended") is True:
+        return False
+    status_val = str(w.get("status") or w.get("approval_status") or "").lower()
+    approval_val = str(w.get("approval_status") or w.get("status") or "").lower()
+    if status_val in ("rejected", "suspended", "pending") or approval_val in ("rejected", "suspended", "pending"):
+        return False
+    return status_val in ("approved", "verified", "active")
+
+
+def _build_safe_recommended_worker(w: dict) -> dict:
+    """Allowlist serializer — never leaks ID docs, face hashes, FCM tokens, or raw coords."""
+    phone_raw = w.get("phone")
+    total_completed = int(
+        w.get("total_completed_jobs")
+        or w.get("total_jobs")
+        or w.get("completed_jobs")
+        or w.get("totalJobsCompleted")
+        or 0
+    )
+    return {
+        "id": str(w.get("id") or ""),
+        "name": w.get("name") or "Verified Worker",
+        "category": w.get("category") or w.get("work_category") or "Service Expert",
+        "work_category": w.get("work_category") or w.get("category") or "Service Expert",
+        "skills": w.get("skills") or [],
+        "specialities": w.get("specialities") or [],
+        "service_types": w.get("skills") or [w.get("category") or w.get("work_category") or "Service Expert"],
+        "phone_masked": mask_phone_number(str(phone_raw)) if phone_raw else None,
+        "area": w.get("area") or "Mysuru",
+        "city": w.get("city") or "Mysuru",
+        "division": w.get("division"),
+        "rating": w.get("rating"),
+        "bayesian_rating": w.get("bayesian_rating"),
+        "total_completed_jobs": total_completed,
+        "hourly_rate": w.get("hourly_rate") or w.get("rate_per_hour"),
+        "profile_photo": w.get("face_photo_url") or w.get("profile_photo"),
+        "is_verified": bool(w.get("is_verified", w.get("isVerified", w.get("id_verified", False)))),
+        "id_verified": bool(w.get("id_verified", False)),
+        "face_verified": bool(w.get("face_verified", False)),
+        "is_online": bool(w.get("is_online", False)),
+        "is_available": bool(w.get("is_available", False)),
+        "distance_km": w.get("distance_km"),
+        "recommendation_score": w.get("recommendation_score"),
+        "recommendation_reasons": w.get("recommendation_reasons") or [],
+        "score_breakdown": w.get("score_breakdown") or {},
+    }
+
+
 @router.get("/recommended")
 def get_recommended_workers(
     response: Response,
     lat: Optional[float] = None,
     lng: Optional[float] = None,
     service_type: Optional[str] = None,
-    user_id: Optional[str] = None,
+    area: Optional[str] = None,
     diversify: bool = True,
     limit: int = 20,
+    uid: Optional[str] = Depends(get_optional_firebase_uid),
 ):
     """
-    Returns workers ranked by the hybrid Bayesian + proximity + trust + affinity engine.
-    Includes explainable `recommendation_score` (0-100), `score_breakdown`, and `recommendation_reasons`.
+    Returns approved, non-suspended workers ranked by the hybrid Bayesian + proximity +
+    trust + affinity engine.
+    Personalization uses the verified Firebase token only (never a query param).
+    Guests receive non-personalized public results.
     """
     try:
-        res = supabase.table("workers").select("*").limit(200).execute()
+        query = supabase.table("workers").select(WORKER_RECOMMENDED_FIELDS)
+        if hasattr(query, "or_"):
+            query = query.or_(
+                "approval_status.in.(approved,verified,active),status.in.(approved,verified,active)"
+            )
+        if area and hasattr(query, "ilike"):
+            query = query.ilike("area", f"%{area.strip()}%")
+        if hasattr(query, "limit"):
+            # Apply generous upper bound only after approval/area filters
+            query = query.limit(1000)
+        res = query.execute()
         all_rows = res.data or []
     except Exception as e:
         logger.warning(f"Recommended workers query failed: {e}")
+        response.headers["Cache-Control"] = "private, max-age=15" if uid else "public, max-age=15"
         return {"status": "ok", "algorithm": "hybrid_bayesian_v1", "total": 0, "workers": []}
 
-    approved_rows = [
-        w
-        for w in all_rows
-        if str(w.get("status") or w.get("approval_status") or "").lower() in ("approved", "verified", "active")
-    ]
-    candidates = approved_rows if approved_rows else all_rows
+    # Never fall back to unapproved/rejected/suspended rows
+    candidates = [w for w in all_rows if _is_approved_and_active_worker(w)]
 
     past_ratings: dict[str, float] = {}
-    if user_id:
+    if uid:
         try:
+            u_res = (
+                supabase.table("users")
+                .select("id")
+                .eq("firebase_uid", uid)
+                .maybe_single()
+                .execute()
+            )
+            internal_user_id = u_res.data["id"] if (u_res and u_res.data and u_res.data.get("id")) else uid
             rev_res = (
                 supabase.table("reviews")
                 .select("reviewee_id, rating")
-                .eq("reviewer_id", user_id)
+                .eq("reviewer_id", internal_user_id)
                 .limit(100)
                 .execute()
             )
@@ -212,19 +289,12 @@ def get_recommended_workers(
         past_worker_ratings=past_ratings or None,
         diversify=diversify,
         limit=limit,
+        category_resolver=resolve_search_category,
     )
 
-    # Strip internal/sensitive fields from public recommendation payload
-    safe_workers = []
-    for w in ranked:
-        safe = dict(w)
-        safe.pop("documents", None)
-        safe.pop("rejection_reason", None)
-        if safe.get("phone"):
-            safe["phone_masked"] = mask_phone_number(str(safe.pop("phone")))
-        safe_workers.append(safe)
+    safe_workers = [_build_safe_recommended_worker(w) for w in ranked]
 
-    response.headers["Cache-Control"] = "public, max-age=15"
+    response.headers["Cache-Control"] = "private, max-age=15" if uid else "public, max-age=15"
     return {
         "status": "ok",
         "algorithm": "hybrid_bayesian_v1",
@@ -295,8 +365,6 @@ def get_worker_public_profile(worker_id: str, response: Response):
             if isinstance(doc, dict) and doc.get("name") == "profile_photo":
                 profile_photo = doc.get("url")
                 break
-    if not profile_photo:
-        profile_photo = worker.get("id_document_url")
 
     total_completed = int(
         worker.get("total_completed_jobs") or worker.get("total_jobs") or worker.get("totalJobsCompleted") or 0
@@ -359,7 +427,12 @@ def update_worker_profile(profile: dict, uid: str = Depends(verify_firebase_toke
     worker_id = user_result.data["id"]
 
     # Filter out protected fields to prevent privilege escalation or metric tampering
-    PROTECTED_FIELDS = {"approval_status", "status", "rating", "total_jobs", "total_completed_jobs", "strikes", "suspended", "id", "is_verified"}
+    PROTECTED_FIELDS = {
+        "approval_status", "status", "rating", "total_jobs", "total_completed_jobs",
+        "strikes", "last_strike_at", "suspended", "id", "is_verified", "isVerified",
+        "id_verified", "face_verified", "face_hash", "face_captured_at",
+        "face_verification_id", "id_document_url",
+    }
     safe_profile = {k: v for k, v in profile.items() if k not in PROTECTED_FIELDS}
 
     if "lat" in safe_profile and "lng" in safe_profile:
@@ -420,7 +493,8 @@ def save_worker_face_verification(
         "face_photo_url": body.face_photo_url,
         "aadhaar_document_url": body.aadhaar_document_url,
         "face_hash": body.face_hash,
-        "live_verified": body.live_verified,
+        # Never trust client-supplied live_verified; keep pending server/admin verification.
+        "live_verified": False,
         "captured_at": captured_at,
     }
 
@@ -432,18 +506,14 @@ def save_worker_face_verification(
     try:
         supabase.table("workers").update({
             "face_photo_url": body.face_photo_url,
-            "face_verified": body.live_verified,
+            "face_verified": False,
             "face_captured_at": captured_at,
             "face_hash": body.face_hash,
             "face_verification_id": verification_id,
             "updated_at": now_iso,
         }).eq("id", worker_id).execute()
     except Exception as e:
-        logger.warning(f"workers face column update fallback: {e}")
-        supabase.table("workers").update({
-            "id_document_url": body.face_photo_url,
-            "updated_at": now_iso,
-        }).eq("id", worker_id).execute()
+        logger.warning(f"workers face column update failed: {e}")
 
     _PUBLIC_PROFILE_CACHE.pop(worker_id, None)
     return {
@@ -963,7 +1033,7 @@ WORKER_SEARCH_FIELDS = (
     "id, name, phone, work_category, category, skills, specialities, area, division, "
     "status, approval_status, is_verified, isVerified, is_active, is_available, "
     "rating, total_jobs, completed_jobs, totalJobsCompleted, hourly_rate, rate_per_hour, "
-    "profile_photo, id_document_url, lat, lng, location"
+    "profile_photo, face_photo_url, lat, lng, location"
 )
 
 
@@ -1095,7 +1165,7 @@ def search_workers(
                             "distance_meters": float(dist_val),
                             "is_verified": bool(w.get("is_verified", w.get("isVerified", True))),
                             "is_available": bool(w.get("is_available", True)),
-                            "profile_photo": w.get("profile_photo") or w.get("id_document_url"),
+                            "profile_photo": w.get("face_photo_url") or w.get("profile_photo"),
                             "completed_jobs": int(w.get("completed_jobs") or w.get("total_jobs") or w.get("totalJobsCompleted") or 0),
                             "total_jobs": int(w.get("total_jobs") or w.get("completed_jobs") or w.get("totalJobsCompleted") or 0),
                             "hourly_rate": float(w.get("hourly_rate") or w.get("rate_per_hour") or 150.0),
@@ -1231,7 +1301,7 @@ def search_workers(
             "rating": w_rating,
             "total_completed_jobs": w_jobs,
             "hourly_rate": float(w.get("hourly_rate") or w.get("rate_per_hour") or 150.0),
-            "profile_photo": w.get("profile_photo") or w.get("id_document_url"),
+            "profile_photo": w.get("face_photo_url") or w.get("profile_photo"),
             "is_verified": bool(w.get("is_verified", w.get("isVerified", w.get("id_verified", True)))),
             "is_available": is_avail,
             "city": w.get("city") or "Mysuru",

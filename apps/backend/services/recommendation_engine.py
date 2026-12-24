@@ -15,7 +15,8 @@ Combines:
 from __future__ import annotations
 
 import math
-from typing import Any, Mapping, Sequence
+import struct
+from typing import Any, Callable, Mapping, Sequence
 
 try:
     from shared.geo import haversine_km
@@ -111,14 +112,61 @@ def _extract_skills(worker: Mapping[str, Any]) -> list[str]:
     return list(dict.fromkeys(skills))
 
 
-def skill_match_score(worker_skills: Sequence[str], target_skill: str | None) -> float:
-    """Exact match = 1.0, substring/partial = 0.7, unspecified search = 0.8, miss = 0.25."""
+def _normalize_category_token(raw: str) -> str:
+    return raw.strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def parse_wkb_point(wkb_val: Any) -> tuple[float | None, float | None]:
+    """Parse lat, lng from PostGIS EWKB/WKB hex string or WKT POINT(lng lat)."""
+    if not wkb_val or not isinstance(wkb_val, str):
+        return None, None
+    s = wkb_val.strip()
+    if s.upper().startswith("POINT(") and s.endswith(")"):
+        try:
+            parts = s[6:-1].strip().split()
+            if len(parts) >= 2:
+                return float(parts[1]), float(parts[0])
+        except (TypeError, ValueError):
+            return None, None
+    if len(s) < 42:
+        return None, None
+    try:
+        data = bytes.fromhex(s)
+        byte_order = "<" if data[0] == 1 else ">"
+        geom_type = struct.unpack(f"{byte_order}I", data[1:5])[0]
+        offset = 5
+        if geom_type & 0x20000000:
+            offset += 4
+        lng, lat = struct.unpack(f"{byte_order}dd", data[offset : offset + 16])
+        return lat, lng
+    except Exception:
+        return None, None
+
+
+def skill_match_score(
+    worker_skills: Sequence[str],
+    target_skill: str | None,
+    category_resolver: Callable[[str | None], tuple[str, bool]] | None = None,
+) -> float:
+    """Exact match = 1.0, substring/partial = 0.72, unspecified search = 0.8, miss = 0.25."""
     if not target_skill or target_skill.strip().lower() in ("", "all", "service"):
         return 0.8
-    target = target_skill.strip().lower()
-    if any(s == target for s in worker_skills):
+    if category_resolver is not None:
+        resolved_target, is_all = category_resolver(target_skill)
+        if is_all or not resolved_target:
+            return 0.8
+        target = _normalize_category_token(resolved_target)
+        norm_skills = []
+        for s in worker_skills:
+            res_s, s_is_all = category_resolver(s)
+            norm_skills.append(_normalize_category_token(res_s if (res_s and not s_is_all) else s))
+    else:
+        target = _normalize_category_token(target_skill)
+        norm_skills = [_normalize_category_token(s) for s in worker_skills]
+
+    if any(s == target for s in norm_skills):
         return 1.0
-    if any(target in s or s in target for s in worker_skills):
+    if any(target in s or s in target for s in norm_skills if s):
         return 0.72
     return 0.25
 
@@ -132,6 +180,9 @@ def _extract_coords(worker: Mapping[str, Any]) -> tuple[float | None, float | No
                 return float(lat), float(lng)
             except (TypeError, ValueError):
                 pass
+    loc = worker.get("location")
+    if loc is not None:
+        return parse_wkb_point(loc)
     return None, None
 
 
@@ -164,6 +215,7 @@ def score_worker(
     service_type: str | None = None,
     median_rate: float = DEFAULT_MEDIAN_RATE,
     past_worker_ratings: Mapping[str, float] | None = None,
+    category_resolver: Callable[[str | None], tuple[str, bool]] | None = None,
 ) -> dict[str, Any]:
     """Scores a single worker and returns explainable breakdown + reason tags."""
     worker_id = str(worker.get("id") or worker.get("worker_id") or "")
@@ -186,8 +238,8 @@ def score_worker(
     s_dist = distance_decay_score(dist_km)
     s_rating = max(0.0, min(1.0, b_rating / 5.0))
     s_exp = experience_score(completed_jobs)
-    s_skill = skill_match_score(skills, service_type)
-    is_online = bool(worker.get("is_online") or worker.get("is_available"))
+    s_skill = skill_match_score(skills, service_type, category_resolver=category_resolver)
+    is_online = bool(worker.get("is_online"))
     s_avail = 1.0 if is_online else 0.35
     s_price = price_fairness_score(hourly_rate, median_rate=median_rate)
 
@@ -288,6 +340,7 @@ def recommend_workers(
     past_worker_ratings: Mapping[str, float] | None = None,
     diversify: bool = True,
     limit: int = 20,
+    category_resolver: Callable[[str | None], tuple[str, bool]] | None = None,
 ) -> list[dict[str, Any]]:
     """Ranks candidate workers using the hybrid Bayesian + proximity + affinity algorithm."""
     if not workers:
@@ -309,6 +362,7 @@ def recommend_workers(
             service_type=service_type,
             median_rate=median_rate,
             past_worker_ratings=past_worker_ratings,
+            category_resolver=category_resolver,
         )
         for w in workers
     ]
