@@ -186,6 +186,34 @@ class ApiService {
         : <String, dynamic>{};
   }
 
+  /// Fetches workers ranked by the backend hybrid Bayesian recommendation engine.
+  Future<Map<String, dynamic>> getRecommendedWorkers({
+    double? lat,
+    double? lng,
+    String? serviceType,
+    String? userId,
+    bool diversify = true,
+    int limit = 20,
+  }) async {
+    final cleanCategory = (serviceType != null &&
+            serviceType.trim().isNotEmpty &&
+            serviceType.trim().toLowerCase() != 'all')
+        ? serviceType.trim().toLowerCase().replaceAll(' ', '_')
+        : null;
+
+    final response = await client.get('/v1/workers/recommended', queryParameters: {
+      'lat': ?lat,
+      'lng': ?lng,
+      'service_type': ?cleanCategory,
+      'user_id': ?userId,
+      'diversify': diversify,
+      'limit': limit,
+    });
+    return response.data is Map<String, dynamic>
+        ? response.data as Map<String, dynamic>
+        : <String, dynamic>{};
+  }
+
   /// Update the authenticated worker's GPS coordinates in Supabase.
   ///
   /// Calls PATCH /v1/workers/location which uses the PostGIS
