@@ -172,11 +172,14 @@ def test_recommended_workers_api_contract(monkeypatch):
     assert resp.status_code == 200
     assert resp.headers.get("cache-control") == "public, max-age=15"
     body = resp.json()
-    assert body["algorithm"] == "hybrid_bayesian_v1"
+    assert body["algorithm"] == "hybrid_bayesian_v2"
+    assert body["personalized"] is False
     assert body["total"] == 1
     first = body["workers"][0]
     assert "recommendation_score" in first
     assert "recommendation_reasons" in first
+    assert "confidence" in first
+    assert "updated_at" not in first
     for leaked in (
         "documents",
         "id_document_url",
@@ -380,3 +383,65 @@ def test_wkb_point_parsing_and_put_me_blocks_protected_fields(monkeypatch):
                 assert "id_document_url" not in payload
     finally:
         main.app.dependency_overrides.pop(workers_router.verify_firebase_token, None)
+
+
+def test_v2_freshness_reliability_load_balance_and_urgency():
+    from datetime import datetime, timedelta, timezone
+    from services.recommendation_engine import (
+        freshness_score,
+        reliability_score,
+        workload_penalty,
+    )
+
+    now = datetime(2026, 12, 25, 18, 0, tzinfo=timezone.utc)
+    assert freshness_score((now - timedelta(minutes=5)).isoformat(), now=now) == 1.0
+    assert freshness_score((now - timedelta(hours=12)).isoformat(), now=now) < 0.6
+    assert freshness_score(None, now=now) == 0.5
+
+    assert reliability_score(0, cancelled_jobs=0) == 0.85
+    assert reliability_score(50, cancelled_jobs=1) > reliability_score(5, cancelled_jobs=5)
+    assert workload_penalty(0) == 0.0
+    assert workload_penalty(2) > workload_penalty(1)
+
+    close_online = {
+        "id": "fast-near",
+        "name": "Near Pro",
+        "skills": ["electrician"],
+        "rating": 4.5,
+        "total_jobs": 30,
+        "hourly_rate": 250,
+        "lat": 12.305,
+        "lng": 76.645,
+        "is_online": True,
+        "last_seen_at": (now - timedelta(minutes=3)).isoformat(),
+        "id_verified": True,
+        "face_verified": True,
+    }
+    far_offline = {
+        "id": "slow-far",
+        "name": "Far Pro",
+        "skills": ["electrician"],
+        "rating": 4.95,
+        "total_jobs": 250,
+        "hourly_rate": 180,
+        "lat": 12.390,
+        "lng": 76.720,
+        "is_online": False,
+        "last_seen_at": (now - timedelta(hours=48)).isoformat(),
+        "active_jobs": 2,
+        "id_verified": True,
+        "face_verified": True,
+    }
+
+    urgent_ranked = recommend_workers(
+        [far_offline, close_online],
+        user_lat=12.304,
+        user_lng=76.644,
+        service_type="electrician",
+        urgent=True,
+        now=now,
+    )
+    assert urgent_ranked[0]["id"] == "fast-near"
+    assert "Fastest Dispatch" in urgent_ranked[0]["recommendation_reasons"]
+    assert urgent_ranked[0]["confidence"] == "high"
+    assert urgent_ranked[1]["score_breakdown"]["load_penalty"] > 0
