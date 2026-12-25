@@ -57,12 +57,11 @@ class ApiService {
   }) async {
     final response = await client.post('/v1/workers/me/face-verification', data: {
       'face_photo_url': facePhotoUrl,
-      if (aadhaarDocumentUrl != null) 'aadhaar_document_url': aadhaarDocumentUrl,
+      'aadhaar_document_url': ?aadhaarDocumentUrl,
       'face_hash': faceHash,
       'captured_at': capturedAt.toUtc().toIso8601String(),
-      'live_verified': true,
       'verification_type': verificationType,
-      if (jobId != null) 'job_id': jobId,
+      'job_id': ?jobId,
     });
     return Map<String, dynamic>.from(response.data as Map);
   }
@@ -186,13 +185,15 @@ class ApiService {
         : <String, dynamic>{};
   }
 
-  /// Fetches workers ranked by the backend hybrid Bayesian recommendation engine.
+  /// Fetches workers ranked by the backend hybrid Bayesian v2 recommendation engine.
+  /// Personalization is derived server-side from the verified auth token (never a query param).
   Future<Map<String, dynamic>> getRecommendedWorkers({
     double? lat,
     double? lng,
     String? serviceType,
-    String? userId,
+    String? area,
     bool diversify = true,
+    bool urgent = false,
     int limit = 20,
   }) async {
     final cleanCategory = (serviceType != null &&
@@ -200,13 +201,15 @@ class ApiService {
             serviceType.trim().toLowerCase() != 'all')
         ? serviceType.trim().toLowerCase().replaceAll(' ', '_')
         : null;
+    final cleanArea = (area != null && area.trim().isNotEmpty) ? area.trim() : null;
 
     final response = await client.get('/v1/workers/recommended', queryParameters: {
       'lat': ?lat,
       'lng': ?lng,
       'service_type': ?cleanCategory,
-      'user_id': ?userId,
+      'area': ?cleanArea,
       'diversify': diversify,
+      'urgent': urgent,
       'limit': limit,
     });
     return response.data is Map<String, dynamic>
