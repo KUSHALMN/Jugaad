@@ -1,91 +1,97 @@
-# Hybrid Worker Recommendation Engine
+# Hybrid Worker Recommendation Engine (`hybrid_bayesian_v2`)
 
-Jugaad ranks service providers using a deterministic, explainable multi-factor hybrid recommendation engine implemented consistently on both the backend and mobile client:
+Jugaad ranks approved, non-suspended service providers using a deterministic, explainable multi-factor hybrid recommendation engine implemented consistently across the backend and mobile client:
 
-- **Backend**: [`apps/backend/services/recommendation_engine.py`](../apps/backend/services/recommendation_engine.py)
-- **API Endpoint**: `GET /v1/workers/recommended` in [`apps/backend/routers/workers.py`](../apps/backend/routers/workers.py)
-- **Mobile Mirror (Offline-Capable)**: [`apps/mobile/lib/core/services/recommendation_service.dart`](../apps/mobile/lib/core/services/recommendation_service.dart)
-- **Consumer Integration**: [`apps/mobile/lib/features/user/screens/matching/worker_search_provider.dart`](../apps/mobile/lib/features/user/screens/matching/worker_search_provider.dart)
+- **Backend engine**: [`apps/backend/services/recommendation_engine.py`](../apps/backend/services/recommendation_engine.py)
+- **API endpoint**: `GET /v1/workers/recommended` in [`apps/backend/routers/workers.py`](../apps/backend/routers/workers.py)
+- **Mobile mirror (offline-capable)**: [`apps/mobile/lib/core/services/recommendation_service.dart`](../apps/mobile/lib/core/services/recommendation_service.dart)
+- **App integration**: [`apps/mobile/lib/features/user/screens/matching/worker_search_provider.dart`](../apps/mobile/lib/features/user/screens/matching/worker_search_provider.dart) & [`worker_search_screen.dart`](../apps/mobile/lib/features/user/screens/matching/worker_search_screen.dart)
 
 ---
 
 ## Scoring Formula
 
-For each candidate worker $w$, the base score is a weighted linear combination of seven normalized signals in $[0, 1]$:
+For each candidate worker $w$, the base score is a weighted linear combination of nine normalized signals in $[0, 1]$, adjusted by repeat-hire affinity and active workload penalty:
 
-$$S_{\text{base}}(w) = \sum_{i} \alpha_i \, s_i(w)$$
+$$S(w) = \text{clip}_{[0,1]}\!\left(\sum_{i} \alpha_i \, s_i(w) + \text{affinity}(w) - \text{load\_penalty}(w)\right)$$
 
-| Signal | Weight ($\alpha_i$) | Definition |
-| --- | :---: | --- |
-| Distance decay | `0.28` | $e^{-d / \tau}$ where $\tau = 3.5\text{ km}$ (`0.35` when coordinates are missing) |
-| Bayesian rating | `0.24` | $\frac{v \cdot R + m \cdot C}{v + m} \div 5$ with prior $C = 4.35$, confidence $m = 10.0$ |
-| Experience | `0.14` | $\min\left(1.0,\; \frac{\ln(1 + v)}{\ln(1 + 500)}\right)$ |
-| Skill match | `0.14` | Exact = `1.0`, partial/substring = `0.72`, unspecified/`"All"` = `0.80`, miss = `0.25` |
-| Availability | `0.08` | Online / available = `1.0`, offline = `0.35` |
-| Price fairness | `0.06` | `1.0` at or below category median (`₹200` default); linear decay above median floored at `0.20` |
-| Trust verification | `0.06` | `+0.50` for ID/KYC verification (`0.15` fallback) + `+0.50` for Live Face ID verification |
+| Signal | Standard ($\alpha_i$) | Urgent ($\alpha_i$) | Definition |
+| --- | :---: | :---: | --- |
+| Distance decay | `0.25` | `0.34` | $e^{-d / 3.5}$ (`0.35` when missing); parses `lat`/`lng`, PostGIS EWKB hex, and WKT `POINT(lng lat)` |
+| Bayesian rating | `0.21` | `0.15` | $\frac{v \cdot R + 10 \cdot 4.35}{v + 10} \div 5$ (prevents 1-job 5.0 bias) |
+| Experience | `0.11` | `0.07` | $\min\!\left(1.0,\; \frac{\ln(1 + v)}{\ln(1 + 500)}\right)$ |
+| Skill match | `0.13` | `0.12` | Exact = `1.0`, partial = `0.72`, `"All"` = `0.80`, miss = `0.25` (normalized via `resolve_search_category`) |
+| Availability | `0.08` | `0.13` | Strictly `is_online == true` → `1.0`, else `0.35` (does not treat offline-but-available as online) |
+| Freshness | `0.06` | `0.08` | Exponential recency decay from `last_seen_at` / `updated_at` (half-life `12h`, $\le 15\text{m} \to 1.0$) |
+| Reliability | `0.06` | `0.04` | Completion rate or smoothed $(v + 4)/(v + c + 5)$ (`0.85` prior for new workers) |
+| Price fairness | `0.05` | `0.02` | `1.0` at or below category median (`₹200` default); linear decay floored at `0.20` |
+| Trust verification | `0.05` | `0.05` | `+0.50` for ID/KYC verification (`0.15` fallback) + `+0.50` for Live Face ID verification |
 
-### Why Bayesian Smoothing?
+### Adjustments & Re-Ranking
 
-Raw averages unfairly elevate new workers with `5.0` from 1 job over established workers with `4.9` from 200 jobs. With $C = 4.35$ and $m = 10.0$:
+- **Repeat-hire affinity**: `+0.12` ($\ge 4.0$), `+0.04` ($\ge 3.0$), `-0.10` ($< 3.0$) — derived strictly from the authenticated user's verified token.
+- **Workload penalty**: `min(0.18, active_jobs * 0.06)` so busy workers don't monopolize top slots.
+- **MMR-style category diversity**: When browsing `"All"`, applies a penalty of `4.0` per repeat category (on the `0–100` scale) to surface varied trades near the top.
+- **Confidence level**: `high` ($\ge 20$ jobs and known distance), `medium` ($\ge 5$ jobs or known distance), else `low`.
 
-- 1 job at `5.0` → Bayesian rating `4.41`
-- 200 jobs at `4.9` → Bayesian rating `4.87`
+### Explainable Reason Tags (max 3)
 
-### Repeat-Hire Affinity Bonus
+- `Previously Hired`, `Fastest Dispatch` (urgent + online + $\le 3\text{ km}$), `Closest (<2 km)` / `Nearby`, `Top Rated`, `Face ID Verified` / `KYC Verified`, `High Reliability`, `Best Value`, `Online Now`.
 
-When historical customer ratings are available, a personalized affinity adjustment is applied and the final score is clamped to $[0, 1]$ (scaled to `0–100` in output):
+---
 
-- Previous rating $\ge 4.0$ → `+0.12`
-- Previous rating $\ge 3.0$ → `+0.04`
-- Previous rating $< 3.0$ → `-0.10`
+## Security & Privacy Guarantees
 
-### Category Diversity Re-Ranking
-
-When browsing `"All"` services, a lightweight MMR-style diversity penalty (`penalty = 4.0` on the `0–100` scale) promotes varied trades near the top of the list instead of clustering a single category.
-
-### Explainable Reason Tags
-
-Each ranked worker returns up to **3** concise tags in `recommendation_reasons`:
-
-- `Previously Hired` (affinity bonus $\ge 0.10$)
-- `Closest (<2 km)` or `Nearby` ($\le 5\text{ km}$)
-- `Top Rated` (Bayesian rating $\ge 4.65$ and $\ge 15$ completed jobs)
-- `Face ID Verified` or `KYC Verified`
-- `Best Value` (hourly rate $\le$ category median)
-- `Online Now`
+- **Strict allowlist**: DB query uses `WORKER_RECOMMENDED_FIELDS` and output uses `_build_safe_recommended_worker()`. Never exposes `documents`, `id_document_url`, `face_hash`, `fcm_token`, `rejection_reason`, raw `phone`, or exact `lat`/`lng`/`location`.
+- **Auth-derived personalization**: No `user_id` query parameter. Guests receive non-personalized results with `Cache-Control: public, max-age=15`; signed-in users resolve `users.id` from the verified Firebase token and receive `Cache-Control: private, max-age=15`.
+- **No unapproved fallback**: Excludes `rejected`, `pending`, and `suspended` workers; returns `[]` if none are approved.
+- **Profile photo safety**: `id_document_url` is never used as a profile photo fallback on backend or mobile.
 
 ---
 
 ## API Reference
 
 ```http
-GET /v1/workers/recommended
+GET /v1/workers/recommended?lat=...&lng=...&service_type=...&area=...&diversify=true&urgent=false&limit=20
 ```
 
-Placed before `GET /v1/workers/{worker_id}/public-profile` so FastAPI matches the static route cleanly. Responses set `Cache-Control: public, max-age=15` and strip sensitive fields (`documents`, `rejection_reason`, raw `phone` replaced with `phone_masked`).
+Returns:
+```json
+{
+  "status": "ok",
+  "algorithm": "hybrid_bayesian_v2",
+  "personalized": false,
+  "urgent": false,
+  "total": 1,
+  "workers": [
+    {
+      "id": "...",
+      "recommendation_score": 87.4,
+      "bayesian_rating": 4.82,
+      "confidence": "high",
+      "recommendation_reasons": ["Closest (<2 km)", "Top Rated", "Face ID Verified"],
+      "score_breakdown": { "...": "..." }
+    }
+  ]
+}
+```
 
-### Returned Ranking Fields
+---
 
-Each worker object is enriched with:
+## App Integration & Fallback
 
-- `distance_km`: rounded haversine distance (or `null`)
-- `bayesian_rating`: smoothed rating rounded to 2 decimals
-- `recommendation_score`: final score on a `0.0–100.0` scale
-- `recommendation_reasons`: up to 3 human-readable tags
-- `score_breakdown`: individual normalized component scores plus `affinity_bonus`
+`WorkerSearchNotifier.search()` calls `GET /v1/workers/recommended` first, normalizes `distance_km` ↔ `distance_m` for the radar map and ETA labels, and falls back seamlessly to `GET /v1/workers/search` and offline `WorkerRecommendationService.rankWorkers()` if needed. `worker_search_screen.dart` displays a compact `% match` badge and top reason chips on each worker card.
 
 ---
 
 ## Testing
 
-- **Backend unit & API contract tests**: [`apps/backend/tests/test_recommendation_engine.py`](../apps/backend/tests/test_recommendation_engine.py)
-  ```powershell
-  cd apps\backend
-  .\.venv\Scripts\python.exe -m pytest tests/ -q
-  ```
-- **Mobile unit tests**: [`apps/mobile/test/recommendation_service_test.dart`](../apps/mobile/test/recommendation_service_test.dart)
-  ```powershell
-  cd apps\mobile
-  flutter test test/recommendation_service_test.dart
-  ```
+```powershell
+# Backend (31 tests)
+cd apps\backend
+.\.venv\Scripts\python.exe -m pytest tests/ -q
+
+# Mobile
+cd apps\mobile
+flutter test test/recommendation_service_test.dart
+```
