@@ -183,8 +183,8 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
     final double distanceMeters = (worker['distance_m'] as num? ?? worker['distance_meters'] as num? ?? 0.0).toDouble();
     final String rawCategory = (worker['category'] ?? worker['work_category'] ?? 'Service Expert').toString();
     final String category = rawCategory.replaceAll('_', ' ').split(' ').map((s) => s.isNotEmpty ? '${s[0].toUpperCase()}${s.substring(1)}' : '').join(' ');
-    final bool isVerified = worker['is_verified'] ?? worker['isVerified'] ?? true;
-    final String? profilePhoto = worker['profile_photo'] ?? worker['id_document_url'];
+    final bool isVerified = worker['is_verified'] ?? worker['isVerified'] ?? false;
+    final String? profilePhoto = worker['profile_photo'] ?? worker['face_photo_url'];
     final double? hourlyRate = (worker['hourly_rate'] ?? worker['rate_per_hour'] as num?)?.toDouble();
     final int completedJobs = (worker['total_completed_jobs'] ?? worker['total_jobs'] ?? worker['totalJobsCompleted'] ?? 0) as int;
 
@@ -942,8 +942,12 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
     final double distanceMeters = (worker['distance_m'] as num? ?? worker['distance_meters'] as num? ?? 0.0).toDouble();
     final String rawCategory = (worker['category'] ?? worker['work_category'] ?? 'Worker').toString();
     final String category = rawCategory.replaceAll('_', ' ').split(' ').map((s) => s.isNotEmpty ? '${s[0].toUpperCase()}${s.substring(1)}' : '').join(' ');
-    final bool isVerified = worker['is_verified'] ?? worker['isVerified'] ?? true;
-    final String? profilePhoto = worker['profile_photo'] ?? worker['id_document_url'];
+    final bool isVerified = worker['is_verified'] ?? worker['isVerified'] ?? false;
+    final String? profilePhoto = worker['profile_photo'] ?? worker['face_photo_url'];
+    final double? recoScore = (worker['recommendation_score'] as num?)?.toDouble();
+    final List<String> recoReasons = (worker['recommendation_reasons'] is List)
+        ? (worker['recommendation_reasons'] as List).map((e) => e.toString()).take(2).toList()
+        : const [];
     final double? hourlyRate = (worker['hourly_rate'] ?? worker['rate_per_hour'] as num?)?.toDouble();
     final int completedJobs = (worker['total_completed_jobs'] ?? worker['total_jobs'] ?? worker['totalJobsCompleted'] ?? 0) as int;
     final String? areaName = worker['area'] ?? worker['city'];
@@ -1110,6 +1114,49 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                   ],
                 ],
               ),
+              if (recoReasons.isNotEmpty || (recoScore != null && recoScore > 0)) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (recoScore != null && recoScore > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                        ),
+                        child: Text(
+                          '${recoScore.round()}% match',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF047857),
+                          ),
+                        ),
+                      ),
+                    for (final reason in recoReasons)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          reason,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF334155),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 10),
               const Divider(height: 1, color: Color(0xFFF1F5F9)),
               const SizedBox(height: 10),
