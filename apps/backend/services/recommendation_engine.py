@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 import struct
+from datetime import datetime, timezone
 from typing import Any, Callable, Mapping, Sequence
 
 try:
@@ -39,17 +40,84 @@ DEFAULT_MIN_CONFIDENCE = 10.0
 DEFAULT_DISTANCE_TAU_KM = 3.5
 DEFAULT_JOB_SATURATION = 500
 DEFAULT_MEDIAN_RATE = 200.0
+DEFAULT_FRESHNESS_HALF_LIFE_HOURS = 12.0
 
-# Normalized weights summing to 1.0 (before personalization bonus)
+# Normalized weights summing to 1.0 (before personalization bonus & workload penalty)
 WEIGHTS: dict[str, float] = {
-    "distance": 0.28,
-    "rating": 0.24,
-    "experience": 0.14,
-    "skill_match": 0.14,
+    "distance": 0.25,
+    "rating": 0.21,
+    "experience": 0.11,
+    "skill_match": 0.13,
     "availability": 0.08,
-    "price_fairness": 0.06,
-    "trust": 0.06,
+    "freshness": 0.06,
+    "reliability": 0.06,
+    "price_fairness": 0.05,
+    "trust": 0.05,
 }
+
+# Urgent / night-dispatch weights summing to 1.0 (prioritizes ETA & live presence)
+WEIGHTS_URGENT: dict[str, float] = {
+    "distance": 0.34,
+    "rating": 0.15,
+    "experience": 0.07,
+    "skill_match": 0.12,
+    "availability": 0.13,
+    "freshness": 0.08,
+    "reliability": 0.04,
+    "price_fairness": 0.02,
+    "trust": 0.05,
+}
+
+
+def freshness_score(
+    last_seen: Any,
+    *,
+    now: datetime | None = None,
+    half_life_hours: float = DEFAULT_FRESHNESS_HALF_LIFE_HOURS,
+) -> float:
+    """Exponential recency decay from last heartbeat/update timestamp in [0.0, 1.0]."""
+    if not last_seen:
+        return 0.5
+    ts: datetime | None = None
+    if isinstance(last_seen, datetime):
+        ts = last_seen if last_seen.tzinfo else last_seen.replace(tzinfo=timezone.utc)
+    elif isinstance(last_seen, str):
+        try:
+            parsed = datetime.fromisoformat(last_seen.strip().replace("Z", "+00:00"))
+            ts = parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+        except ValueError:
+            return 0.5
+    if ts is None:
+        return 0.5
+    ref = now if now is not None else datetime.now(timezone.utc)
+    age_hours = max(0.0, (ref - ts).total_seconds() / 3600.0)
+    if age_hours <= 0.25:  # Active within last 15 minutes
+        return 1.0
+    return max(0.1, math.exp(-age_hours * math.log(2) / max(half_life_hours, 0.5)))
+
+
+def reliability_score(
+    completed_jobs: int,
+    *,
+    completion_rate: float | None = None,
+    cancelled_jobs: int = 0,
+) -> float:
+    """Scores fulfillment reliability in [0.0, 1.0] with neutral prior for new workers."""
+    if completion_rate is not None:
+        return max(0.0, min(1.0, float(completion_rate)))
+    total = max(0, completed_jobs) + max(0, cancelled_jobs)
+    if total == 0:
+        return 0.85
+    # Smoothed with pseudo-count so 1 cancellation doesn't destroy a new worker
+    return max(0.1, min(1.0, (completed_jobs + 4.0) / (total + 5.0)))
+
+
+def workload_penalty(active_jobs: int) -> float:
+    """Light penalty so busy workers don't crowd out idle nearby pros."""
+    busy = max(0, active_jobs)
+    if busy == 0:
+        return 0.0
+    return min(0.18, busy * 0.06)
 
 
 def bayesian_rating(
@@ -216,6 +284,8 @@ def score_worker(
     median_rate: float = DEFAULT_MEDIAN_RATE,
     past_worker_ratings: Mapping[str, float] | None = None,
     category_resolver: Callable[[str | None], tuple[str, bool]] | None = None,
+    urgent: bool = False,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
     """Scores a single worker and returns explainable breakdown + reason tags."""
     worker_id = str(worker.get("id") or worker.get("worker_id") or "")
@@ -225,6 +295,9 @@ def score_worker(
         or worker.get("totalJobsCompleted")
         or 0
     )
+    cancelled_jobs = _safe_int(worker.get("cancelled_jobs") or 0)
+    active_jobs = _safe_int(worker.get("active_jobs") or 0)
+    raw_completion_rate = _safe_float(worker.get("completion_rate"))
     raw_rating = _safe_float(worker.get("rating"))
     hourly_rate = _safe_float(worker.get("hourly_rate") or worker.get("rate_per_hour"))
     w_lat, w_lng = _extract_coords(worker)
@@ -241,20 +314,29 @@ def score_worker(
     s_skill = skill_match_score(skills, service_type, category_resolver=category_resolver)
     is_online = bool(worker.get("is_online"))
     s_avail = 1.0 if is_online else 0.35
+    s_fresh = freshness_score(worker.get("last_seen_at") or worker.get("updated_at"), now=now)
+    s_rel = reliability_score(
+        completed_jobs,
+        completion_rate=raw_completion_rate,
+        cancelled_jobs=cancelled_jobs,
+    )
     s_price = price_fairness_score(hourly_rate, median_rate=median_rate)
 
     face_verified = bool(worker.get("face_verified"))
     id_verified = bool(worker.get("id_verified", worker.get("is_verified", False)))
     s_trust = (0.5 if id_verified else 0.15) + (0.5 if face_verified else 0.0)
 
+    w = WEIGHTS_URGENT if urgent else WEIGHTS
     base_score = (
-        WEIGHTS["distance"] * s_dist
-        + WEIGHTS["rating"] * s_rating
-        + WEIGHTS["experience"] * s_exp
-        + WEIGHTS["skill_match"] * s_skill
-        + WEIGHTS["availability"] * s_avail
-        + WEIGHTS["price_fairness"] * s_price
-        + WEIGHTS["trust"] * s_trust
+        w["distance"] * s_dist
+        + w["rating"] * s_rating
+        + w["experience"] * s_exp
+        + w["skill_match"] * s_skill
+        + w["availability"] * s_avail
+        + w["freshness"] * s_fresh
+        + w["reliability"] * s_rel
+        + w["price_fairness"] * s_price
+        + w["trust"] * s_trust
     )
 
     # Repeat-hire affinity bonus (personalized signal)
@@ -268,12 +350,22 @@ def score_worker(
         else:
             affinity_bonus = -0.10
 
-    final_score = max(0.0, min(1.0, base_score + affinity_bonus))
+    load_pen = workload_penalty(active_jobs)
+    final_score = max(0.0, min(1.0, base_score + affinity_bonus - load_pen))
+
+    if completed_jobs >= 20 and dist_km is not None:
+        confidence = "high"
+    elif completed_jobs >= 5 or dist_km is not None:
+        confidence = "medium"
+    else:
+        confidence = "low"
 
     reasons: list[str] = []
     if affinity_bonus >= 0.10:
         reasons.append("Previously Hired")
-    if dist_km is not None and dist_km <= 2.0:
+    if urgent and is_online and dist_km is not None and dist_km <= 3.0:
+        reasons.append("Fastest Dispatch")
+    elif dist_km is not None and dist_km <= 2.0:
         reasons.append("Closest (<2 km)")
     elif dist_km is not None and dist_km <= 5.0:
         reasons.append("Nearby")
@@ -283,6 +375,8 @@ def score_worker(
         reasons.append("Face ID Verified")
     elif id_verified:
         reasons.append("KYC Verified")
+    if s_rel >= 0.92 and completed_jobs >= 10:
+        reasons.append("High Reliability")
     if hourly_rate is not None and 0 < hourly_rate <= median_rate:
         reasons.append("Best Value")
     if is_online:
@@ -294,15 +388,19 @@ def score_worker(
         "bayesian_rating": round(b_rating, 2),
         "recommendation_score": round(final_score * 100.0, 1),
         "recommendation_reasons": reasons[:3],
+        "confidence": confidence,
         "score_breakdown": {
             "distance": round(s_dist, 3),
             "rating": round(s_rating, 3),
             "experience": round(s_exp, 3),
             "skill_match": round(s_skill, 3),
             "availability": round(s_avail, 3),
+            "freshness": round(s_fresh, 3),
+            "reliability": round(s_rel, 3),
             "price_fairness": round(s_price, 3),
             "trust": round(s_trust, 3),
             "affinity_bonus": round(affinity_bonus, 3),
+            "load_penalty": round(load_pen, 3),
         },
     }
 
@@ -341,8 +439,10 @@ def recommend_workers(
     diversify: bool = True,
     limit: int = 20,
     category_resolver: Callable[[str | None], tuple[str, bool]] | None = None,
+    urgent: bool = False,
+    now: datetime | None = None,
 ) -> list[dict[str, Any]]:
-    """Ranks candidate workers using the hybrid Bayesian + proximity + affinity algorithm."""
+    """Ranks candidate workers using the hybrid v2 Bayesian + freshness + reliability + affinity engine."""
     if not workers:
         return []
 
@@ -363,6 +463,8 @@ def recommend_workers(
             median_rate=median_rate,
             past_worker_ratings=past_worker_ratings,
             category_resolver=category_resolver,
+            urgent=urgent,
+            now=now,
         )
         for w in workers
     ]
