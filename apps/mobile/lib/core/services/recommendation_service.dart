@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-/// Hybrid multi-factor worker recommendation service (offline-capable Dart mirror
+/// Hybrid multi-factor worker recommendation service v2 (offline-capable Dart mirror
 /// of `apps/backend/services/recommendation_engine.py`).
 class WorkerRecommendationService {
   static const double priorRating = 4.35;
@@ -8,16 +8,69 @@ class WorkerRecommendationService {
   static const double distanceTauKm = 3.5;
   static const int jobSaturation = 500;
   static const double defaultMedianRate = 200.0;
+  static const double freshnessHalfLifeHours = 12.0;
 
   static const Map<String, double> weights = {
-    'distance': 0.28,
-    'rating': 0.24,
-    'experience': 0.14,
-    'skill_match': 0.14,
+    'distance': 0.25,
+    'rating': 0.21,
+    'experience': 0.11,
+    'skill_match': 0.13,
     'availability': 0.08,
-    'price_fairness': 0.06,
-    'trust': 0.06,
+    'freshness': 0.06,
+    'reliability': 0.06,
+    'price_fairness': 0.05,
+    'trust': 0.05,
   };
+
+  static const Map<String, double> weightsUrgent = {
+    'distance': 0.34,
+    'rating': 0.15,
+    'experience': 0.07,
+    'skill_match': 0.12,
+    'availability': 0.13,
+    'freshness': 0.08,
+    'reliability': 0.04,
+    'price_fairness': 0.02,
+    'trust': 0.05,
+  };
+
+  /// Exponential recency decay from last heartbeat/update timestamp in [0.0, 1.0].
+  static double freshnessScore(dynamic lastSeen, {DateTime? now}) {
+    if (lastSeen == null) return 0.5;
+    DateTime? ts;
+    if (lastSeen is DateTime) {
+      ts = lastSeen.toUtc();
+    } else {
+      ts = DateTime.tryParse(lastSeen.toString())?.toUtc();
+    }
+    if (ts == null) return 0.5;
+    final ref = (now ?? DateTime.now()).toUtc();
+    final ageHours = math.max(0.0, ref.difference(ts).inSeconds / 3600.0);
+    if (ageHours <= 0.25) return 1.0;
+    return math.max(0.1, math.exp(-ageHours * math.log(2) / freshnessHalfLifeHours));
+  }
+
+  /// Scores fulfillment reliability in [0.0, 1.0] with neutral prior for new workers.
+  static double reliabilityScore(
+    int completedJobs, {
+    double? completionRate,
+    int cancelledJobs = 0,
+  }) {
+    if (completionRate != null) return completionRate.clamp(0.0, 1.0);
+    final total = math.max(0, completedJobs) + math.max(0, cancelledJobs);
+    if (total == 0) return 0.85;
+    return ((completedJobs + 4.0) / (total + 5.0)).clamp(0.1, 1.0);
+  }
+
+  /// Light penalty so busy workers don't crowd out idle nearby pros.
+  static double workloadPenalty(int activeJobs) {
+    final busy = math.max(0, activeJobs);
+    if (busy == 0) return 0.0;
+    return math.min(0.18, busy * 0.06);
+  }
+
+  static String _normalizeCategoryToken(String raw) =>
+      raw.trim().toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
 
   /// Computes Bayesian-smoothed rating to prevent small-sample 1-job 5.0 bias.
   static double bayesianRating(double? rating, int completedJobs) {
@@ -79,10 +132,11 @@ class WorkerRecommendationService {
   }
 
   static double skillMatchScore(List<String> workerSkills, String? targetSkill) {
-    final t = (targetSkill ?? '').trim().toLowerCase();
+    final t = _normalizeCategoryToken(targetSkill ?? '');
     if (t.isEmpty || t == 'all' || t == 'service') return 0.8;
-    if (workerSkills.any((s) => s == t)) return 1.0;
-    if (workerSkills.any((s) => s.contains(t) || t.contains(s))) return 0.72;
+    final norm = workerSkills.map(_normalizeCategoryToken).where((s) => s.isNotEmpty).toList();
+    if (norm.any((s) => s == t)) return 1.0;
+    if (norm.any((s) => s.contains(t) || t.contains(s))) return 0.72;
     return 0.25;
   }
 
@@ -107,6 +161,8 @@ class WorkerRecommendationService {
     String? serviceType,
     Map<String, double>? pastWorkerRatings,
     bool diversify = true,
+    bool urgent = false,
+    DateTime? now,
   }) {
     if (workers.isEmpty) return const [];
 
@@ -117,16 +173,26 @@ class WorkerRecommendationService {
         .toList()
       ..sort();
     final medianRate = rates.isNotEmpty ? rates[rates.length ~/ 2] : defaultMedianRate;
+    final activeWeights = urgent ? weightsUrgent : weights;
 
     final scored = workers.map((w) {
       final id = (w['id'] ?? w['worker_id'] ?? '').toString();
       final jobs = _toInt(w['total_completed_jobs'] ?? w['total_jobs'] ?? w['totalJobsCompleted']);
+      final cancelledJobs = _toInt(w['cancelled_jobs']);
+      final activeJobs = _toInt(w['active_jobs']);
+      final completionRate = _toDouble(w['completion_rate']);
       final rawRating = _toDouble(w['rating']);
       final rate = _toDouble(w['hourly_rate'] ?? w['rate_per_hour']);
       final wLat = _toDouble(w['lat'] ?? w['latitude']);
       final wLng = _toDouble(w['lng'] ?? w['longitude']);
 
       double? distKm = _toDouble(w['distance_km']);
+      if (distKm == null && w['distance_m'] != null) {
+        final distM = _toDouble(w['distance_m']);
+        if (distM != null && distM >= 0) {
+          distKm = double.parse((distM / 1000.0).toStringAsFixed(2));
+        }
+      }
       if (distKm == null && userLat != null && userLng != null && wLat != null && wLng != null) {
         distKm = double.parse(haversineKm(userLat, userLng, wLat, wLng).toStringAsFixed(2));
       }
@@ -137,20 +203,29 @@ class WorkerRecommendationService {
       final sRating = (bRating / 5.0).clamp(0.0, 1.0);
       final sExp = experienceScore(jobs);
       final sSkill = skillMatchScore(skills, serviceType);
-      final isOnline = w['is_online'] == true || w['is_available'] == true;
+      // Strict online check: do not treat offline-but-available workers as online
+      final isOnline = w['is_online'] == true;
       final sAvail = isOnline ? 1.0 : 0.35;
+      final sFresh = freshnessScore(w['last_seen_at'] ?? w['updated_at'], now: now);
+      final sRel = reliabilityScore(
+        jobs,
+        completionRate: completionRate,
+        cancelledJobs: cancelledJobs,
+      );
       final sPrice = priceFairnessScore(rate, medianRate: medianRate);
       final faceVerified = w['face_verified'] == true;
       final idVerified = w['id_verified'] == true || w['is_verified'] == true;
       final sTrust = (idVerified ? 0.5 : 0.15) + (faceVerified ? 0.5 : 0.0);
 
-      final base = weights['distance']! * sDist +
-          weights['rating']! * sRating +
-          weights['experience']! * sExp +
-          weights['skill_match']! * sSkill +
-          weights['availability']! * sAvail +
-          weights['price_fairness']! * sPrice +
-          weights['trust']! * sTrust;
+      final base = activeWeights['distance']! * sDist +
+          activeWeights['rating']! * sRating +
+          activeWeights['experience']! * sExp +
+          activeWeights['skill_match']! * sSkill +
+          activeWeights['availability']! * sAvail +
+          activeWeights['freshness']! * sFresh +
+          activeWeights['reliability']! * sRel +
+          activeWeights['price_fairness']! * sPrice +
+          activeWeights['trust']! * sTrust;
 
       double affinity = 0.0;
       if (pastWorkerRatings != null && pastWorkerRatings.containsKey(id)) {
@@ -164,10 +239,17 @@ class WorkerRecommendationService {
         }
       }
 
-      final finalScore = ((base + affinity).clamp(0.0, 1.0) * 1000).round() / 10.0;
+      final loadPen = workloadPenalty(activeJobs);
+      final finalScore = ((base + affinity - loadPen).clamp(0.0, 1.0) * 1000).round() / 10.0;
+      final confidence = (jobs >= 20 && distKm != null)
+          ? 'high'
+          : ((jobs >= 5 || distKm != null) ? 'medium' : 'low');
+
       final reasons = <String>[];
       if (affinity >= 0.10) reasons.add('Previously Hired');
-      if (distKm != null && distKm <= 2.0) {
+      if (urgent && isOnline && distKm != null && distKm <= 3.0) {
+        reasons.add('Fastest Dispatch');
+      } else if (distKm != null && distKm <= 2.0) {
         reasons.add('Closest (<2 km)');
       } else if (distKm != null && distKm <= 5.0) {
         reasons.add('Nearby');
@@ -178,15 +260,17 @@ class WorkerRecommendationService {
       } else if (idVerified) {
         reasons.add('KYC Verified');
       }
+      if (sRel >= 0.92 && jobs >= 10) reasons.add('High Reliability');
       if (rate != null && rate > 0 && rate <= medianRate) reasons.add('Best Value');
       if (isOnline) reasons.add('Online Now');
 
       return <String, dynamic>{
         ...w,
-        if (distKm != null) 'distance_km': distKm,
+        'distance_km': ?distKm,
         'bayesian_rating': double.parse(bRating.toStringAsFixed(2)),
         'recommendation_score': finalScore,
         'recommendation_reasons': reasons.take(3).toList(),
+        'confidence': confidence,
       };
     }).toList();
 
