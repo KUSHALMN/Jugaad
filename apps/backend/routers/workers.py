@@ -164,7 +164,7 @@ WORKER_RECOMMENDED_FIELDS = (
     "status, approval_status, suspended, is_verified, isVerified, id_verified, face_verified, "
     "is_online, is_available, rating, total_jobs, total_completed_jobs, completed_jobs, "
     "totalJobsCompleted, hourly_rate, rate_per_hour, profile_photo, face_photo_url, "
-    "lat, lng, location"
+    "lat, lng, location, updated_at"
 )
 
 
@@ -214,6 +214,7 @@ def _build_safe_recommended_worker(w: dict) -> dict:
         "distance_km": w.get("distance_km"),
         "recommendation_score": w.get("recommendation_score"),
         "recommendation_reasons": w.get("recommendation_reasons") or [],
+        "confidence": w.get("confidence") or "medium",
         "score_breakdown": w.get("score_breakdown") or {},
     }
 
@@ -226,12 +227,13 @@ def get_recommended_workers(
     service_type: Optional[str] = None,
     area: Optional[str] = None,
     diversify: bool = True,
+    urgent: bool = False,
     limit: int = 20,
     uid: Optional[str] = Depends(get_optional_firebase_uid),
 ):
     """
-    Returns approved, non-suspended workers ranked by the hybrid Bayesian + proximity +
-    trust + affinity engine.
+    Returns approved, non-suspended workers ranked by the hybrid v2 Bayesian +
+    freshness + reliability + proximity + trust + affinity engine.
     Personalization uses the verified Firebase token only (never a query param).
     Guests receive non-personalized public results.
     """
@@ -251,7 +253,14 @@ def get_recommended_workers(
     except Exception as e:
         logger.warning(f"Recommended workers query failed: {e}")
         response.headers["Cache-Control"] = "private, max-age=15" if uid else "public, max-age=15"
-        return {"status": "ok", "algorithm": "hybrid_bayesian_v1", "total": 0, "workers": []}
+        return {
+            "status": "ok",
+            "algorithm": "hybrid_bayesian_v2",
+            "personalized": False,
+            "urgent": urgent,
+            "total": 0,
+            "workers": [],
+        }
 
     # Never fall back to unapproved/rejected/suspended rows
     candidates = [w for w in all_rows if _is_approved_and_active_worker(w)]
@@ -290,6 +299,7 @@ def get_recommended_workers(
         diversify=diversify,
         limit=limit,
         category_resolver=resolve_search_category,
+        urgent=urgent,
     )
 
     safe_workers = [_build_safe_recommended_worker(w) for w in ranked]
@@ -297,7 +307,9 @@ def get_recommended_workers(
     response.headers["Cache-Control"] = "private, max-age=15" if uid else "public, max-age=15"
     return {
         "status": "ok",
-        "algorithm": "hybrid_bayesian_v1",
+        "algorithm": "hybrid_bayesian_v2",
+        "personalized": bool(uid and past_ratings),
+        "urgent": urgent,
         "total": len(safe_workers),
         "workers": safe_workers,
     }
