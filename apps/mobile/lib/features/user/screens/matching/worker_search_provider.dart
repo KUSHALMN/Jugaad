@@ -227,21 +227,55 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
     }
 
     final canonicalService = CategoryUtils.normalize(state.serviceType);
+    final slugService = canonicalService.toLowerCase().replaceAll(' ', '_');
 
     try {
-      final res = await ApiService().searchWorkers(
-        lat: state.lat,
-        lng: state.lng,
-        radiusKm: state.radiusKm,
-        serviceType: canonicalService.toLowerCase().replaceAll(' ', '_'),
-        division: state.activeLocationName,
-        page: targetPage,
-        limit: 8,
-      );
+      Map<String, dynamic> res = {};
+      bool fromRecommendedEndpoint = false;
 
-      List<dynamic> fetchedWorkers = res['workers'] ?? [];
+      // Primary path: call backend hybrid Bayesian v2 recommendation endpoint first
+      try {
+        final recoRes = await ApiService().getRecommendedWorkers(
+          lat: state.lat,
+          lng: state.lng,
+          serviceType: slugService,
+          diversify: slugService.isEmpty || slugService == 'all',
+          limit: 20,
+        );
+        final recoWorkers = recoRes['workers'];
+        if (recoWorkers is List && recoWorkers.isNotEmpty) {
+          res = recoRes;
+          fromRecommendedEndpoint = true;
+        }
+      } catch (_) {
+        // Gracefully fall back to /v1/workers/search below
+      }
+
+      if (!fromRecommendedEndpoint) {
+        res = await ApiService().searchWorkers(
+          lat: state.lat,
+          lng: state.lng,
+          radiusKm: state.radiusKm,
+          serviceType: slugService,
+          division: state.activeLocationName,
+          page: targetPage,
+          limit: 8,
+        );
+      }
+
+      List<dynamic> fetchedWorkers = (res['workers'] as List? ?? const []).map((item) {
+        if (item is Map) {
+          final map = Map<String, dynamic>.from(item);
+          // Normalize distance_km <-> distance_m so map radar & ETA labels stay consistent
+          if (map['distance_m'] == null && map['distance_km'] is num) {
+            map['distance_m'] = ((map['distance_km'] as num).toDouble() * 1000).round();
+          }
+          return map;
+        }
+        return item;
+      }).toList();
       final int total = res['total'] ?? 0;
-      final bool hasMore = res['has_more'] ?? false;
+      final bool hasMore = fromRecommendedEndpoint ? false : (res['has_more'] ?? false);
       bool isFallback = res['mode'] == 'citywide_rating_fallback' || res['is_fallback'] == true;
       String? advisory = res['advisory_message'] as String?;
       String resolvedCity = res['user_city'] as String? ?? state.userCity;
