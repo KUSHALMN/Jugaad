@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
+import 'package:jugaad_mvp/core/localization/app_localizations.dart';
 import 'package:jugaad_mvp/core/services/auth_service.dart';
 import 'package:jugaad_mvp/core/services/device_context_service.dart';
 import 'package:jugaad_mvp/core/theme/user_app_theme.dart';
+import 'package:jugaad_mvp/core/widgets/language_selector_sheet.dart';
 import 'package:jugaad_mvp/shared/widgets/jugaad_card.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:jugaad_mvp/shared/widgets/status_badge.dart';
@@ -21,15 +24,15 @@ import 'saved_addresses_screen.dart';
 import '../../shared/screens/help_support_screen.dart';
 import '../../common/screens/legal_policy_screen.dart';
 
-class UserPortalScreen extends StatefulWidget {
+class UserPortalScreen extends ConsumerStatefulWidget {
   final VoidCallback onSwitchMode;
   const UserPortalScreen({super.key, required this.onSwitchMode});
 
   @override
-  State<UserPortalScreen> createState() => _UserPortalScreenState();
+  ConsumerState<UserPortalScreen> createState() => _UserPortalScreenState();
 }
 
-class _UserPortalScreenState extends State<UserPortalScreen> {
+class _UserPortalScreenState extends ConsumerState<UserPortalScreen> {
   String _getInitials(String name) {
     if (name.trim().isEmpty) return '??';
     final parts = name.trim().split(RegExp(r'\s+'));
@@ -1039,31 +1042,37 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                         _buildMenuListItem(
                           context,
                           Icons.location_on_outlined,
-                          'Saved addresses',
+                          ref.watch(translationsProvider).savedAddresses,
                           () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SavedAddressesScreen())),
                         ),
                         _buildMenuListItem(
                           context,
+                          Icons.translate_rounded,
+                          ref.watch(translationsProvider).languageLabel,
+                          () => LanguageSelectorSheet.show(context),
+                        ),
+                        _buildMenuListItem(
+                          context,
                           Icons.person_outline_rounded,
-                          'Account settings',
+                          ref.watch(translationsProvider).settings,
                           () => Navigator.push(context, MaterialPageRoute(builder: (context) => UserAccountSettingsScreen(currentData: data))),
                         ),
                         _buildMenuListItem(
                           context,
                           Icons.notifications_none_rounded,
-                          'Notification settings',
+                          ref.watch(translationsProvider).notifications,
                           () => Navigator.push(context, MaterialPageRoute(builder: (context) => UserNotificationSettingsScreen(currentData: data))),
                         ),
                         _buildMenuListItem(
                           context,
                           Icons.history_rounded,
-                          'Payment history',
+                          ref.watch(translationsProvider).payoutHistory,
                           () => Navigator.push(context, MaterialPageRoute(builder: (context) => const PaymentHistoryScreen())),
                         ),
                         _buildMenuListItem(
                           context,
                           Icons.help_outline_rounded,
-                          'Help & support',
+                          ref.watch(translationsProvider).helpSupport,
                           () => Navigator.push(context, MaterialPageRoute(builder: (context) => const HelpSupportScreen())),
                         ),
                         ListenableBuilder(
@@ -1109,7 +1118,7 @@ class _UserPortalScreenState extends State<UserPortalScreen> {
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
-                                  'Logout',
+                                  ref.watch(translationsProvider).logout,
                                   style: UserAppTheme.body(
                                     color: UserAppTheme.urgentRed,
                                     weight: FontWeight.w800,
