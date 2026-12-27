@@ -190,6 +190,7 @@ class ApiService {
   Future<Map<String, dynamic>> getRecommendedWorkers({
     double? lat,
     double? lng,
+    double radiusKm = 15.0,
     String? serviceType,
     String? area,
     bool diversify = true,
@@ -206,6 +207,7 @@ class ApiService {
     final response = await client.get('/v1/workers/recommended', queryParameters: {
       'lat': ?lat,
       'lng': ?lng,
+      'radius_km': radiusKm,
       'service_type': ?cleanCategory,
       'area': ?cleanArea,
       'diversify': diversify,
@@ -215,6 +217,18 @@ class ApiService {
     return response.data is Map<String, dynamic>
         ? response.data as Map<String, dynamic>
         : <String, dynamic>{};
+  }
+
+  /// Fire-and-forget feedback loop event logger (impression -> tap -> booking).
+  Future<void> logRecommendationEvents(List<Map<String, dynamic>> events) async {
+    if (events.isEmpty) return;
+    try {
+      await client.post('/v1/workers/recommendation-events', data: {
+        'events': events.take(50).toList(),
+      });
+    } catch (_) {
+      // Never block or crash user flows if analytics ingestion fails
+    }
   }
 
   /// Update the authenticated worker's GPS coordinates in Supabase.

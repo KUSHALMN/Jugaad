@@ -25,6 +25,7 @@ class WorkerSearchState {
   final String userCity;
   final String userDivision;
   final bool isUpcomingCity;
+  final bool urgentOnly;
 
   WorkerSearchState({
     this.workers = const [],
@@ -46,6 +47,7 @@ class WorkerSearchState {
     this.userCity = 'Mysuru',
     this.userDivision = 'Your Region',
     this.isUpcomingCity = false,
+    this.urgentOnly = false,
   });
 
   WorkerSearchState copyWith({
@@ -68,6 +70,7 @@ class WorkerSearchState {
     String? userCity,
     String? userDivision,
     bool? isUpcomingCity,
+    bool? urgentOnly,
   }) {
     return WorkerSearchState(
       workers: workers ?? this.workers,
@@ -89,14 +92,40 @@ class WorkerSearchState {
       userCity: userCity ?? this.userCity,
       userDivision: userDivision ?? this.userDivision,
       isUpcomingCity: isUpcomingCity ?? this.isUpcomingCity,
+      urgentOnly: urgentOnly ?? this.urgentOnly,
     );
   }
 }
 
 class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
+  String _lastRecoSessionId = '';
+
   @override
   WorkerSearchState build() {
     return WorkerSearchState();
+  }
+
+  /// Logs a tap or booking event linked to the latest recommendation session.
+  void logWorkerEvent(String eventType, Map<String, dynamic> worker, {int? rankPosition}) {
+    final wid = worker['id']?.toString() ?? '';
+    if (wid.isEmpty || _lastRecoSessionId.isEmpty) return;
+    final rawScore = worker['recommendation_score'];
+    final double? score = rawScore is num ? rawScore.toDouble() : null;
+    final idx = rankPosition ??
+        state.workers.indexWhere((w) => w is Map && w['id']?.toString() == wid);
+    final slug = CategoryUtils.normalize(state.serviceType).toLowerCase().replaceAll(' ', '_');
+    ApiService().logRecommendationEvents([
+      {
+        'worker_id': wid,
+        'event_type': eventType,
+        'session_id': _lastRecoSessionId,
+        if (slug.isNotEmpty) 'service_type': slug,
+        if (idx >= 0 && idx <= 100) 'rank_position': idx,
+        if (score != null && score >= 0 && score <= 100) 'recommendation_score': score,
+        'urgent': state.urgentOnly,
+        'algorithm': 'hybrid_bayesian_v2',
+      },
+    ]);
   }
 
   /// Check GPS permissions and resolve the user's coordinates.
@@ -238,8 +267,10 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
         final recoRes = await ApiService().getRecommendedWorkers(
           lat: state.lat,
           lng: state.lng,
+          radiusKm: state.radiusKm > 0 ? state.radiusKm : 15.0,
           serviceType: slugService,
           diversify: slugService.isEmpty || slugService == 'all',
+          urgent: state.urgentOnly,
           limit: 20,
         );
         final recoWorkers = recoRes['workers'];
@@ -311,7 +342,32 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
         userLat: state.lat,
         userLng: state.lng,
         serviceType: canonicalService,
+        urgent: state.urgentOnly,
       );
+
+      // Fire-and-forget impression logging for recommendation feedback loop
+      if (refresh && updatedWorkers.isNotEmpty) {
+        _lastRecoSessionId = 'reco_${DateTime.now().microsecondsSinceEpoch}';
+        final impressionEvents = <Map<String, dynamic>>[];
+        for (var i = 0; i < updatedWorkers.length && i < 10; i++) {
+          final w = updatedWorkers[i];
+          final wid = w['id']?.toString() ?? '';
+          if (wid.isEmpty) continue;
+          final rawScore = w['recommendation_score'];
+          final double? score = rawScore is num ? rawScore.toDouble() : null;
+          impressionEvents.add({
+            'worker_id': wid,
+            'event_type': 'impression',
+            'session_id': _lastRecoSessionId,
+            if (slugService.isNotEmpty) 'service_type': slugService,
+            'rank_position': i,
+            if (score != null && score >= 0 && score <= 100) 'recommendation_score': score,
+            'urgent': state.urgentOnly,
+            'algorithm': 'hybrid_bayesian_v2',
+          });
+        }
+        ApiService().logRecommendationEvents(impressionEvents);
+      }
 
       state = state.copyWith(
         workers: updatedWorkers,
@@ -348,6 +404,7 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
         userLat: state.lat,
         userLng: state.lng,
         serviceType: canonicalService,
+        urgent: state.urgentOnly,
       );
 
       state = state.copyWith(
@@ -386,6 +443,12 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
   /// Update search radius manually
   void updateRadius(double radius) {
     state = state.copyWith(radiusKm: radius, page: 0);
+    search(refresh: true);
+  }
+
+  /// Toggle Urgent / Night Dispatch ranking mode (prioritizes proximity & live presence)
+  void toggleUrgent() {
+    state = state.copyWith(urgentOnly: !state.urgentOnly, page: 0);
     search(refresh: true);
   }
 }
