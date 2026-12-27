@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart' as pkg_provider;
 
 import '../../../core/config/supabase_config.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/portal_mode.dart';
@@ -20,16 +21,16 @@ import '../../../core/theme/portal_mode.dart';
 /// - Surrounding Floating Category Badges (Home Repairs, Electrical, Plumbing, Cleaning)
 /// - Bottom 3-Column Trust Bar (Verified Professionals, Secure Payments, Local Service Network)
 /// - Robust backend authentication and routing for both Customer and Partner roles
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   final PortalMode selectedRole;
 
   const LoginScreen({super.key, required this.selectedRole});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final AuthService _authService = AuthService();
 
   bool _isGoogleLoading = false;
@@ -1099,7 +1100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(width: 12.0),
                       Expanded(
                         child: Text(
-                          'Continue with Google',
+                          ref.watch(translationsProvider).continueWithGoogle,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.plusJakartaSans(
                             color: const Color(0xFF0F172A),
@@ -1127,7 +1128,7 @@ class _LoginScreenState extends State<LoginScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14.0),
               child: Text(
-                'OR',
+                ref.watch(translationsProvider).orDivider,
                 style: GoogleFonts.plusJakartaSans(
                   color: const Color(0xFF94A3B8),
                   fontSize: 11.0,
@@ -1166,7 +1167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(width: 12.0),
                 Expanded(
                   child: Text(
-                    'Continue with Email',
+                    ref.watch(translationsProvider).continueWithEmail,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.plusJakartaSans(
                       color: Colors.white,
