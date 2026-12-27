@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/category_utils.dart';
 import 'worker_search_provider.dart';
@@ -171,6 +172,9 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
 
   void _onWorkerCardTap(dynamic worker) {
     HapticFeedback.selectionClick();
+    if (worker is Map) {
+      ref.read(workerSearchProvider.notifier).logWorkerEvent('tap', Map<String, dynamic>.from(worker));
+    }
     setState(() {
       _selectedWorker = worker;
     });
@@ -178,6 +182,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
   }
 
   void _showWorkerDetailSheet(dynamic worker) {
+    final t = ref.read(translationsProvider);
     final String name = worker['name'] ?? 'Worker';
     final double rating = (worker['rating'] as num? ?? 0.0).toDouble();
     final double distanceMeters = (worker['distance_m'] as num? ?? worker['distance_meters'] as num? ?? 0.0).toDouble();
@@ -318,7 +323,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                     child: Column(
                       children: [
                         Text(
-                          'ESTIMATED ETA',
+                          t.estimatedEtaLabel,
                           style: GoogleFonts.plusJakartaSans(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.bold),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -336,7 +341,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                     child: Column(
                       children: [
                         Text(
-                          'RATE',
+                          t.hourlyRateLabel,
                           style: GoogleFonts.plusJakartaSans(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.bold),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -354,13 +359,13 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                     child: Column(
                       children: [
                         Text(
-                          'STATUS',
+                          t.statusLabel,
                           style: GoogleFonts.plusJakartaSans(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.bold),
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Available',
+                          t.available,
                           style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF10B981)),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -376,6 +381,9 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
               height: 52,
               child: ElevatedButton(
                 onPressed: () {
+                  if (worker is Map) {
+                    ref.read(workerSearchProvider.notifier).logWorkerEvent('booking', Map<String, dynamic>.from(worker));
+                  }
                   Navigator.pop(ctx);
                   final workerId = worker['id']?.toString() ?? '';
                   context.push('/user/post-job/step1?category=${Uri.encodeComponent(rawCategory)}&worker_id=${Uri.encodeComponent(workerId)}');
@@ -384,7 +392,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                   backgroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                child: Text('Book $name Now', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                child: Text(t.bookPersonNow(name), style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
             ),
           ],
@@ -411,12 +419,13 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
     });
 
     final state = ref.watch(workerSearchProvider);
+    final t = ref.watch(translationsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(
-          'Find a Worker',
+          t.findAWorker,
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
@@ -429,7 +438,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.my_location_rounded, color: AppColors.primary),
-            tooltip: 'Recenter GPS',
+            tooltip: t.recenterGps,
             onPressed: () {
               HapticFeedback.mediumImpact();
               ref.read(workerSearchProvider.notifier).checkAndResolveLocation();
@@ -440,10 +449,11 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Category selector strip (Isolated fine-grained Riverpod rebuild boundary)
+            // Category selector strip + Urgent / Night Dispatch toggle
             Consumer(
               builder: (context, ref, _) {
                 final currentServiceType = ref.watch(workerSearchProvider.select((s) => s.serviceType));
+                final isUrgent = ref.watch(workerSearchProvider.select((s) => s.urgentOnly));
                 return Container(
                   height: 48,
                   color: Colors.white,
@@ -451,9 +461,43 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: _services.length,
+                    itemCount: _services.length + 1,
                     itemBuilder: (context, index) {
-                      final service = _services[index];
+                      if (index == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                          child: FilterChip(
+                            avatar: Icon(
+                              Icons.bolt_rounded,
+                              size: 15,
+                              color: isUrgent ? Colors.white : const Color(0xFFD97706),
+                            ),
+                            label: Text(
+                              t.urgentLabel,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: isUrgent ? Colors.white : const Color(0xFF92400E),
+                              ),
+                            ),
+                            selected: isUrgent,
+                            selectedColor: const Color(0xFFD97706),
+                            backgroundColor: const Color(0xFFFFFBEB),
+                            showCheckmark: false,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(50),
+                              side: BorderSide(
+                                color: isUrgent ? Colors.transparent : const Color(0xFFFDE68A),
+                              ),
+                            ),
+                            onSelected: (_) {
+                              HapticFeedback.selectionClick();
+                              ref.read(workerSearchProvider.notifier).toggleUrgent();
+                            },
+                          ),
+                        );
+                      }
+                      final service = _services[index - 1];
                       final filterVal = service == 'All' ? '' : service;
                       final isSelected = CategoryUtils.normalize(currentServiceType) ==
                           CategoryUtils.normalize(filterVal);
@@ -461,7 +505,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                         padding: const EdgeInsets.only(right: 8.0),
                         child: ChoiceChip(
                           label: Text(
-                            service,
+                            service == 'All' ? t.allCategory : t.translateServiceTitle(service),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -937,6 +981,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
   }
 
   Widget _buildWorkerCard(dynamic worker, {bool isFallback = false}) {
+    final t = ref.read(translationsProvider);
     final String name = worker['name'] ?? 'Worker';
     final double rating = (worker['rating'] as num? ?? 0.0).toDouble();
     final double distanceMeters = (worker['distance_m'] as num? ?? worker['distance_meters'] as num? ?? 0.0).toDouble();
@@ -1104,7 +1149,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                   if (completedJobs > 0) ...[
                     const SizedBox(width: 8),
                     Text(
-                      '$completedJobs jobs',
+                      '$completedJobs ${t.jobsCountLabel}',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
@@ -1130,7 +1175,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                           border: Border.all(color: const Color(0xFFA7F3D0)),
                         ),
                         child: Text(
-                          '${recoScore.round()}% match',
+                          '${recoScore.round()}% ${t.matchLabel}',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
@@ -1146,7 +1191,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          reason,
+                          t.translateRecommendationReason(reason),
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -1186,7 +1231,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Book Now',
+                          t.bookNow,
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
