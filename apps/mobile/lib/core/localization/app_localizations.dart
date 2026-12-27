@@ -354,6 +354,189 @@ class AppTranslations {
       return 'Good night ';
     }
   }
+
+  // ── COMMON ACTIONS & STATES ──
+  String get chooseLanguage => isKannada
+      ? 'ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ'
+      : (isHindi ? 'भाषा चुनें' : 'Choose Language');
+  String get loading => isKannada ? 'ಲೋಡ್ ಆಗುತ್ತಿದೆ...' : (isHindi ? 'लोड हो रहा है...' : 'Loading...');
+  String get retry => isKannada ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : (isHindi ? 'पुनः प्रयास करें' : 'Retry');
+  String get save => isKannada ? 'ಉಳಿಸಿ' : (isHindi ? 'सहेजें' : 'Save');
+  String get done => isKannada ? 'ಮುಗಿದಿದೆ' : (isHindi ? 'हो गया' : 'Done');
+  String get back => isKannada ? 'ಹಿಂದೆ' : (isHindi ? 'पीछे' : 'Back');
+  String get next => isKannada ? 'ಮುಂದೆ' : (isHindi ? 'आगे' : 'Next');
+  String get yes => isKannada ? 'ಹೌದು' : (isHindi ? 'हाँ' : 'Yes');
+  String get no => isKannada ? 'ಇಲ್ಲ' : (isHindi ? 'नहीं' : 'No');
+  String get available => isKannada ? 'ಲಭ್ಯವಿದೆ' : (isHindi ? 'उपलब्ध' : 'Available');
+  String get offline => isKannada ? 'ಆಫ್‌ಲೈನ್' : (isHindi ? 'ऑफ़लाइन' : 'Offline');
+  String get online => isKannada ? 'ಆನ್‌ಲೈನ್' : (isHindi ? 'ऑनलाइन' : 'Online');
+  String get errorGeneric => isKannada
+      ? 'ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'
+      : (isHindi ? 'कुछ गलत हो गया। कृपया पुनः प्रयास करें।' : 'Something went wrong. Please try again.');
+  String get logout => isKannada ? 'ಲಾಗ್ ಔಟ್' : (isHindi ? 'लॉग आउट' : 'Log Out');
+  String get settings => isKannada ? 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು' : (isHindi ? 'सेटिंग्स' : 'Settings');
+  String get languageLabel => isKannada ? 'ಭಾಷೆ' : (isHindi ? 'भाषा' : 'Language');
+  String get helpSupport => isKannada ? 'ಸಹಾಯ ಮತ್ತು ಬೆಂಬಲ' : (isHindi ? 'सहायता और समर्थन' : 'Help & Support');
+  String get notifications => isKannada ? 'ಅಧಿಸೂಚನೆಗಳು' : (isHindi ? 'सूचनाएं' : 'Notifications');
+  String get savedAddresses => isKannada ? 'ಉಳಿಸಿದ ವಿಳಾಸಗಳು' : (isHindi ? 'सहेजे गए पते' : 'Saved Addresses');
+  String get switchPortal => isKannada ? 'ಪೋರ್ಟಲ್ ಬದಲಿಸಿ' : (isHindi ? 'पोर्टल बदलें' : 'Switch Portal');
+
+  // ── AUTH & ROLE SELECT ──
+  String get chooseYourRole => isKannada
+      ? 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ'
+      : (isHindi ? 'अपनी भूमिका चुनें' : 'Choose your role');
+  String get roleSelectSubtitle => isKannada
+      ? 'ಜುಗಾಡ್‌ನೊಂದಿಗೆ ಮುಂದುವರಿಯಲು ಆಯ್ಕೆಮಾಡಿ'
+      : (isHindi ? 'जुगाड़ में आगे बढ़ने के लिए चुनें' : 'Select how you want to use Jugaad');
+  String get customerRoleTitle => isKannada
+      ? 'ನನಗೆ ಸೇವೆ ಬೇಕು'
+      : (isHindi ? 'मुझे सेवा चाहिए' : 'I need a service');
+  String get customerRoleSubtitle => isKannada
+      ? 'ಹತ್ತಿರದ ಪರಿಶೀಲಿತ ತಂತ್ರಜ್ಞರನ್ನು ಬುಕ್ ಮಾಡಿ'
+      : (isHindi ? 'आस-पास के सत्यापित कारीगर बुक करें' : 'Book verified professionals nearby');
+  String get workerRoleTitle => isKannada
+      ? 'ನಾನು ಸೇವಾ ತಜ್ಞ'
+      : (isHindi ? 'मैं एक कारीगर हूँ' : 'I am a service pro');
+  String get workerRoleSubtitle => isKannada
+      ? 'ಕೆಲಸಗಳನ್ನು ಸ್ವೀಕರಿಸಿ ಮತ್ತು 100% ಗಳಿಸಿ'
+      : (isHindi ? 'काम स्वीकार करें और 100% कमाएं' : 'Accept jobs & keep 100% earnings');
+  String get continueWithGoogle => isKannada
+      ? 'Google ಮೂಲಕ ಮುಂದುವರಿಯಿರಿ'
+      : (isHindi ? 'Google से जारी रखें' : 'Continue with Google');
+  String get continueWithEmail => isKannada
+      ? 'ಇಮೇಲ್ ಮೂಲಕ ಮುಂದುವರಿಯಿರಿ'
+      : (isHindi ? 'ईमेल से जारी रखें' : 'Continue with Email');
+  String get signIn => isKannada ? 'ಸೈನ್ ಇನ್' : (isHindi ? 'साइन इन' : 'Sign In');
+  String get orDivider => isKannada ? 'ಅಥವಾ' : (isHindi ? 'या' : 'OR');
+  String get verifiedProfessionals => isKannada
+      ? 'ಪರಿಶೀಲಿತ ವೃತ್ತಿಪರರು'
+      : (isHindi ? 'सत्यापित विशेषज्ञ' : 'Verified Professionals');
+  String get termsOfService => isKannada
+      ? 'ಸೇವಾ ನಿಯಮಗಳು'
+      : (isHindi ? 'सेवा की शर्तें' : 'Terms of Service');
+  String get privacyPolicy => isKannada
+      ? 'ಗೌಪ್ಯತಾ ನೀತಿ'
+      : (isHindi ? 'गोपनीयता नीति' : 'Privacy Policy');
+
+  // ── FIND A WORKER & RECOMMENDATIONS ──
+  String get findAWorker => isKannada
+      ? 'ತಂತ್ರಜ್ಞರನ್ನು ಹುಡುಕಿ'
+      : (isHindi ? 'कारीगर खोजें' : 'Find a Worker');
+  String get urgentLabel => isKannada ? 'ತುರ್ತು' : (isHindi ? 'तुरंत' : 'Urgent');
+  String get recenterGps => isKannada
+      ? 'ಜಿಪಿಎಸ್ ಮರುಹೊಂದಿಸಿ'
+      : (isHindi ? 'जीपीएस रीसेंटर करें' : 'Recenter GPS');
+  String get estimatedEtaLabel => isKannada
+      ? 'ಅಂದಾಜು ಆಗಮನ'
+      : (isHindi ? 'अनुमानित समय' : 'ESTIMATED ETA');
+  String get statusLabel => isKannada ? 'ಸ್ಥಿತಿ' : (isHindi ? 'स्थिति' : 'STATUS');
+  String get hourlyRateLabel => isKannada ? 'ಗಂಟೆಯ ದರ' : (isHindi ? 'प्रति घंटा दर' : 'RATE');
+  String get matchLabel => isKannada ? 'ಹೊಂದಾಣಿಕೆ' : (isHindi ? 'मैच' : 'match');
+  String get jobsCountLabel => isKannada ? 'ಕೆಲಸಗಳು' : (isHindi ? 'काम' : 'jobs');
+  String get minsEtaSuffix => isKannada
+      ? 'ನಿಮಿಷ ಆಗಮನ'
+      : (isHindi ? 'मिनट में' : 'mins ETA');
+  String get awaySuffix => isKannada ? 'ದೂರದಲ್ಲಿ' : (isHindi ? 'दूर' : 'away');
+  String get perHrSuffix => isKannada ? '/ಗಂಟೆ' : (isHindi ? '/घंटा' : '/hr');
+  String get topRatedWorkers => isKannada
+      ? 'ಉನ್ನತ ರೇಟಿಂಗ್ ತಂತ್ರಜ್ಞರು'
+      : (isHindi ? 'टॉप-रेटेड कारीगर' : 'Top-Rated Workers');
+  String get noWorkersNearby => isKannada
+      ? 'ಹತ್ತಿರದಲ್ಲಿ ತಂತ್ರಜ್ಞರು ಲಭ್ಯವಿಲ್ಲ'
+      : (isHindi ? 'आस-पास कोई कारीगर उपलब्ध नहीं' : 'No workers nearby right now');
+
+  String bookPersonNow(String name) {
+    if (isKannada) return '$name ಅವರನ್ನು ಈಗ ಬುಕ್ ಮಾಡಿ';
+    if (isHindi) return '$name को अभी बुक करें';
+    return 'Book $name Now';
+  }
+
+  /// Translates explainable recommendation reason tags from backend/local engine.
+  String translateRecommendationReason(String reason) {
+    switch (reason) {
+      case 'Previously Hired':
+        return isKannada ? 'ಹಿಂದೆ ಬುಕ್ ಮಾಡಿದವರು' : (isHindi ? 'पहले बुक किए गए' : reason);
+      case 'Fastest Dispatch':
+        return isKannada ? 'ಅತಿ ವೇಗದ ಸೇವೆ' : (isHindi ? 'सबसे तेज़ सेवा' : reason);
+      case 'Closest (<2 km)':
+        return isKannada ? 'ಅತಿ ಹತ್ತಿರ (<2 ಕಿ.ಮೀ)' : (isHindi ? 'सबसे नज़दीक (<2 किमी)' : reason);
+      case 'Nearby':
+        return isKannada ? 'ಹತ್ತಿರದಲ್ಲಿ' : (isHindi ? 'पास में' : reason);
+      case 'Top Rated':
+        return isKannada ? 'ಉನ್ನತ ರೇಟಿಂಗ್' : (isHindi ? 'टॉप रेटेड' : reason);
+      case 'Face ID Verified':
+        return isKannada ? 'ಫೇಸ್ ಐಡಿ ಪರಿಶೀಲಿತ' : (isHindi ? 'फेस आईडी सत्यापित' : reason);
+      case 'KYC Verified':
+        return isKannada ? 'ಕೆವೈಸಿ ಪರಿಶೀಲಿತ' : (isHindi ? 'केवाईसी सत्यापित' : reason);
+      case 'High Reliability':
+        return isKannada ? 'ಹೆಚ್ಚು ವಿಶ್ವಾಸಾರ್ಹ' : (isHindi ? 'अधिक विश्वसनीय' : reason);
+      case 'Best Value':
+        return isKannada ? 'ಉತ್ತಮ ದರ' : (isHindi ? 'बेहतरीन कीमत' : reason);
+      case 'Online Now':
+        return isKannada ? 'ಈಗ ಆನ್‌ಲೈನ್' : (isHindi ? 'अभी ऑनलाइन' : reason);
+      default:
+        return reason;
+    }
+  }
+
+  // ── POST JOB, TRACKING, PAYMENT & COMPLETION ──
+  String get yourLocation => isKannada ? 'ನಿಮ್ಮ ಸ್ಥಳ' : (isHindi ? 'आपका स्थान' : 'Your location');
+  String get changeLabel => isKannada ? 'ಬದಲಿಸಿ' : (isHindi ? 'बदलें' : 'Change');
+  String get useCurrentLocation => isKannada
+      ? 'ಪ್ರಸ್ತುತ ಸ್ಥಳವನ್ನು ಬಳಸಿ'
+      : (isHindi ? 'वर्तमान स्थान उपयोग करें' : 'Use Current Location');
+  String get continueLabel => isKannada ? 'ಮುಂದುವರಿಯಿರಿ' : (isHindi ? 'आगे बढ़ें' : 'Continue');
+  String get liveTracking => isKannada ? 'ಲೈವ್ ಟ್ರ್ಯಾಕಿಂಗ್' : (isHindi ? 'लाइव ट्रैकिंग' : 'Live Tracking');
+  String get technicianOnTheWay => isKannada
+      ? 'ತಂತ್ರಜ್ಞರು ಬರುತ್ತಿದ್ದಾರೆ'
+      : (isHindi ? 'कारीगर रास्ते में हैं' : 'Technician is on the way');
+  String get technicianArrived => isKannada
+      ? 'ತಂತ್ರಜ್ಞರು ತಲುಪಿದ್ದಾರೆ'
+      : (isHindi ? 'कारीगर पहुंच चुके हैं' : 'Technician has arrived');
+  String get shareStartPin => isKannada
+      ? 'ಪ್ರಾರಂಭಿಕ ಪಿನ್ ಹಂಚಿಕೊಳ್ಳಿ'
+      : (isHindi ? 'स्टार्ट पिन साझा करें' : 'Share Start PIN');
+  String get payNow => isKannada ? 'ಈಗ ಪಾವತಿಸಿ' : (isHindi ? 'अभी भुगतान करें' : 'Pay Now');
+  String get totalAmount => isKannada ? 'ಒಟ್ಟು ಮೊತ್ತ' : (isHindi ? 'कुल राशि' : 'Total Amount');
+  String get paymentMethod => isKannada ? 'ಪಾವತಿ ವಿಧಾನ' : (isHindi ? 'भुगतान का तरीका' : 'Payment Method');
+  String get jobCompletedTitle => isKannada
+      ? 'ಕೆಲಸ ಪೂರ್ಣಗೊಂಡಿದೆ'
+      : (isHindi ? 'काम पूरा हो गया' : 'Job Completed');
+  String get rateYourExperience => isKannada
+      ? 'ನಿಮ್ಮ ಅನುಭವವನ್ನು ರೇಟ್ ಮಾಡಿ'
+      : (isHindi ? 'अपना अनुभव रेट करें' : 'Rate your experience');
+  String get submitReview => isKannada
+      ? 'ವಿಮರ್ಶೆ ಸಲ್ಲಿಸಿ'
+      : (isHindi ? 'समीक्षा सबमिट करें' : 'Submit Review');
+  String get noBookingsYet => isKannada
+      ? 'ಇನ್ನೂ ಯಾವುದೇ ಬುಕಿಂಗ್‌ಗಳಿಲ್ಲ'
+      : (isHindi ? 'अभी तक कोई बुकिंग नहीं' : 'No bookings yet');
+
+  // ── WORKER PORTAL, REQUESTS & EARNINGS ──
+  String get incomingJobRequest => isKannada
+      ? 'ಹೊಸ ಕೆಲಸದ ವಿನಂತಿ'
+      : (isHindi ? 'नया काम अनुरोध' : 'Incoming Job Request');
+  String get acceptLabel => isKannada ? 'ಸ್ವೀಕರಿಸಿ' : (isHindi ? 'स्वीकार करें' : 'Accept');
+  String get declineLabel => isKannada ? 'ತಿರಸ್ಕರಿಸಿ' : (isHindi ? 'अस्वीकार करें' : 'Decline');
+  String get activeJobTitle => isKannada ? 'ಸಕ್ರಿಯ ಕೆಲಸ' : (isHindi ? 'सक्रिय काम' : 'Active Job');
+  String get markArrived => isKannada
+      ? 'ತಲುಪಿದ್ದೇನೆ ಎಂದು ಗುರುತಿಸಿ'
+      : (isHindi ? 'पहुंच गए चिह्नित करें' : 'Mark Arrived');
+  String get verifyStartPin => isKannada
+      ? 'ಪ್ರಾರಂಭಿಕ ಪಿನ್ ಪರಿಶೀಲಿಸಿ'
+      : (isHindi ? 'स्टार्ट पिन सत्यापित करें' : 'Verify Start PIN');
+  String get completedJobsLabel => isKannada
+      ? 'ಪೂರ್ಣಗೊಂಡ ಕೆಲಸಗಳು'
+      : (isHindi ? 'पूरे हुए काम' : 'Completed Jobs');
+  String get payoutHistory => isKannada
+      ? 'ಪಾವತಿ ಇತಿಹಾಸ'
+      : (isHindi ? 'भुगतान इतिहास' : 'Payout History');
+  String get thisWeek => isKannada ? 'ಈ ವಾರ' : (isHindi ? 'इस सप्ताह' : 'This Week');
+  String get thisMonth => isKannada ? 'ಈ ತಿಂಗಳು' : (isHindi ? 'इस महीने' : 'This Month');
+  String get totalEarnings => isKannada ? 'ಒಟ್ಟು ಗಳಿಕೆ' : (isHindi ? 'कुल कमाई' : 'Total Earnings');
+  String get homeTab => home;
+  String get ordersTab => bookings;
+  String get accountTab => isKannada ? 'ಖಾತೆ' : (isHindi ? 'अकाउंट' : 'Account');
 }
 
 /// Centralized Riverpod Provider for AppTranslations
