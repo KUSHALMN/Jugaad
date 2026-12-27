@@ -224,6 +224,7 @@ def get_recommended_workers(
     response: Response,
     lat: Optional[float] = None,
     lng: Optional[float] = None,
+    radius_km: float = 15.0,
     service_type: Optional[str] = None,
     area: Optional[str] = None,
     diversify: bool = True,
@@ -234,36 +235,132 @@ def get_recommended_workers(
     """
     Returns approved, non-suspended workers ranked by the hybrid v2 Bayesian +
     freshness + reliability + proximity + trust + affinity engine.
-    Personalization uses the verified Firebase token only (never a query param).
-    Guests receive non-personalized public results.
+    Uses PostGIS ST_DWithin RPC pre-filtering (falling back to lat/lng bounding box),
+    hydrates real active_jobs & cancelled_jobs counts, and derives personalization
+    strictly from the verified Firebase token (never a query param).
     """
-    try:
-        query = supabase.table("workers").select(WORKER_RECOMMENDED_FIELDS)
-        if hasattr(query, "or_"):
-            query = query.or_(
-                "approval_status.in.(approved,verified,active),status.in.(approved,verified,active)"
-            )
-        if area and hasattr(query, "ilike"):
-            query = query.ilike("area", f"%{area.strip()}%")
-        if hasattr(query, "limit"):
-            # Apply generous upper bound only after approval/area filters
-            query = query.limit(1000)
-        res = query.execute()
-        all_rows = res.data or []
-    except Exception as e:
-        logger.warning(f"Recommended workers query failed: {e}")
-        response.headers["Cache-Control"] = "private, max-age=15" if uid else "public, max-age=15"
-        return {
-            "status": "ok",
-            "algorithm": "hybrid_bayesian_v2",
-            "personalized": False,
-            "urgent": urgent,
-            "total": 0,
-            "workers": [],
-        }
+    safe_radius_km = max(1.0, min(float(radius_km or 15.0), 50.0))
+    all_rows: list[dict] = []
+    retrieval_mode = "filtered_scan"
+    has_job_counts_from_rpc = False
+
+    # 1. Preferred fast path: PostGIS ST_DWithin RPC with pre-aggregated job counts
+    if lat is not None and lng is not None and hasattr(supabase, "rpc"):
+        try:
+            rpc_res = supabase.rpc(
+                "recommend_nearby_workers",
+                {
+                    "user_lat": float(lat),
+                    "user_lng": float(lng),
+                    "radius_meters": safe_radius_km * 1000.0,
+                    "area_filter": area.strip() if area else None,
+                    "max_candidates": 250,
+                },
+            ).execute()
+            if rpc_res and isinstance(rpc_res.data, list) and rpc_res.data:
+                all_rows = rpc_res.data
+                retrieval_mode = "postgis_st_dwithin"
+                has_job_counts_from_rpc = True
+        except Exception as rpc_err:
+            logger.debug(f"recommend_nearby_workers RPC unavailable, using query fallback: {rpc_err}")
+
+    # 2. Fallback: bounding-box + approval/area pre-filtered query
+    if not all_rows:
+        try:
+            import math as _math
+
+            def _build_base_query(use_bbox: bool):
+                q = supabase.table("workers").select(WORKER_RECOMMENDED_FIELDS)
+                if hasattr(q, "or_"):
+                    q = q.or_(
+                        "approval_status.in.(approved,verified,active),status.in.(approved,verified,active)"
+                    )
+                if area and hasattr(q, "ilike"):
+                    q = q.ilike("area", f"%{area.strip()}%")
+                applied_bbox = False
+                if (
+                    use_bbox
+                    and lat is not None
+                    and lng is not None
+                    and hasattr(q, "gte")
+                    and hasattr(q, "lte")
+                ):
+                    delta_lat = safe_radius_km / 111.0
+                    cos_lat = max(abs(_math.cos(_math.radians(float(lat)))), 0.1)
+                    delta_lng = safe_radius_km / (111.0 * cos_lat)
+                    q = (
+                        q.gte("lat", float(lat) - delta_lat)
+                        .lte("lat", float(lat) + delta_lat)
+                        .gte("lng", float(lng) - delta_lng)
+                        .lte("lng", float(lng) + delta_lng)
+                    )
+                    applied_bbox = True
+                if hasattr(q, "limit"):
+                    q = q.limit(250)
+                return q, applied_bbox
+
+            q, used_bbox = _build_base_query(use_bbox=True)
+            res = q.execute()
+            all_rows = res.data or []
+            if used_bbox and all_rows:
+                retrieval_mode = "bbox_prefilter"
+            elif used_bbox and not all_rows:
+                # Re-query without strict lat/lng bbox for workers stored only in PostGIS `location`
+                q_fallback, _ = _build_base_query(use_bbox=False)
+                res = q_fallback.execute()
+                all_rows = res.data or []
+                retrieval_mode = "filtered_scan"
+        except Exception as e:
+            logger.warning(f"Recommended workers query failed: {e}")
+            response.headers["Cache-Control"] = "private, max-age=15" if uid else "public, max-age=15"
+            return {
+                "status": "ok",
+                "algorithm": "hybrid_bayesian_v2",
+                "retrieval": retrieval_mode,
+                "personalized": False,
+                "urgent": urgent,
+                "total": 0,
+                "workers": [],
+            }
 
     # Never fall back to unapproved/rejected/suspended rows
     candidates = [w for w in all_rows if _is_approved_and_active_worker(w)]
+
+    # 3. Hydrate real active_jobs & cancelled_jobs counts from `jobs` when not from RPC
+    if candidates and not has_job_counts_from_rpc:
+        cand_ids = [str(w.get("id")) for w in candidates if w.get("id")]
+        if cand_ids:
+            try:
+                jobs_q = supabase.table("jobs").select("worker_id, status")
+                if hasattr(jobs_q, "in_"):
+                    jobs_q = jobs_q.in_("worker_id", cand_ids).in_(
+                        "status", ["matched", "accepted", "in_progress", "cancelled"]
+                    )
+                if hasattr(jobs_q, "limit"):
+                    jobs_q = jobs_q.limit(2000)
+                jobs_res = jobs_q.execute()
+                active_map: dict[str, int] = defaultdict(int)
+                cancelled_map: dict[str, int] = defaultdict(int)
+                for row in (jobs_res.data or []):
+                    wid = str(row.get("worker_id") or "")
+                    st = str(row.get("status") or "").lower()
+                    if not wid:
+                        continue
+                    if st in ("matched", "accepted", "in_progress"):
+                        active_map[wid] += 1
+                    elif st == "cancelled":
+                        cancelled_map[wid] += 1
+                enriched = []
+                for w in candidates:
+                    wid = str(w.get("id") or "")
+                    enriched.append({
+                        **w,
+                        "active_jobs": active_map.get(wid, int(w.get("active_jobs") or 0)),
+                        "cancelled_jobs": cancelled_map.get(wid, int(w.get("cancelled_jobs") or 0)),
+                    })
+                candidates = enriched
+            except Exception as j_err:
+                logger.debug(f"Job count enrichment skipped: {j_err}")
 
     past_ratings: dict[str, float] = {}
     if uid:
@@ -308,11 +405,93 @@ def get_recommended_workers(
     return {
         "status": "ok",
         "algorithm": "hybrid_bayesian_v2",
+        "retrieval": retrieval_mode,
         "personalized": bool(uid and past_ratings),
         "urgent": urgent,
         "total": len(safe_workers),
         "workers": safe_workers,
     }
+
+
+class RecommendationEventItem(BaseModel):
+    worker_id: str
+    event_type: str
+    session_id: str
+    service_type: Optional[str] = None
+    rank_position: Optional[int] = None
+    recommendation_score: Optional[float] = None
+    urgent: bool = False
+    algorithm: str = "hybrid_bayesian_v2"
+
+
+class RecommendationEventsRequest(BaseModel):
+    events: List[RecommendationEventItem]
+
+
+_ALLOWED_RECO_EVENT_TYPES = {"impression", "tap", "booking"}
+
+
+@router.post("/recommendation-events")
+def log_recommendation_events(
+    body: RecommendationEventsRequest,
+    uid: Optional[str] = Depends(get_optional_firebase_uid),
+):
+    """
+    Records impression -> tap -> booking events for recommendation quality tracking
+    and future learning-to-rank weight tuning.
+    Derives user_id strictly from the verified Firebase token (never from the client).
+    """
+    if not body.events:
+        return {"status": "ok", "logged": 0}
+    if len(body.events) > 50:
+        raise HTTPException(status_code=400, detail="Maximum 50 events per batch")
+
+    internal_user_id: Optional[str] = None
+    if uid:
+        try:
+            u_res = (
+                supabase.table("users")
+                .select("id")
+                .eq("firebase_uid", uid)
+                .maybe_single()
+                .execute()
+            )
+            if u_res and u_res.data and u_res.data.get("id"):
+                internal_user_id = str(u_res.data["id"])
+        except Exception:
+            internal_user_id = None
+
+    rows = []
+    for ev in body.events:
+        ev_type = ev.event_type.strip().lower()
+        if ev_type not in _ALLOWED_RECO_EVENT_TYPES:
+            raise HTTPException(status_code=400, detail=f"Invalid event_type: {ev.event_type}")
+        if not ev.worker_id.strip() or len(ev.worker_id) > 128:
+            raise HTTPException(status_code=400, detail="Invalid worker_id")
+        if not ev.session_id.strip() or len(ev.session_id) > 64:
+            raise HTTPException(status_code=400, detail="Invalid session_id")
+        if ev.rank_position is not None and not (0 <= ev.rank_position <= 100):
+            raise HTTPException(status_code=400, detail="rank_position must be between 0 and 100")
+        if ev.recommendation_score is not None and not (0.0 <= ev.recommendation_score <= 100.0):
+            raise HTTPException(status_code=400, detail="recommendation_score must be between 0 and 100")
+        rows.append({
+            "session_id": ev.session_id.strip(),
+            "user_id": internal_user_id,
+            "worker_id": ev.worker_id.strip(),
+            "event_type": ev_type,
+            "service_type": ev.service_type.strip()[:64] if ev.service_type else None,
+            "rank_position": ev.rank_position,
+            "recommendation_score": ev.recommendation_score,
+            "urgent": bool(ev.urgent),
+            "algorithm": (ev.algorithm or "hybrid_bayesian_v2")[:40],
+        })
+
+    try:
+        supabase.table("recommendation_events").insert(rows).execute()
+        return {"status": "ok", "logged": len(rows)}
+    except Exception as e:
+        logger.debug(f"recommendation_events insert skipped: {e}")
+        return {"status": "skipped", "logged": 0}
 
 
 _PUBLIC_PROFILE_CACHE: dict[str, tuple[float, dict]] = {}

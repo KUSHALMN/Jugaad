@@ -445,3 +445,178 @@ def test_v2_freshness_reliability_load_balance_and_urgency():
     assert "Fastest Dispatch" in urgent_ranked[0]["recommendation_reasons"]
     assert urgent_ranked[0]["confidence"] == "high"
     assert urgent_ranked[1]["score_breakdown"]["load_penalty"] > 0
+
+
+def test_postgis_rpc_job_enrichment_bbox_and_feedback_events(monkeypatch):
+    # 1. PostGIS ST_DWithin RPC preferred path
+    rpc_calls = []
+
+    class _RpcQuery:
+        def __init__(self, data):
+            self._data = data
+
+        def execute(self):
+            return SimpleNamespace(data=self._data)
+
+    class _RpcSupabase:
+        def rpc(self, fn_name, params):
+            rpc_calls.append((fn_name, params))
+            return _RpcQuery([
+                {
+                    "id": "w-rpc-1",
+                    "name": "RPC Pro",
+                    "status": "approved",
+                    "skills": ["plumber"],
+                    "rating": 4.9,
+                    "total_jobs": 80,
+                    "hourly_rate": 200,
+                    "is_online": True,
+                    "id_verified": True,
+                    "face_verified": True,
+                    "distance_km": 1.1,
+                    "active_jobs": 1,
+                    "cancelled_jobs": 2,
+                }
+            ])
+
+        def table(self, name):
+            return _FakeQuery([])
+
+    monkeypatch.setattr(workers_router, "supabase", _RpcSupabase())
+    client = TestClient(main.app)
+    resp = client.get("/v1/workers/recommended?lat=12.304&lng=76.644&radius_km=12&service_type=plumber")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["retrieval"] == "postgis_st_dwithin"
+    assert rpc_calls[0][0] == "recommend_nearby_workers"
+    assert rpc_calls[0][1]["radius_meters"] == 12000.0
+    assert body["workers"][0]["score_breakdown"]["load_penalty"] == 0.06
+
+    # 2. Direct fallback uses bbox prefilter AND hydrates real active/cancelled jobs
+    bbox_ops = []
+    inserted_events = []
+
+    class _RichQuery:
+        def __init__(self, name, rows):
+            self._name = name
+            self._rows = rows
+            self._single = False
+
+        def select(self, *args, **kwargs):
+            return self
+
+        def or_(self, *args, **kwargs):
+            return self
+
+        def ilike(self, *args, **kwargs):
+            return self
+
+        def gte(self, col, val):
+            bbox_ops.append(("gte", col, val))
+            return self
+
+        def lte(self, col, val):
+            bbox_ops.append(("lte", col, val))
+            return self
+
+        def in_(self, *args, **kwargs):
+            return self
+
+        def eq(self, *args, **kwargs):
+            return self
+
+        def maybe_single(self):
+            self._single = True
+            return self
+
+        def limit(self, *args, **kwargs):
+            return self
+
+        def insert(self, payload):
+            inserted_events.append((self._name, payload))
+            return self
+
+        def execute(self):
+            if self._single and isinstance(self._rows, list):
+                return SimpleNamespace(data=self._rows[0] if self._rows else None)
+            return SimpleNamespace(data=self._rows)
+
+    class _RichSupabase:
+        def table(self, name):
+            if name == "workers":
+                return _RichQuery(name, [
+                    {
+                        "id": "w-bb-1",
+                        "name": "BBox Pro",
+                        "status": "approved",
+                        "skills": ["plumber"],
+                        "rating": 4.8,
+                        "total_jobs": 40,
+                        "hourly_rate": 200,
+                        "lat": 12.305,
+                        "lng": 76.645,
+                        "is_online": True,
+                        "id_verified": True,
+                    }
+                ])
+            if name == "jobs":
+                return _RichQuery(name, [
+                    {"worker_id": "w-bb-1", "status": "in_progress"},
+                    {"worker_id": "w-bb-1", "status": "accepted"},
+                    {"worker_id": "w-bb-1", "status": "cancelled"},
+                ])
+            if name == "users":
+                return _RichQuery(name, [{"id": "u-auth-7"}])
+            return _RichQuery(name, [])
+
+    monkeypatch.setattr(workers_router, "supabase", _RichSupabase())
+    bb_resp = client.get("/v1/workers/recommended?lat=12.304&lng=76.644&radius_km=10&service_type=plumber")
+    assert bb_resp.status_code == 200
+    bb_body = bb_resp.json()
+    assert bb_body["retrieval"] == "bbox_prefilter"
+    assert any(op == "gte" and col == "lat" for op, col, _ in bbox_ops)
+    assert any(op == "lte" and col == "lng" for op, col, _ in bbox_ops)
+    # 2 active jobs -> load_penalty = 0.12
+    assert bb_body["workers"][0]["score_breakdown"]["load_penalty"] == 0.12
+
+    # 3. Feedback loop event logging derives user_id from token & validates event_type
+    bad_ev = client.post(
+        "/v1/workers/recommendation-events",
+        json={"events": [{"worker_id": "w-bb-1", "event_type": "hack", "session_id": "s1"}]},
+    )
+    assert bad_ev.status_code == 400
+
+    main.app.dependency_overrides[workers_router.get_optional_firebase_uid] = lambda: "fb-u-7"
+    try:
+        good_ev = client.post(
+            "/v1/workers/recommendation-events",
+            json={
+                "events": [
+                    {
+                        "worker_id": "w-bb-1",
+                        "event_type": "impression",
+                        "session_id": "sess-123",
+                        "service_type": "plumber",
+                        "rank_position": 0,
+                        "recommendation_score": 88.5,
+                        "urgent": True,
+                    },
+                    {
+                        "worker_id": "w-bb-1",
+                        "event_type": "booking",
+                        "session_id": "sess-123",
+                        "service_type": "plumber",
+                        "rank_position": 0,
+                    },
+                ]
+            },
+        )
+        assert good_ev.status_code == 200
+        assert good_ev.json()["logged"] == 2
+        tbl, rows = inserted_events[0]
+        assert tbl == "recommendation_events"
+        assert rows[0]["user_id"] == "u-auth-7"
+        assert rows[1]["event_type"] == "booking"
+        assert rows[0]["urgent"] is True
+    finally:
+        main.app.dependency_overrides.pop(workers_router.get_optional_firebase_uid, None)
