@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart' as pkg_provider;
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/portal_mode.dart';
+import '../../../core/widgets/language_selector_sheet.dart';
 
-class RoleSelectScreen extends StatefulWidget {
+class RoleSelectScreen extends ConsumerStatefulWidget {
   const RoleSelectScreen({super.key});
 
   @override
-  State<RoleSelectScreen> createState() => _RoleSelectScreenState();
+  ConsumerState<RoleSelectScreen> createState() => _RoleSelectScreenState();
 }
 
-class _RoleSelectScreenState extends State<RoleSelectScreen> {
+class _RoleSelectScreenState extends ConsumerState<RoleSelectScreen> {
   PortalMode? _hoveredMode;
   String _selectedCity = 'Mysuru';
   static const List<String> _cities = ['Mysuru', 'Bengaluru', 'Mandya'];
@@ -27,6 +30,7 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(translationsProvider);
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isWide = screenWidth >= 960;
 
@@ -93,7 +97,17 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
                             ),
                             Align(
                               alignment: Alignment.centerRight,
-                              child: _buildLocationPill(),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.translate_rounded, color: Color(0xFF059669), size: 20),
+                                    tooltip: t.chooseLanguage,
+                                    onPressed: () => LanguageSelectorSheet.show(context),
+                                  ),
+                                  _buildLocationPill(),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -115,7 +129,7 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
                             const Icon(Icons.settings_suggest_rounded, color: Color(0xFF059669), size: 14),
                             const SizedBox(width: 6.0),
                             Text(
-                              'PLATFORM ACCESS',
+                              t.chooseYourRole.toUpperCase(),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11.0,
                                 fontWeight: FontWeight.w800,
