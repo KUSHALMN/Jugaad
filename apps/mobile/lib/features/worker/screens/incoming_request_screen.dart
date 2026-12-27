@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:percent_indicator/percent_indicator.dart';
+import 'package:jugaad_mvp/core/localization/app_localizations.dart';
 import 'package:jugaad_mvp/core/theme/worker_app_theme.dart';
 import 'package:jugaad_mvp/core/services/job_dispatch_service.dart';
 import 'package:jugaad_mvp/core/services/notification_service.dart';
@@ -12,7 +14,7 @@ import 'package:jugaad_mvp/core/services/video_diagnosis_session.dart';
 import 'package:jugaad_mvp/core/utils/jugaad_haptics.dart';
 import 'package:jugaad_mvp/features/shared/widgets/diagnosis_video_preview_dialog.dart';
 
-class IncomingRequestScreen extends StatefulWidget {
+class IncomingRequestScreen extends ConsumerStatefulWidget {
   final String jobId;
   final String skill;
   final double budget;
@@ -37,10 +39,10 @@ class IncomingRequestScreen extends StatefulWidget {
   });
 
   @override
-  State<IncomingRequestScreen> createState() => _IncomingRequestScreenState();
+  ConsumerState<IncomingRequestScreen> createState() => _IncomingRequestScreenState();
 }
 
-class _IncomingRequestScreenState extends State<IncomingRequestScreen>
+class _IncomingRequestScreenState extends ConsumerState<IncomingRequestScreen>
     with TickerProviderStateMixin {
   // Timer state
   late AnimationController _timerController;
@@ -480,8 +482,8 @@ class _IncomingRequestScreenState extends State<IncomingRequestScreen>
                 const SizedBox(width: 8),
                 Text(
                   widget.jobType == 'emergency'
-                      ? '🚨 EMERGENCY REQUEST'
-                      : 'New Job Request',
+                      ? '🚨 ${ref.watch(translationsProvider).urgentLabel.toUpperCase()}'
+                      : ref.watch(translationsProvider).incomingJobRequest,
                   style: WorkerAppTheme.heading(
                     color: Colors.white,
                     size: 18,
@@ -807,7 +809,7 @@ class _IncomingRequestScreenState extends State<IncomingRequestScreen>
                                     color: Colors.white, size: 20),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Accept Job',
+                                  ref.watch(translationsProvider).acceptLabel,
                                   style: WorkerAppTheme.heading(
                                     color: Colors.white,
                                     size: 17,
