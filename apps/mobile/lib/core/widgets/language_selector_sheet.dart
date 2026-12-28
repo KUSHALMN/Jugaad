@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../localization/app_localizations.dart';
@@ -85,9 +86,13 @@ class LanguageSelectorSheet extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 20),
-          ...AppLanguage.values.map((lang) {
+          ...AppLanguage.values.asMap().entries.map((entry) {
+            final index = entry.key;
+            final lang = entry.value;
             final isSelected = lang == currentLang;
-            return Container(
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
                 color: isSelected ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
@@ -127,22 +132,28 @@ class LanguageSelectorSheet extends ConsumerWidget {
                     color: const Color(0xFF64748B),
                   ),
                 ),
-                trailing: isSelected
-                    ? Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF059669),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.check_rounded,
-                          color: Colors.white,
-                          size: 16,
-                        ),
-                      )
-                    : null,
+                trailing: AnimatedScale(
+                  scale: isSelected ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutBack,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF059669),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                ),
               ),
-            );
+            )
+                .animate()
+                .fadeIn(delay: (60 * index).ms, duration: 260.ms, curve: Curves.easeOutCubic)
+                .slideY(begin: 0.12, end: 0, delay: (60 * index).ms, duration: 260.ms, curve: Curves.easeOutCubic);
           }),
         ],
       ),
