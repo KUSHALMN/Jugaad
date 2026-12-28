@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -83,6 +84,7 @@ class RecentJobsList extends ConsumerWidget {
 
         return Column(
           children: rows.asMap().entries.map((entry) {
+            final idx = entry.key;
             final data = entry.value;
             final skill = data['service'] as String? ?? 'Unknown Booking';
             final created = data['created_at'] as String? ?? '';
@@ -91,6 +93,7 @@ class RecentJobsList extends ConsumerWidget {
             final daysAgo = _getDaysAgo(created);
             final name = data['worker_name'] as String? ?? 'Rajan Kumar';
             final avatarColor = _getAvatarColor(skill);
+            final delayMs = (idx.clamp(0, 6) * 45);
 
             return Column(
               children: [
@@ -189,7 +192,10 @@ class RecentJobsList extends ConsumerWidget {
                     thickness: 1,
                   ),
               ],
-            );
+            )
+                .animate()
+                .fadeIn(delay: delayMs.ms, duration: 240.ms, curve: Curves.easeOutCubic)
+                .slideY(begin: 0.08, end: 0, delay: delayMs.ms, duration: 240.ms, curve: Curves.easeOutCubic);
           }).toList(),
         );
       },
