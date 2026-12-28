@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
@@ -77,7 +78,15 @@ class LiveActivityIsland extends StatelessWidget {
                               shape: BoxShape.circle,
                               border: Border.all(color: const Color(0xFF10B981), width: 2),
                             ),
-                          ),
+                          )
+                              .animate(onPlay: (c) => c.repeat(reverse: true))
+                              .scale(
+                                begin: const Offset(1.0, 1.0),
+                                end: const Offset(1.08, 1.08),
+                                duration: 1200.ms,
+                                curve: Curves.easeInOut,
+                              )
+                              .fade(begin: 0.9, end: 0.45, duration: 1200.ms),
                           CircleAvatar(
                             radius: 20,
                             backgroundColor: const Color(0xFF1E293B),
@@ -114,13 +123,17 @@ class LiveActivityIsland extends StatelessWidget {
                                     color: const Color(0xFF10B981).withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: Text(
-                                    status.toUpperCase(),
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF34D399),
-                                      letterSpacing: 0.5,
+                                  child: AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 220),
+                                    child: Text(
+                                      status.toUpperCase(),
+                                      key: ValueKey(status),
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xFF34D399),
+                                        letterSpacing: 0.5,
+                                      ),
                                     ),
                                   ),
                                 ),
