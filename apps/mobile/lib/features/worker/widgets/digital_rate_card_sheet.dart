@@ -226,9 +226,17 @@ class _DigitalRateCardSheetState extends State<DigitalRateCardSheet> {
                       'TOTAL REVISED PRICE',
                       style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w700, color: const Color(0xFF94A3B8), letterSpacing: 0.5),
                     ),
-                    Text(
-                      '₹${_totalAmount.toInt()}',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      transitionBuilder: (child, anim) => ScaleTransition(
+                        scale: anim,
+                        child: FadeTransition(opacity: anim, child: child),
+                      ),
+                      child: Text(
+                        '₹${_totalAmount.toInt()}',
+                        key: ValueKey(_totalAmount.toInt()),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
                     ),
                   ],
                 ),
