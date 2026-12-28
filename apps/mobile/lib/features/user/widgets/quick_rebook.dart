@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -138,7 +139,10 @@ class QuickRebook extends ConsumerWidget {
                     ),
                   ],
                 ),
-              ),
+              )
+                  .animate()
+                  .fadeIn(duration: 280.ms, curve: Curves.easeOutCubic)
+                  .slideX(begin: 0.06, end: 0, duration: 300.ms, curve: Curves.easeOutCubic),
             ],
           ),
         ),
