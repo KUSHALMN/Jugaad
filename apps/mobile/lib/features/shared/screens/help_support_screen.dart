@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/app_text_styles.dart';
@@ -231,7 +232,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   ),
                 ),
               ],
-            ),
+            )
+                .animate()
+                .fadeIn(delay: 100.ms, duration: 260.ms, curve: Curves.easeOutCubic)
+                .slideY(begin: 0.1, end: 0, delay: 100.ms, duration: 260.ms, curve: Curves.easeOutCubic),
           ],
         ),
       ),
