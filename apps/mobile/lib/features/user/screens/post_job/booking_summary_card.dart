@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Formats raw coordinate strings like "12.3035, 76.6447" into a readable
@@ -208,7 +209,10 @@ class BookingSummaryCard extends StatelessWidget {
           ),
         ],
       ),
-    );
+    )
+        .animate()
+        .fadeIn(duration: 280.ms, curve: Curves.easeOutCubic)
+        .slideY(begin: 0.06, end: 0, duration: 280.ms, curve: Curves.easeOutCubic);
   }
 }
 
