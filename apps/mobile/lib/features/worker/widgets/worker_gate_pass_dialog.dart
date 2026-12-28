@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
 
@@ -281,7 +282,15 @@ class WorkerGatePassDialog extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )
+          .animate()
+          .fadeIn(duration: 240.ms, curve: Curves.easeOutCubic)
+          .scale(
+            begin: const Offset(0.92, 0.92),
+            end: const Offset(1.0, 1.0),
+            duration: 280.ms,
+            curve: Curves.easeOutBack,
+          ),
     );
   }
 }
