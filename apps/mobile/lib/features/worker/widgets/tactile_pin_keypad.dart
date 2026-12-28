@@ -112,25 +112,45 @@ class _TactilePinKeypadState extends State<TactilePinKeypad> {
               final isFilled = index < _enteredPin.length;
               final digit = isFilled ? _enteredPin[index] : '';
 
-              return Container(
-                margin: const EdgeInsets.symmetric(horizontal: 8),
-                width: 58,
-                height: 64,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isFilled ? const Color(0xFF1E293B) : const Color(0xFF1E293B).withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isFilled ? const Color(0xFF10B981) : const Color(0xFF334155),
-                    width: 2,
+              return AnimatedScale(
+                scale: isFilled ? 1.05 : 1.0,
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOutBack,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOutCubic,
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  width: 58,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isFilled ? const Color(0xFF1E293B) : const Color(0xFF1E293B).withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isFilled ? const Color(0xFF10B981) : const Color(0xFF334155),
+                      width: 2,
+                    ),
+                    boxShadow: isFilled
+                        ? [
+                            BoxShadow(
+                              color: const Color(0xFF10B981).withValues(alpha: 0.22),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
+                            ),
+                          ]
+                        : null,
                   ),
-                ),
-                child: Text(
-                  digit,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 140),
+                    child: Text(
+                      digit,
+                      key: ValueKey('${index}_$digit'),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               );
