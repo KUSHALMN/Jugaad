@@ -584,8 +584,8 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
           chip(
             icon: Icons.call_rounded,
             label: 'Call',
-            color: const Color(0xFF1D4ED8),
-            bgColor: const Color(0xFFEFF6FF),
+            color: const Color(0xFF047857),
+            bgColor: const Color(0xFFECFDF5),
             onTap: _callCustomer,
           ),
           const SizedBox(width: 6),
@@ -2101,7 +2101,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                       style: WorkerAppTheme.label(color: Colors.white, size: 12),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A56DB),
+                      backgroundColor: const Color(0xFF059669),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       elevation: 0,
@@ -2268,10 +2268,10 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1A56DB).withValues(alpha: 0.1),
+                            color: const Color(0xFF059669).withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.receipt_long_rounded, color: Color(0xFF1A56DB), size: 22),
+                          child: const Icon(Icons.receipt_long_rounded, color: Color(0xFF059669), size: 22),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -2361,14 +2361,14 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                           children: [
                             Icon(
                               hasSnappedReceipt ? Icons.check_circle_rounded : Icons.camera_alt_rounded,
-                              color: hasSnappedReceipt ? const Color(0xFF10B981) : const Color(0xFF1A56DB),
+                              color: hasSnappedReceipt ? const Color(0xFF10B981) : const Color(0xFF059669),
                               size: 22,
                             ),
                             const SizedBox(width: 10),
                             Text(
                               hasSnappedReceipt ? 'Shop Receipt Attached ✓' : 'Snap Photo of Shop Receipt',
                               style: WorkerAppTheme.label(
-                                color: hasSnappedReceipt ? const Color(0xFF10B981) : const Color(0xFF1A56DB),
+                                color: hasSnappedReceipt ? const Color(0xFF10B981) : const Color(0xFF059669),
                                 weight: FontWeight.w700,
                               ),
                             ),
@@ -2536,7 +2536,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                       ),
                       child: Row(
                         children: [
-                          Icon(icon, color: const Color(0xFF1A56DB), size: 22),
+                          Icon(icon, color: const Color(0xFF059669), size: 22),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -2612,7 +2612,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         border: Border.all(
           color: (beforeUrl != null && afterUrl != null)
               ? WorkerAppTheme.primaryGreen.withValues(alpha: 0.3)
-              : const Color(0xFF1A56DB).withValues(alpha: 0.2),
+              : const Color(0xFF059669).withValues(alpha: 0.2),
         ),
       ),
       child: Column(
@@ -2623,10 +2623,10 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A56DB).withValues(alpha: 0.1),
+                  color: const Color(0xFF059669).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.verified_user_rounded, color: Color(0xFF1A56DB), size: 18),
+                child: const Icon(Icons.verified_user_rounded, color: Color(0xFF059669), size: 18),
               ),
               const SizedBox(width: 8),
               Text(
@@ -2663,7 +2663,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
               child: LinearProgressIndicator(
                 minHeight: 3,
                 backgroundColor: Color(0xFFE5E7EB),
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1A56DB)),
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF059669)),
               ),
             ),
           ],
@@ -2721,11 +2721,11 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                         : Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.camera_alt_outlined, color: Color(0xFF1A56DB), size: 26),
+                              const Icon(Icons.camera_alt_outlined, color: Color(0xFF059669), size: 26),
                               const SizedBox(height: 6),
                               Text(
                                 'Snap Before Photo',
-                                style: WorkerAppTheme.label(color: const Color(0xFF1A56DB), size: 11, weight: FontWeight.w700),
+                                style: WorkerAppTheme.label(color: const Color(0xFF059669), size: 11, weight: FontWeight.w700),
                               ),
                               Text(
                                 'Required',
@@ -2907,8 +2907,8 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
               icon: const Icon(Icons.add_a_photo_rounded, size: 16),
               label: const Text('+ Add Hardware Shop Receipt'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF1A56DB),
-                side: const BorderSide(color: Color(0xFF1A56DB), width: 1.2),
+                foregroundColor: const Color(0xFF059669),
+                side: const BorderSide(color: Color(0xFF059669), width: 1.2),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 padding: const EdgeInsets.symmetric(vertical: 10),
               ),
