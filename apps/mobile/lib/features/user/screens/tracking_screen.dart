@@ -1301,8 +1301,8 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
               _buildTrackingQuickChip(
                 icon: Icons.share_rounded,
                 label: 'Share Visit',
-                color: const Color(0xFF1D4ED8),
-                bgColor: const Color(0xFFEFF6FF),
+                color: const Color(0xFF047857),
+                bgColor: const Color(0xFFECFDF5),
                 onTap: _shareLiveVisitOnWhatsApp,
               ),
               const SizedBox(width: 8),

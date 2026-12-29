@@ -363,7 +363,7 @@ class BookingsHistoryScreen extends StatelessWidget {
 
     final segments = <_DonutSegment>[
       if (electricalCount > 0) _DonutSegment('Electrical', electricalCount.toDouble(), const Color(0xFF059669)),
-      if (plumbingCount > 0) _DonutSegment('Plumbing', plumbingCount.toDouble(), const Color(0xFF2563EB)),
+      if (plumbingCount > 0) _DonutSegment('Plumbing', plumbingCount.toDouble(), const Color(0xFF059669)),
       if (acCount > 0) _DonutSegment('AC / Appliances', acCount.toDouble(), const Color(0xFFF59E0B)),
       if (otherCount > 0) _DonutSegment('General', otherCount.toDouble(), const Color(0xFF8B5CF6)),
     ];

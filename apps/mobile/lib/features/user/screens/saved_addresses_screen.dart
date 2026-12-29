@@ -355,12 +355,12 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               final Color typeColor = lowerLabel.contains('home')
                   ? const Color(0xFF059669)
                   : (lowerLabel.contains('work') || lowerLabel.contains('office')
-                      ? const Color(0xFF2563EB)
+                      ? const Color(0xFF059669)
                       : const Color(0xFFD97706));
               final Color typeBg = lowerLabel.contains('home')
                   ? const Color(0xFFECFDF5)
                   : (lowerLabel.contains('work') || lowerLabel.contains('office')
-                      ? const Color(0xFFEFF6FF)
+                      ? const Color(0xFFECFDF5)
                       : const Color(0xFFFFFBEB));
 
               bool isHovered = false;
