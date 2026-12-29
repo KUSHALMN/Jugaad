@@ -1244,7 +1244,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                   width: 8,
                                   height: 8,
                                   decoration: const BoxDecoration(
-                                    color: Color(0xFF1D4ED8),
+                                    color: Color(0xFF047857),
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -1286,7 +1286,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                 Text(
                                   "View All",
                                   style: GoogleFonts.plusJakartaSans(
-                                    color: const Color(0xFF1D4ED8),
+                                    color: const Color(0xFF047857),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -1294,7 +1294,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> with TickerProv
                                 const SizedBox(width: 4),
                                 const Icon(
                                   Icons.arrow_forward_rounded,
-                                  color: Color(0xFF1D4ED8),
+                                  color: Color(0xFF047857),
                                   size: 13,
                                 ),
                               ],

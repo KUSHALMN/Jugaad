@@ -31,7 +31,7 @@ class HeroStatsBanner extends StatelessWidget {
       height: 86.0,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1A56DB), Color(0xFF60A5FA)],
+          colors: [Color(0xFF059669), Color(0xFF60A5FA)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

@@ -145,8 +145,8 @@ class JugaadTrustMatrix extends StatelessWidget {
                 Expanded(
                   child: _buildTrustItem(
                     icon: Icons.price_check_rounded,
-                    iconColor: const Color(0xFF2563EB),
-                    bgColor: const Color(0xFFEFF6FF),
+                    iconColor: const Color(0xFF059669),
+                    bgColor: const Color(0xFFECFDF5),
                     title: 'Upfront Pricing',
                     description: 'Standardized rate card, zero hidden costs',
                   ),
