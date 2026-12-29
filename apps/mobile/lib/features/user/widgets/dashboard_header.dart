@@ -65,12 +65,12 @@ class DashboardHeader extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFF6FF),
+                        color: const Color(0xFFECFDF5),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
                         Icons.my_location_rounded,
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFF059669),
                         size: 20,
                       ),
                     ),
@@ -258,14 +258,14 @@ class DashboardHeader extends ConsumerWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: BorderSide(
-                      color: liveLocation.city == 'Bengaluru' ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
+                      color: liveLocation.city == 'Bengaluru' ? const Color(0xFF059669) : const Color(0xFFE2E8F0),
                       width: liveLocation.city == 'Bengaluru' ? 1.5 : 1.0,
                     ),
                   ),
-                  tileColor: liveLocation.city == 'Bengaluru' ? const Color(0xFFEFF6FF) : Colors.white,
+                  tileColor: liveLocation.city == 'Bengaluru' ? const Color(0xFFECFDF5) : Colors.white,
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFEFF6FF),
-                    child: Icon(Icons.location_city_rounded, color: Color(0xFF2563EB)),
+                    backgroundColor: Color(0xFFECFDF5),
+                    child: Icon(Icons.location_city_rounded, color: Color(0xFF059669)),
                   ),
                   title: Row(
                     children: [
@@ -280,7 +280,7 @@ class DashboardHeader extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFECFDF5),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -288,7 +288,7 @@ class DashboardHeader extends ConsumerWidget {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
-                            color: const Color(0xFF1D4ED8),
+                            color: const Color(0xFF047857),
                           ),
                         ),
                       ),
@@ -299,7 +299,7 @@ class DashboardHeader extends ConsumerWidget {
                     style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: const Color(0xFF64748B)),
                   ),
                   trailing: liveLocation.city == 'Bengaluru'
-                      ? const Icon(Icons.check_circle_rounded, color: Color(0xFF2563EB), size: 22)
+                      ? const Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 22)
                       : const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8)),
                   onTap: () {
                     HapticFeedback.lightImpact();
