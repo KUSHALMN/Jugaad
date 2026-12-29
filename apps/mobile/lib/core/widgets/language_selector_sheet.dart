@@ -56,7 +56,7 @@ class LanguageSelectorSheet extends ConsumerWidget {
                 ),
                 child: const Icon(
                   Icons.translate_rounded,
-                  color: Color(0xFF1A56DB),
+                  color: Color(0xFF059669),
                   size: 22,
                 ),
               ),
