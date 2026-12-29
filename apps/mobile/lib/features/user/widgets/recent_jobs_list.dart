@@ -39,7 +39,7 @@ class RecentJobsList extends ConsumerWidget {
       case 'electrician':
         return const Color(0xFFEAB308);
       case 'plumber':
-        return const Color(0xFF2563EB);
+        return const Color(0xFF059669);
       case 'laptop_repair':
         return const Color(0xFF16A34A);
       case 'phone_repair':
@@ -137,13 +137,13 @@ class RecentJobsList extends ConsumerWidget {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFEFF6FF),
+                                      color: const Color(0xFFECFDF5),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
                                       skill,
                                       style: GoogleFonts.plusJakartaSans(
-                                        color: const Color(0xFF1A56DB),
+                                        color: const Color(0xFF059669),
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
                                       ),

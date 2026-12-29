@@ -64,11 +64,11 @@ class QuickRebook extends ConsumerWidget {
                   children: [
                     CircleAvatar(
                       radius: 24,
-                      backgroundColor: const Color(0xFFEFF6FF),
+                      backgroundColor: const Color(0xFFECFDF5),
                       child: Text(
                         workerName.substring(0, min(2, workerName.length)).toUpperCase(),
                         style: GoogleFonts.plusJakartaSans(
-                          color: const Color(0xFF1A56DB),
+                          color: const Color(0xFF059669),
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -104,7 +104,7 @@ class QuickRebook extends ConsumerWidget {
                             style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
-                              color: const Color(0xFF1A56DB),
+                              color: const Color(0xFF059669),
                             ),
                           ),
                         ],
@@ -120,7 +120,7 @@ class QuickRebook extends ConsumerWidget {
                         context.push('/user/post-job/step2');
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1A56DB),
+                        backgroundColor: const Color(0xFF059669),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
