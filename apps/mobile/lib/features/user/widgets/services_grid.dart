@@ -114,7 +114,7 @@ class _ServicesGridState extends ConsumerState<ServicesGrid> {
       badgeText: 'Express',
       assetPath: 'assets/images/service_plumber.jpg',
       icon: Icons.plumbing_rounded,
-      accentColor: Color(0xFF2563EB),
+      accentColor: Color(0xFF059669),
       rating: '4.82',
       reviewCount: '26k',
       price: '₹99',

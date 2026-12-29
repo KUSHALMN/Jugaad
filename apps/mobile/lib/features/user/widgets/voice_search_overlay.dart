@@ -411,7 +411,7 @@ class _VoiceSearchOverlayState extends ConsumerState<VoiceSearchOverlay> {
                                     gradient: LinearGradient(
                                       colors: _isListening
                                           ? [const Color(0xFFF97316), const Color(0xFFEA580C)]
-                                          : [AppColors.primary, const Color(0xFF2563EB)],
+                                          : [AppColors.primary, const Color(0xFF059669)],
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
                                     ),

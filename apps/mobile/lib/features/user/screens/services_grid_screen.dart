@@ -35,7 +35,7 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
     if (lower.contains('electric') || lower.contains('power')) {
       return const Color(0xFFEA580C);
     } else if (lower.contains('plumb') || lower.contains('water')) {
-      return const Color(0xFF2563EB);
+      return const Color(0xFF059669);
     } else if (lower.contains('ac') || lower.contains('cool')) {
       return const Color(0xFF0284C7);
     } else if (lower.contains('carpenter')) {
@@ -268,7 +268,7 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
                             _buildTrustPill(
                               Icons.verified_user_rounded,
                               '30-day warranty',
-                              const Color(0xFF2563EB),
+                              const Color(0xFF059669),
                             ),
                           ],
                         ],

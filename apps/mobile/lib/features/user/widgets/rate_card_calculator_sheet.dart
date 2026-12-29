@@ -62,7 +62,7 @@ class RateCardCalculatorSheet extends ConsumerStatefulWidget {
 class _RateCardCalculatorSheetState extends ConsumerState<RateCardCalculatorSheet> {
   static const List<RateCategory> categories = [
     RateCategory(id: 'electrician', title: 'Electrician', icon: Icons.bolt_rounded, color: Color(0xFFEA580C)),
-    RateCategory(id: 'plumber', title: 'Plumber', icon: Icons.water_drop_rounded, color: Color(0xFF2563EB)),
+    RateCategory(id: 'plumber', title: 'Plumber', icon: Icons.water_drop_rounded, color: Color(0xFF059669)),
     RateCategory(id: 'ac_service', title: 'AC Service', icon: Icons.ac_unit_rounded, color: Color(0xFF0284C7)),
     RateCategory(id: 'carpenter', title: 'Carpenter', icon: Icons.carpenter_rounded, color: Color(0xFFD97706)),
     RateCategory(id: 'stove_repair', title: 'Stove Repair', icon: Icons.local_fire_department_rounded, color: Color(0xFFE11D48)),
