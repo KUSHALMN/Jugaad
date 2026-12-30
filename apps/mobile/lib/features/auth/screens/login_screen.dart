@@ -103,6 +103,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() => _isGoogleLoading = false);
       if (e.code == 'account-exists-with-different-credential') {
         _showToast('An account already exists with this email. Please sign in with email/password.');
+      } else if (e.code == 'unauthorized-domain') {
+        _showToast('Open the app on http://localhost:3000/ for Google Sign-In, or add this domain in Firebase Console.');
+      } else if (e.code == 'popup-blocked') {
+        _showToast('Popup blocked by browser. Please allow pop-ups and retry Google Sign-In.');
       } else {
         _showToast(e.message ?? 'Authentication failed');
       }
