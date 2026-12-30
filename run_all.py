@@ -180,6 +180,7 @@ def main():
         print("  - Backend API:    http://localhost:8000 (Swagger docs: http://localhost:8000/docs)")
         if run_mobile:
             print(f"  - Flutter Mobile: http://localhost:3000 (Opening in {target_dev})...")
+            print("                    (Use 'localhost', not '127.0.0.1', for Google Sign-In)")
             print("                    (Press 'r' in Flutter window for instant Hot Reload)")
         if run_web:
             print("  - Admin Web:      http://localhost:5173")
