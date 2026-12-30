@@ -180,6 +180,16 @@ class AuthService {
           code: 'account-exists-with-different-credential',
           message: 'An account already exists with a different credential. Please use email/password login.',
         );
+      } else if (e.code == 'unauthorized-domain') {
+        throw FirebaseAuthException(
+          code: 'unauthorized-domain',
+          message: 'This host is not authorized for Google Sign-In. Open the app using http://localhost:3000/ (or add this domain in Firebase Console → Authentication → Settings → Authorized domains).',
+        );
+      } else if (e.code == 'operation-not-allowed') {
+        throw FirebaseAuthException(
+          code: 'operation-not-allowed',
+          message: 'Google Sign-In is disabled in Firebase Console. Enable Google under Authentication → Sign-in method.',
+        );
       }
       rethrow;
     } catch (e) {
