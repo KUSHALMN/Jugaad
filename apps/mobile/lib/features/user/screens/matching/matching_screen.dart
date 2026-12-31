@@ -13,6 +13,7 @@ import 'package:jugaad_mvp/core/services/supabase_service.dart';
 import 'package:jugaad_mvp/shared/widgets/animated_counter.dart';
 import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:jugaad_mvp/core/utils/jugaad_haptics.dart';
+import 'package:jugaad_mvp/core/widgets/jugaad_design_tokens.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jugaad_mvp/features/user/screens/user_home_screen.dart';
@@ -2239,9 +2240,9 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                                   alignment: Alignment.center,
                                   child: _isActioning
                                       ? const SizedBox(
-                                          width: 16,
+                                          width: 34,
                                           height: 16,
-                                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                          child: Center(child: JugaadPulseLoader(color: Colors.white, dotSize: 4.5, spacing: 3)),
                                         )
                                       : Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -2479,9 +2480,9 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                             alignment: Alignment.center,
                             child: _isActioning
                                 ? const SizedBox(
-                                    width: 14,
+                                    width: 30,
                                     height: 14,
-                                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 1.8),
+                                    child: Center(child: JugaadPulseLoader(color: Colors.white, dotSize: 4, spacing: 2.5)),
                                   )
                                 : Row(
                                     children: [
@@ -3058,8 +3059,8 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                                               children: [
                                                 SizedBox(
                                                   height: 16,
-                                                  width: 16,
-                                                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                                  width: 34,
+                                                  child: Center(child: JugaadPulseLoader(color: Colors.white, dotSize: 4.5, spacing: 3)),
                                                 ),
                                                 SizedBox(width: 8),
                                                 Text(
@@ -3121,8 +3122,8 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
                                           ? const SizedBox(
                                               key: ValueKey('decline_loading'),
                                               height: 18,
-                                              width: 18,
-                                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF64748B)),
+                                              width: 38,
+                                              child: Center(child: JugaadPulseLoader(color: Color(0xFF64748B), dotSize: 5, spacing: 3)),
                                             )
                                           : Text(
                                               'Decline',
