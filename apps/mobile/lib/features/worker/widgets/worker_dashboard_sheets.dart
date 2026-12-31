@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -58,7 +59,10 @@ class WorkerDashboardSheets {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(Icons.location_on_rounded, color: Color(0xFF059669), size: 22),
-                ),
+                )
+                    .animate()
+                    .fadeIn(duration: 240.ms)
+                    .scale(begin: const Offset(0.85, 0.85), end: const Offset(1.0, 1.0), duration: 280.ms, curve: Curves.easeOutBack),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

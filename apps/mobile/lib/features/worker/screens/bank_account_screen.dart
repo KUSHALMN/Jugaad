@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jugaad_mvp/core/widgets/jugaad_design_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -444,26 +445,31 @@ class _BankAccountScreenState extends State<BankAccountScreen> {
                   elevation: 2,
                   shadowColor: WorkerAppTheme.primaryGreen.withValues(alpha: 0.35),
                 ),
-                child: _isLoading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.check_rounded, size: 20),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Save & Verify Bank Account',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: _isLoading
+                      ? const SizedBox(
+                          key: ValueKey('bank_saving'),
+                          width: 44,
+                          height: 24,
+                          child: Center(child: JugaadPulseLoader(color: Colors.white, dotSize: 6, spacing: 4)),
+                        )
+                      : Row(
+                          key: const ValueKey('bank_idle'),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.check_rounded, size: 20),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Save & Verify Bank Account',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
                             ),
                           ),
-                        ],
-                      ),
+                          ],
+                        ),
+                ),
               ),
             ),
           ],
