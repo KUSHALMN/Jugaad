@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../screens/user_home_screen.dart'; // Import ScaleOnTap
+import '../../../core/widgets/jugaad_design_tokens.dart';
 
 class RecentJobsList extends ConsumerWidget {
   final AsyncValue<List<Map<String, dynamic>>> recentAsync;
@@ -50,27 +51,12 @@ class RecentJobsList extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 32.0),
-      alignment: Alignment.center,
-      child: Column(
-        children: [
-          Icon(
-            Icons.history_rounded,
-            size: 48,
-            color: Colors.grey.shade300,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'No completed bookings yet',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              color: Colors.grey.shade500,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
+    return JugaadEmptyState(
+      icon: Icons.history_rounded,
+      title: 'No completed bookings yet',
+      subtitle: 'Your past jobs and 30-day warranty cards will appear here.',
+      actionLabel: 'Find a Pro',
+      onAction: () => context.push('/user/workers'),
     );
   }
 

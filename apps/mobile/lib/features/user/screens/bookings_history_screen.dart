@@ -9,6 +9,7 @@ import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/theme/app_text_styles.dart';
 import 'package:jugaad_mvp/shared/widgets/jugaad_card.dart';
 import 'package:jugaad_mvp/shared/widgets/status_badge.dart';
+import 'package:jugaad_mvp/core/widgets/jugaad_design_tokens.dart';
 
 class BookingsHistoryScreen extends StatelessWidget {
   const BookingsHistoryScreen({super.key});
@@ -199,18 +200,12 @@ class BookingsHistoryScreen extends StatelessWidget {
             ..sort((a, b) => (b['created_at'] ?? '').compareTo(a['created_at'] ?? ''));
 
           if (sortedDocs.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.bookmark_outline_rounded, color: AppColors.textSecondary.withValues(alpha: 0.3), size: 64),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No bookings found',
-                    style: AppTextStyles.bodyLarge(color: AppColors.textSecondary, weight: FontWeight.bold),
-                  ),
-                ],
-              ),
+            return JugaadEmptyState(
+              icon: Icons.bookmark_outline_rounded,
+              title: 'No bookings found',
+              subtitle: 'Book a verified technician in minutes with upfront transparent pricing.',
+              actionLabel: 'Book a Service',
+              onAction: () => context.go('/user/home'),
             );
           }
 
