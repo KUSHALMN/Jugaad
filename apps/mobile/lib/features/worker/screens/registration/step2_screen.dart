@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -545,7 +546,10 @@ class _WorkerRegistrationStep2State extends ConsumerState<WorkerRegistrationStep
                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
               ),
             ),
-          ),
+          )
+              .animate()
+              .fadeIn(delay: 120.ms, duration: 260.ms, curve: Curves.easeOutCubic)
+              .slideY(begin: 0.12, end: 0, delay: 120.ms, duration: 260.ms, curve: Curves.easeOutCubic),
         ],
       ),
     );

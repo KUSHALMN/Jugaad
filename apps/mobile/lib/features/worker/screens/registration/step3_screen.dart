@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:jugaad_mvp/core/widgets/jugaad_design_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
@@ -394,15 +396,20 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
-              ),
+              )
+                  .animate()
+                  .fadeIn(delay: 120.ms, duration: 260.ms, curve: Curves.easeOutCubic)
+                  .slideY(begin: 0.12, end: 0, delay: 120.ms, duration: 260.ms, curve: Curves.easeOutCubic),
             ],
           ),
           if (_isSubmitting)
             Container(
               color: Colors.black.withValues(alpha: 0.5),
               child: const Center(
-                child: CircularProgressIndicator(
+                child: JugaadPulseLoader(
                   color: AppColors.kWorkerPrimary,
+                  dotSize: 8,
+                  spacing: 6,
                 ),
               ),
             ),
