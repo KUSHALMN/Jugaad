@@ -1048,7 +1048,7 @@ class _UserPortalScreenState extends ConsumerState<UserPortalScreen> {
                         _buildMenuListItem(
                           context,
                           Icons.translate_rounded,
-                          ref.watch(translationsProvider).languageLabel,
+                          '${ref.watch(translationsProvider).languageLabel}  •  ${ref.watch(translationsProvider).language.label}',
                           () => LanguageSelectorSheet.show(context),
                         ),
                         _buildMenuListItem(

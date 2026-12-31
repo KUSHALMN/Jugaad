@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jugaad_mvp/core/localization/app_localizations.dart';
+import 'package:jugaad_mvp/core/widgets/language_selector_sheet.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
 import 'package:jugaad_mvp/core/services/auth_service.dart';
@@ -1568,6 +1569,11 @@ class _WorkerPortalScreenState extends ConsumerState<WorkerPortalScreen> with Ti
               context,
               MaterialPageRoute(builder: (_) => PayoutSettingsScreen(currentData: data)),
             ),
+          ),
+          _buildMenuListItem(
+            icon: Icons.translate_rounded,
+            label: '${ref.watch(translationsProvider).languageLabel}  •  ${ref.watch(translationsProvider).language.label}',
+            onTap: () => LanguageSelectorSheet.show(context),
           ),
           _buildMenuListItem(
             icon: Icons.notifications_none_rounded,
