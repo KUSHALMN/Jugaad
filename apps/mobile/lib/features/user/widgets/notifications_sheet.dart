@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../../core/services/supabase_service.dart';
@@ -164,7 +165,10 @@ class NotificationsSheet extends StatelessWidget {
                                 body: item['body'] as String? ?? '',
                                 time: _formatTime(item['created_at'] as String?),
                                 isNew: !(item['sent'] as bool? ?? false),
-                              );
+                              )
+                                  .animate()
+                                  .fadeIn(delay: (index.clamp(0, 6) * 45).ms, duration: 240.ms, curve: Curves.easeOutCubic)
+                                  .slideX(begin: 0.06, end: 0, delay: (index.clamp(0, 6) * 45).ms, duration: 240.ms, curve: Curves.easeOutCubic);
                             },
                           );
                         },

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:jugaad_mvp/core/theme/app_colors.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
@@ -248,7 +249,7 @@ class _WorkerDetailBottomSheetState extends State<WorkerDetailBottomSheet> {
                         iconColor: Colors.amber,
                         label: 'Rating',
                         value: rating > 0 ? rating.toStringAsFixed(1) : 'New',
-                      ),
+                      ).animate().fadeIn(delay: 60.ms, duration: 240.ms).slideY(begin: 0.14, end: 0, delay: 60.ms, duration: 240.ms, curve: Curves.easeOutCubic),
                     ),
                     Expanded(
                       child: _MetricTile(
@@ -256,7 +257,7 @@ class _WorkerDetailBottomSheetState extends State<WorkerDetailBottomSheet> {
                         iconColor: AppColors.kUserPrimary,
                         label: 'Jobs Done',
                         value: '$totalJobs',
-                      ),
+                      ).animate().fadeIn(delay: 120.ms, duration: 240.ms).slideY(begin: 0.14, end: 0, delay: 120.ms, duration: 240.ms, curve: Curves.easeOutCubic),
                     ),
                     Expanded(
                       child: _MetricTile(
@@ -264,7 +265,7 @@ class _WorkerDetailBottomSheetState extends State<WorkerDetailBottomSheet> {
                         iconColor: Colors.purple,
                         label: 'Experience',
                         value: experience,
-                      ),
+                      ).animate().fadeIn(delay: 180.ms, duration: 240.ms).slideY(begin: 0.14, end: 0, delay: 180.ms, duration: 240.ms, curve: Curves.easeOutCubic),
                     ),
                   ],
                 ),
