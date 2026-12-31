@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/widgets/jugaad_design_tokens.dart';
 
 /// Formats raw coordinate strings like "12.3035, 76.6447" into a readable
 /// Indian locality label so users never see raw lat/lng on booking cards.
@@ -54,17 +55,10 @@ class BookingSummaryCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x080F172A),
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
+      decoration: JugaadDesignTokens.card(
+        borderColor: isEmergency ? JugaadDesignTokens.amberBorder : JugaadDesignTokens.border,
+        borderWidth: isEmergency ? 1.4 : 1.0,
+        highlighted: isEmergency,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
