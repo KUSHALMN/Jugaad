@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -392,15 +393,29 @@ class DashboardHeader extends ConsumerWidget {
                               ),
                             const SizedBox(width: 4),
                             Flexible(
-                              child: Text(
-                                userLocation.shortName,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11.5,
-                                  color: const Color(0xFF0F172A),
-                                  fontWeight: FontWeight.w800,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 220),
+                                transitionBuilder: (child, anim) => FadeTransition(
+                                  opacity: anim,
+                                  child: SlideTransition(
+                                    position: Tween<Offset>(
+                                      begin: const Offset(0, 0.25),
+                                      end: Offset.zero,
+                                    ).animate(anim),
+                                    child: child,
+                                  ),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                child: Text(
+                                  userLocation.shortName,
+                                  key: ValueKey(userLocation.shortName),
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11.5,
+                                    color: const Color(0xFF0F172A),
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 2),
@@ -428,7 +443,10 @@ class DashboardHeader extends ConsumerWidget {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                ),
+                )
+                    .animate()
+                    .fadeIn(duration: 280.ms, curve: Curves.easeOutCubic)
+                    .slideX(begin: -0.04, end: 0, duration: 280.ms, curve: Curves.easeOutCubic),
                 const SizedBox(height: 6),
                 // "Live Pulse" Ambient City Indicator & OLED Night Emergency Mode
                 Builder(
@@ -516,12 +534,16 @@ class DashboardHeader extends ConsumerWidget {
                     children: [
                       const Icon(Icons.translate_rounded, size: 14, color: Color(0xFF065F46)),
                       const SizedBox(width: 5),
-                      Text(
-                        activeLang.label,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF0F172A),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        child: Text(
+                          activeLang.label,
+                          key: ValueKey(activeLang.code),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF0F172A),
+                          ),
                         ),
                       ),
                     ],
