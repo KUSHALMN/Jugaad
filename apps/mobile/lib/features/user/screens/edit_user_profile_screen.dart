@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jugaad_mvp/core/widgets/jugaad_design_tokens.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:jugaad_mvp/core/config/supabase_config.dart';
@@ -345,16 +346,21 @@ class _EditUserProfileScreenState extends State<EditUserProfileScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   elevation: 0,
                 ),
-                child: _isLoading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
-                      )
-                    : const Text(
-                        'Save Profile',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: _isLoading
+                      ? const SizedBox(
+                          key: ValueKey('profile_saving'),
+                          width: 44,
+                          height: 24,
+                          child: Center(child: JugaadPulseLoader(color: Colors.white, dotSize: 6, spacing: 4)),
+                        )
+                      : const Text(
+                          'Save Profile',
+                          key: ValueKey('profile_idle'),
+                          style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                ),
               ),
             ),
           ],
