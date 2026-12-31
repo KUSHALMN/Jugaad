@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jugaad_mvp/core/localization/app_localizations.dart';
 import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
+import 'package:jugaad_mvp/core/widgets/jugaad_design_tokens.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
@@ -872,7 +873,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(color: Color(0xFF059669), strokeWidth: 2.5),
+                        child: JugaadPulseLoader(color: Color(0xFF059669), dotSize: 6, spacing: 4),
                       ),
                     ),
 
@@ -2050,11 +2051,14 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                   Row(
                     children: [
                       const SizedBox(
-                        width: 14,
+                        width: 28,
                         height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: WorkerAppTheme.earningGold,
+                        child: Center(
+                          child: JugaadPulseLoader(
+                            color: WorkerAppTheme.earningGold,
+                            dotSize: 4,
+                            spacing: 2.5,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -3955,9 +3959,10 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
                         },
                       ).animate().fadeIn(delay: 600.ms, duration: 500.ms),
                       const SizedBox(height: 48),
-                      const CircularProgressIndicator(
+                      const JugaadPulseLoader(
                         color: WorkerAppTheme.primaryGreen,
-                        strokeWidth: 3,
+                        dotSize: 7.5,
+                        spacing: 5,
                       ).animate().fadeIn(delay: 800.ms, duration: 350.ms),
                     ],
                   ),
