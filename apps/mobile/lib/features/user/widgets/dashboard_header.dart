@@ -9,6 +9,7 @@ import '../../../core/providers/user_location_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/haptic_feedback_utils.dart';
+import '../../../core/widgets/jugaad_design_tokens.dart';
 
 class DashboardHeader extends ConsumerWidget {
   final String name;
@@ -137,11 +138,14 @@ class DashboardHeader extends ConsumerWidget {
                       children: [
                         if (liveLocation.isLoading)
                           const SizedBox(
-                            width: 20,
+                            width: 34,
                             height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Color(0xFF059669),
+                            child: Center(
+                              child: JugaadPulseLoader(
+                                color: Color(0xFF059669),
+                                dotSize: 4.5,
+                                spacing: 3,
+                              ),
                             ),
                           )
                         else
@@ -369,11 +373,14 @@ class DashboardHeader extends ConsumerWidget {
                               const Padding(
                                 padding: EdgeInsets.only(right: 6),
                                 child: SizedBox(
-                                  width: 11,
+                                  width: 24,
                                   height: 11,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 1.8,
-                                    color: Color(0xFF065F46),
+                                  child: Center(
+                                    child: JugaadPulseLoader(
+                                      color: Color(0xFF065F46),
+                                      dotSize: 3.5,
+                                      spacing: 2,
+                                    ),
                                   ),
                                 ),
                               )
