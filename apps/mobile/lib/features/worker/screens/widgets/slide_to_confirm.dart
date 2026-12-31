@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:jugaad_mvp/core/theme/worker_app_theme.dart';
 import 'package:jugaad_mvp/core/utils/haptic_feedback_utils.dart';
+import 'package:jugaad_mvp/core/widgets/jugaad_design_tokens.dart';
 
 class SlideToConfirm extends StatefulWidget {
   final String label;
@@ -30,6 +31,7 @@ class SlideToConfirm extends StatefulWidget {
 class _SlideToConfirmState extends State<SlideToConfirm> {
   double _dragProgress = 0.0;
   int _lastMilestone = 0;
+  bool _isDragging = false;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +64,17 @@ class _SlideToConfirmState extends State<SlideToConfirm> {
           child: Stack(
             alignment: Alignment.centerLeft,
             children: [
+              // Emerald progress fill sweep
+              AnimatedContainer(
+                duration: _isDragging ? Duration.zero : const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                width: (trackWidth * _dragProgress).clamp(0.0, trackWidth),
+                height: 56,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(30),
+                ),
+              ),
               Center(
                 child: Opacity(
                   opacity: (1.0 - _dragProgress).clamp(0.2, 1.0),
@@ -74,9 +87,15 @@ class _SlideToConfirmState extends State<SlideToConfirm> {
                   ),
                 ),
               ),
-              Positioned(
+              AnimatedPositioned(
+                duration: _isDragging ? Duration.zero : const Duration(milliseconds: 320),
+                curve: Curves.easeOutBack,
                 left: 3.0 + (_dragProgress * maxDragDistance),
                 child: GestureDetector(
+                  onHorizontalDragStart: (_) {
+                    if (widget.isLoading) return;
+                    setState(() => _isDragging = true);
+                  },
                   onHorizontalDragUpdate: (details) {
                     if (widget.isLoading) return;
                     setState(() {
@@ -96,11 +115,13 @@ class _SlideToConfirmState extends State<SlideToConfirm> {
                       AppHaptics.heavySuccess();
                       widget.onConfirm();
                       setState(() {
+                        _isDragging = false;
                         _dragProgress = 1.0;
                       });
                     } else {
                       AppHaptics.lightTick();
                       setState(() {
+                        _isDragging = false;
                         _dragProgress = 0.0;
                       });
                     }
@@ -121,13 +142,10 @@ class _SlideToConfirmState extends State<SlideToConfirm> {
                     ),
                     child: Center(
                       child: widget.isLoading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: WorkerAppTheme.primaryGreen,
-                              ),
+                          ? const JugaadPulseLoader(
+                              color: WorkerAppTheme.primaryGreen,
+                              dotSize: 5,
+                              spacing: 3,
                             )
                           : const Icon(
                               Icons.arrow_forward_rounded,

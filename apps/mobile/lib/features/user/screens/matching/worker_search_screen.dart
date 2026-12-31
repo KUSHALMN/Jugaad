@@ -658,7 +658,7 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
             Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.sizeOf(context).height * 0.28),
               child: LocalPulsingRadar(
-                color: AppColors.primary,
+                color: state.urgentOnly ? JugaadDesignTokens.amber : AppColors.primary,
                 serviceType: categoryName,
               ),
             )
