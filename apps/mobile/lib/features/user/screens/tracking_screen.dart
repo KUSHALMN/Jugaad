@@ -13,6 +13,7 @@ import 'package:jugaad_mvp/core/theme/user_app_theme.dart';
 import 'package:jugaad_mvp/core/localization/app_localizations.dart';
 import 'package:jugaad_mvp/shared/widgets/shimmer_card.dart';
 import 'package:jugaad_mvp/core/utils/jugaad_haptics.dart';
+import 'package:jugaad_mvp/core/widgets/jugaad_design_tokens.dart';
 import 'package:jugaad_mvp/core/services/api_service.dart';
 import 'package:jugaad_mvp/core/services/device_context_service.dart';
 import 'package:jugaad_mvp/core/utils/kalman_filter.dart';
@@ -1596,7 +1597,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                     elevation: 0,
                   ),
                   child: _isActioningSparePart
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      ? const SizedBox(width: 34, height: 16, child: Center(child: JugaadPulseLoader(color: Colors.white, dotSize: 4.5, spacing: 3)))
                       : const Text('Approve & Add to Bill', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
@@ -2146,7 +2147,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                           ),
                         ),
                         const SizedBox(height: 18),
-                        const CircularProgressIndicator(color: Color(0xFFD97706), strokeWidth: 3),
+                        const JugaadPulseLoader(color: Color(0xFFD97706), dotSize: 7, spacing: 5),
                         const SizedBox(height: 18),
                         GestureDetector(
                           onTap: () => context.go('/user/home'),
