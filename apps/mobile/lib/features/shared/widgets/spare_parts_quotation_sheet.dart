@@ -355,12 +355,20 @@ class _SparePartsQuotationSheetState extends State<SparePartsQuotationSheet> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Text(
-                                    '₹${part.billedPrice.toStringAsFixed(0)}',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w900,
-                                      color: isApproved ? const Color(0xFF166534) : const Color(0xFF92400E),
+                                  AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 200),
+                                    transitionBuilder: (child, anim) => ScaleTransition(
+                                      scale: anim,
+                                      child: FadeTransition(opacity: anim, child: child),
+                                    ),
+                                    child: Text(
+                                      '₹${part.billedPrice.toStringAsFixed(0)}',
+                                      key: ValueKey('${part.id}_${part.billedPrice}'),
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w900,
+                                        color: isApproved ? const Color(0xFF166534) : const Color(0xFF92400E),
+                                      ),
                                     ),
                                   ),
                                   if (part.mrpPrice > part.billedPrice)

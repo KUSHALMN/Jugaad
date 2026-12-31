@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/models/spare_part_quotation_item.dart';
 import '../../../../core/utils/haptic_feedback_utils.dart';
@@ -413,7 +414,10 @@ class MrpReceiptViewerDialog extends StatelessWidget {
                 style: GoogleFonts.plusJakartaSans(fontSize: 9, fontWeight: FontWeight.w800, color: const Color(0xFF0D7844)),
               ),
             ),
-          ),
+          )
+              .animate()
+              .fadeIn(delay: 180.ms, duration: 240.ms)
+              .scale(begin: const Offset(0.92, 0.92), end: const Offset(1.0, 1.0), delay: 180.ms, duration: 260.ms, curve: Curves.easeOutBack),
         ],
         ),
       ),
