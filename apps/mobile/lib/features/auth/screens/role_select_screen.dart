@@ -100,10 +100,33 @@ class _RoleSelectScreenState extends ConsumerState<RoleSelectScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.translate_rounded, color: Color(0xFF059669), size: 20),
-                                    tooltip: t.chooseLanguage,
-                                    onPressed: () => LanguageSelectorSheet.show(context),
+                                  InkWell(
+                                    onTap: () => LanguageSelectorSheet.show(context),
+                                    borderRadius: BorderRadius.circular(20),
+                                    child: Container(
+                                      margin: const EdgeInsets.only(right: 8),
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFECFDF5),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: const Color(0xFFA7F3D0)),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(Icons.translate_rounded, color: Color(0xFF059669), size: 14),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            t.language.label,
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w800,
+                                              color: const Color(0xFF047857),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                   _buildLocationPill(),
                                 ],

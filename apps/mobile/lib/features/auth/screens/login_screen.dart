@@ -13,6 +13,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/portal_mode.dart';
+import '../../../core/widgets/jugaad_design_tokens.dart';
 
 /// Next-Gen Jugaad Authentication Screen
 /// Perfectly matches the modern light-theme mockup design with:
@@ -1090,11 +1091,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             child: _isGoogleLoading
                 ? const SizedBox(
-                    width: 20,
+                    width: 44,
                     height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0D7844)),
+                    child: Center(
+                      child: JugaadPulseLoader(
+                        color: Color(0xFF0D7844),
+                        dotSize: 5.5,
+                      ),
                     ),
                   )
                 : Row(
@@ -1387,11 +1390,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         SizedBox(
-                          width: 16,
+                          width: 40,
                           height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          child: Center(
+                            child: JugaadPulseLoader(
+                              color: Colors.white,
+                              dotSize: 5,
+                            ),
                           ),
                         ),
                         SizedBox(width: 8),
