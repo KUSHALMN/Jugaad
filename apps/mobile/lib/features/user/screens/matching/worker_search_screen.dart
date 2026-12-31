@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/category_utils.dart';
+import '../../../../core/widgets/jugaad_design_tokens.dart';
 import 'worker_search_provider.dart';
 
 class WorkerSearchScreen extends ConsumerStatefulWidget {
@@ -1003,6 +1004,8 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
 
     final int etaMins = distanceMeters > 0 ? ((distanceMeters / 400).ceil() + 4).clamp(5, 45) : 15;
     final isSelected = _selectedWorker != null && _selectedWorker['id'] == worker['id'];
+    final bool isUrgentActive = ref.read(workerSearchProvider).urgentOnly;
+    final bool highlightUrgent = isUrgentActive && !isFallback && (worker['is_online'] == true);
 
     return Material(
       color: Colors.white,
@@ -1013,21 +1016,12 @@ class _WorkerSearchScreenState extends ConsumerState<WorkerSearchScreen> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
-              width: isSelected ? 1.8 : 1.0,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: isSelected
-                    ? AppColors.primary.withValues(alpha: 0.14)
-                    : const Color(0x060F172A),
-                blurRadius: isSelected ? 16 : 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
+          decoration: JugaadDesignTokens.card(
+            borderColor: isSelected
+                ? AppColors.primary
+                : (highlightUrgent ? JugaadDesignTokens.amber : JugaadDesignTokens.border),
+            borderWidth: (isSelected || highlightUrgent) ? 1.6 : 1.0,
+            highlighted: isSelected || highlightUrgent,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1869,8 +1863,25 @@ class _RadarSweepPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
 
-    for (final fraction in [0.28, 0.52, 0.76, 1.0]) {
-      canvas.drawCircle(center, maxRadius * fraction, ringPaint);
+    final ringLabels = const [(0.28, '1 km'), (0.52, '3 km'), (0.76, '5 km'), (1.0, '')];
+    for (final (fraction, label) in ringLabels) {
+      final r = maxRadius * fraction;
+      canvas.drawCircle(center, r, ringPaint);
+      if (label.isNotEmpty) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: label,
+            style: TextStyle(
+              color: radarColor.withValues(alpha: 0.65),
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, Offset(center.dx + 4, center.dy - r + 2));
+      }
     }
 
     // 2. Crosshair grid lines
