@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../../../core/services/api_service.dart';
@@ -135,7 +136,7 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        print('[LOCATION_PROVIDER] Location services disabled. Falling back to Mysuru Center.');
+        debugPrint('[LOCATION_PROVIDER] Location services disabled. Falling back to Mysuru Center.');
         state = state.copyWith(
           hasLocationPermission: false,
           lat: 12.3051,
@@ -151,7 +152,7 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          print('[LOCATION_PROVIDER] Location permission denied. Falling back to Mysuru Center.');
+          debugPrint('[LOCATION_PROVIDER] Location permission denied. Falling back to Mysuru Center.');
           state = state.copyWith(
             hasLocationPermission: false,
             lat: 12.3051,
@@ -165,7 +166,7 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
       }
 
       if (permission == LocationPermission.deniedForever) {
-        print('[LOCATION_PROVIDER] Location permission permanently denied. Falling back to Mysuru Center.');
+        debugPrint('[LOCATION_PROVIDER] Location permission permanently denied. Falling back to Mysuru Center.');
         state = state.copyWith(
           hasLocationPermission: false,
           lat: 12.3051,
@@ -209,7 +210,7 @@ class WorkerSearchNotifier extends Notifier<WorkerSearchState> {
       search(refresh: true);
 
     } catch (e) {
-      print('[LOCATION_PROVIDER] Error resolving location: $e. Falling back to default coordinates.');
+      debugPrint('[LOCATION_PROVIDER] Error resolving location: $e. Falling back to default coordinates.');
       state = state.copyWith(
         hasLocationPermission: false,
         lat: 12.3051,

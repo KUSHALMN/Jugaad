@@ -66,7 +66,7 @@ class AuthService {
           .maybeSingle();
       if (workerDoc != null) {
         _userRole = 'worker';
-        print('Role fetched: $_userRole');
+        debugPrint('Role fetched: $_userRole');
         return _userRole;
       }
 
@@ -83,13 +83,13 @@ class AuthService {
         } else {
           _userRole = dbRole;
         }
-        print('Role fetched: $_userRole');
+        debugPrint('Role fetched: $_userRole');
         return _userRole;
       }
     } catch (e) {
       debugPrint('[AUTH_SERVICE] Error fetching user role from Supabase: $e');
     }
-    print('Role fetched: null');
+    debugPrint('Role fetched: null');
     return null;
   }
 
