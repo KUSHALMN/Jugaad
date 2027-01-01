@@ -118,6 +118,18 @@ def list_workers_for_admin(
         raise HTTPException(status_code=500, detail=f"Failed to list workers: {str(e)}")
 
 
+ADMIN_WORKER_FIELDS = (
+    "id, name, phone, work_category, skills, specialities, area, status, approval_status, "
+    "rejection_reason, id_document_url, documents, hourly_rate, rate_per_hour, experience, "
+    "bio, rating, total_jobs, totalJobsCompleted, created_at, approved_at, "
+    "id_verified, face_verified, face_photo_url, face_captured_at"
+)
+ADMIN_JOB_FIELDS = (
+    "id, employer_id, worker_id, status, payment_status, amount, skill_required, "
+    "title, address, notes, created_at, updated_at"
+)
+
+
 # ── 2. GET /api/v1/admin/workers/{worker_id} — Single worker detail ─────────
 @router.get("/workers/{worker_id}")
 def get_worker_detail_for_admin(
@@ -128,7 +140,7 @@ def get_worker_detail_for_admin(
     Fetch full detail of a specific worker for admin verification.
     """
     try:
-        w_res = supabase.table("workers").select("*").eq("id", worker_id).maybe_single().execute()
+        w_res = supabase.table("workers").select(ADMIN_WORKER_FIELDS).eq("id", worker_id).maybe_single().execute()
         if not w_res or not w_res.data:
             raise HTTPException(status_code=404, detail="Worker not found.")
 
@@ -543,7 +555,7 @@ def admin_cancel_job(
     """
     try:
         now_iso = datetime.now(timezone.utc).isoformat()
-        job_res = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+        job_res = supabase.table("jobs").select(ADMIN_JOB_FIELDS).eq("id", job_id).maybe_single().execute()
         if not job_res or not job_res.data:
             raise HTTPException(status_code=404, detail="Job not found")
 
@@ -900,4 +912,70 @@ def get_analytics_summary_for_admin(
     except Exception as e:
         logger.error(f"Error computing analytics summary: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to compute analytics: {str(e)}")
+
+
+@router.get("/recommendation-funnel")
+def get_recommendation_funnel(
+    days: int = Query(7, ge=1, le=90),
+    admin_id: str = Depends(verify_admin),
+):
+    """
+    Aggregates impression -> tap -> booking conversion metrics from `recommendation_events`
+    so ops can empirically tune hybrid recommendation weights.
+    """
+    from datetime import timedelta
+
+    since_iso = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    try:
+        res = (
+            supabase.table("recommendation_events")
+            .select("event_type, service_type, urgent, created_at")
+            .gte("created_at", since_iso)
+            .limit(5000)
+            .execute()
+        )
+        rows = res.data or []
+    except Exception as e:
+        logger.debug(f"recommendation_events table unavailable: {e}")
+        return {
+            "period_days": days,
+            "impressions": 0,
+            "taps": 0,
+            "bookings": 0,
+            "ctr_pct": 0.0,
+            "booking_conversion_pct": 0.0,
+            "by_service": {},
+        }
+
+    impressions = 0
+    taps = 0
+    bookings = 0
+    by_service: dict[str, dict[str, int]] = {}
+
+    for row in rows:
+        ev = str(row.get("event_type") or "").lower()
+        svc = str(row.get("service_type") or "all").lower()
+        bucket = by_service.setdefault(svc, {"impressions": 0, "taps": 0, "bookings": 0})
+        if ev == "impression":
+            impressions += 1
+            bucket["impressions"] += 1
+        elif ev == "tap":
+            taps += 1
+            bucket["taps"] += 1
+        elif ev == "booking":
+            bookings += 1
+            bucket["bookings"] += 1
+
+    ctr_pct = round((taps / impressions) * 100.0, 2) if impressions > 0 else 0.0
+    booking_conv_pct = round((bookings / taps) * 100.0, 2) if taps > 0 else 0.0
+
+    return {
+        "period_days": days,
+        "impressions": impressions,
+        "taps": taps,
+        "bookings": bookings,
+        "ctr_pct": ctr_pct,
+        "booking_conversion_pct": booking_conv_pct,
+        "by_service": by_service,
+    }
 
