@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -210,7 +211,7 @@ class BookingsHistoryScreen extends StatelessWidget {
           }
 
           return ListView.builder(
-            cacheExtent: 600,
+            scrollCacheExtent: const ScrollCacheExtent.pixels(600),
             addAutomaticKeepAlives: false,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.all(16.0),

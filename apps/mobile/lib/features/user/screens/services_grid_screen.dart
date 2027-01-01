@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -547,7 +548,7 @@ class _ServicesGridScreenState extends ConsumerState<ServicesGridScreen> {
 
     return GridView.builder(
       key: ValueKey('$_selectedCategory-$_searchQuery'),
-      cacheExtent: 600,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(600),
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.fromLTRB(screenWidth < 460 ? 12 : 20, 4, screenWidth < 460 ? 12 : 20, 24),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
