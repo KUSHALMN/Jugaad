@@ -106,10 +106,12 @@ export default function DisputesManager({ liveJobs = [] }) {
         }));
 
       if (disputedFromDb.length > 0) {
-        setDisputes(prev => {
-          const existingIds = new Set(disputedFromDb.map(d => d.id));
-          const filteredPrev = prev.filter(p => !existingIds.has(p.id));
-          return [...disputedFromDb, ...filteredPrev];
+        queueMicrotask(() => {
+          setDisputes(prev => {
+            const existingIds = new Set(disputedFromDb.map(d => d.id));
+            const filteredPrev = prev.filter(p => !existingIds.has(p.id));
+            return [...disputedFromDb, ...filteredPrev];
+          });
         });
       }
     }
@@ -173,7 +175,7 @@ export default function DisputesManager({ liveJobs = [] }) {
                 type: "REFUND_ISSUED",
                 created_at: new Date().toISOString()
               });
-            } catch { }
+            } catch  { /* non-fatal */ }
           }
 
           // Send notification to worker portal
@@ -187,7 +189,7 @@ export default function DisputesManager({ liveJobs = [] }) {
                 type: "JOB_DISPUTE_SETTLED",
                 created_at: new Date().toISOString()
               });
-            } catch { }
+            } catch  { /* non-fatal */ }
           }
         }
 
@@ -230,7 +232,7 @@ export default function DisputesManager({ liveJobs = [] }) {
                 type: "WORKER_STRIKE",
                 created_at: new Date().toISOString()
               });
-            } catch { }
+            } catch  { /* non-fatal */ }
           }
         }
 
@@ -279,7 +281,7 @@ export default function DisputesManager({ liveJobs = [] }) {
                 type: "DISPUTE_RESOLVED",
                 created_at: new Date().toISOString()
               });
-            } catch { }
+            } catch  { /* non-fatal */ }
           }
         }
 

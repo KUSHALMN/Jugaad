@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * Compact conversion funnel card visualizing impression -> tap -> booking
  * events from `GET /v1/admin/recommendation-funnel`.

@@ -163,7 +163,9 @@ export default function AnalyticsReportsHub({ session, onExportTrigger }) {
   }, [session, days]);
 
   useEffect(() => {
-    fetchAnalytics();
+    queueMicrotask(() => {
+      fetchAnalytics();
+    });
   }, [fetchAnalytics]);
 
   const maxSeriesGmv = useMemo(() => {

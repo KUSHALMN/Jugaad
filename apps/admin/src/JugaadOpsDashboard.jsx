@@ -61,17 +61,25 @@ const SecureImage = ({ srcUrl, className, alt, onClick }) => {
     let active = true;
 
     if (!srcUrl) {
-      setLoading(false);
-      setError(true);
-      return;
+      queueMicrotask(() => {
+        if (active) {
+          setLoading(false);
+          setError(true);
+        }
+      });
+      return () => { active = false; };
     }
 
     if (_SECURE_IMAGE_CACHE.has(srcUrl)) {
       const cached = _SECURE_IMAGE_CACHE.get(srcUrl);
       currentUrlRef.current = cached;
-      setObjectUrl(cached);
-      setLoading(false);
-      return;
+      queueMicrotask(() => {
+        if (active) {
+          setObjectUrl(cached);
+          setLoading(false);
+        }
+      });
+      return () => { active = false; };
     }
 
     const fetchImage = async () => {
@@ -489,7 +497,7 @@ export default function JugaadOpsDashboard() {
             .select('id, name, phone, email, avatar_url')
             .in('id', missingUserIds);
           (usersData || []).forEach(u => { userMap[u.id] = u; });
-        } catch { }
+        } catch  { /* non-fatal */ }
       }
 
       const normalized = rawWorkers.map(w => normalizeWorker(w, userMap));
@@ -561,7 +569,7 @@ export default function JugaadOpsDashboard() {
             .select('id, name, phone, email, avatar_url')
             .in('id', missingUserIds);
           (usersData || []).forEach(u => { userMap[u.id] = u; });
-        } catch { }
+        } catch  { /* non-fatal */ }
       }
 
       const normalized = rawWorkers.map(w => normalizeWorker(w, userMap));
@@ -649,26 +657,28 @@ export default function JugaadOpsDashboard() {
   // Trigger page specific fetches when tabs switch
   useEffect(() => {
     if (isAdmin) {
-      if (activeTab === 'Dashboard') {
-        fetchPendingWorkers();
-        fetchJobs();
-        fetchAllWorkers();
-      } else if (activeTab === 'Jobs') {
-        fetchAllJobs();
-      } else if (activeTab === 'Workers') {
-        fetchAllWorkers();
-      } else if (activeTab === 'Ops' || activeTab === 'Surge') {
-        fetchPlatformConfig();
-      } else if (activeTab === 'Radar') {
-        fetchAllWorkers();
-        fetchAllJobs();
-      } else if (activeTab === 'Disputes') {
-        fetchAllJobs();
-      } else if (activeTab === 'KYC') {
-        fetchPendingWorkers();
-      } else if (activeTab === 'Analytics') {
-        fetchAllJobs();
-      }
+      queueMicrotask(() => {
+        if (activeTab === 'Dashboard') {
+          fetchPendingWorkers();
+          fetchJobs();
+          fetchAllWorkers();
+        } else if (activeTab === 'Jobs') {
+          fetchAllJobs();
+        } else if (activeTab === 'Workers') {
+          fetchAllWorkers();
+        } else if (activeTab === 'Ops' || activeTab === 'Surge') {
+          fetchPlatformConfig();
+        } else if (activeTab === 'Radar') {
+          fetchAllWorkers();
+          fetchAllJobs();
+        } else if (activeTab === 'Disputes') {
+          fetchAllJobs();
+        } else if (activeTab === 'KYC') {
+          fetchPendingWorkers();
+        } else if (activeTab === 'Analytics') {
+          fetchAllJobs();
+        }
+      });
     }
   }, [isAdmin, activeTab]);
 
@@ -825,7 +835,7 @@ export default function JugaadOpsDashboard() {
           type: "WORKER_APPROVED",
           created_at: new Date().toISOString(),
         });
-      } catch { }
+      } catch  { /* non-fatal */ }
 
       showToast("Worker profile approved successfully!");
       fetchPendingWorkers();
@@ -895,7 +905,7 @@ export default function JugaadOpsDashboard() {
           type: "WORKER_REJECTED",
           created_at: new Date().toISOString(),
         });
-      } catch { }
+      } catch  { /* non-fatal */ }
 
       showToast("Worker application rejected.");
       fetchPendingWorkers();
@@ -948,7 +958,7 @@ export default function JugaadOpsDashboard() {
           type: isCurrentlyBanned ? "WORKER_ACTIVATED" : "WORKER_SUSPENDED",
           created_at: new Date().toISOString()
         });
-      } catch { }
+      } catch  { /* non-fatal */ }
 
       showToast(`Worker ${worker.name || worker.id} ${actionLabel}d successfully.`);
       fetchAllWorkers();
@@ -1005,7 +1015,7 @@ export default function JugaadOpsDashboard() {
             type: "JOB_CANCELLED_BY_ADMIN",
             created_at: new Date().toISOString()
           });
-        } catch { }
+        } catch  { /* non-fatal */ }
       }
 
       const customerUid = job.employer_id || job.user_id;
@@ -1018,7 +1028,7 @@ export default function JugaadOpsDashboard() {
             type: "JOB_CANCELLED_BY_ADMIN",
             created_at: new Date().toISOString()
           });
-        } catch { }
+        } catch  { /* non-fatal */ }
       }
 
       // Also trigger backend cancellation endpoint for audit log and multi-channel notifications

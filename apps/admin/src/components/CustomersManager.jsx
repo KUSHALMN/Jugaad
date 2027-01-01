@@ -324,7 +324,9 @@ export default function CustomersManager({ session }) {
   }, [session, searchQuery, roleFilter]);
 
   useEffect(() => {
-    fetchUsers();
+    queueMicrotask(() => {
+      fetchUsers();
+    });
 
     const channel = supabase
       .channel('public:admin_users_sync')

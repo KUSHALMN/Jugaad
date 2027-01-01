@@ -132,7 +132,9 @@ export default function RadarMapModal({ liveWorkers = [], liveJobs = [] }) {
         };
       });
 
-      setWorkers(mapped);
+      queueMicrotask(() => {
+        setWorkers(mapped);
+      });
     }
   }, [liveWorkers]);
 
