@@ -21,6 +21,9 @@ from firebase_admin import messaging
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+JOB_AUTH_FIELDS = "id, employer_id, worker_id, status, amount"
+SPARE_PART_FIELDS = "id, job_id, worker_id, name, price, receipt_url, notes, status, rejection_reason, created_at, updated_at"
+
 
 class SparePartCreateRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=120, description="Part name, e.g. Havells 16A MCB")
@@ -69,7 +72,7 @@ def add_spare_part(
             return cached
 
     # Verify job and caller
-    job_res = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    job_res = supabase.table("jobs").select(JOB_AUTH_FIELDS).eq("id", job_id).maybe_single().execute()
     if not job_res or not job_res.data:
         raise HTTPException(status_code=404, detail="Job not found")
     job = job_res.data
@@ -140,7 +143,7 @@ def respond_spare_part(
     Customer approves or rejects the spare part bill.
     Approved parts automatically increment the authorized job total.
     """
-    job_res = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    job_res = supabase.table("jobs").select(JOB_AUTH_FIELDS).eq("id", job_id).maybe_single().execute()
     if not job_res or not job_res.data:
         raise HTTPException(status_code=404, detail="Job not found")
     job = job_res.data
@@ -193,7 +196,7 @@ def list_job_spare_parts(job_id: str):
     List all spare parts recorded on a job with live approval states.
     """
     try:
-        res = supabase.table("spare_parts").select("*").eq("job_id", job_id).order("created_at").execute()
+        res = supabase.table("spare_parts").select(SPARE_PART_FIELDS).eq("job_id", job_id).order("created_at").execute()
         return {"status": "ok", "spare_parts": res.data or []}
     except Exception as e:
         logger.warning(f"Failed to query spare_parts: {e}")
