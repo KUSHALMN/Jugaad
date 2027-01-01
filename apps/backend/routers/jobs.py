@@ -23,6 +23,23 @@ from utils.security import timing_safe_equal
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+JOB_SAFE_FIELDS = (
+    "id, employer_id, worker_id, skill_required, title, description, location, address, "
+    "status, amount, payment_status, razorpay_order_id, razorpay_payment_id, scheduled_at, "
+    "started_at, completed_at, version, created_at, updated_at, before_photo_url, "
+    "after_photo_url, start_pin, end_pin, arrival_selfie_url, arrival_selfie_verified_at, "
+    "diagnosis_video_url, job_type, surcharge_amount, cancellation_reason, notes"
+)
+JOB_REQUEST_SAFE_FIELDS = (
+    "id, employer_id, accepted_worker_id, worker_id, skill_required, title, description, "
+    "location, address, budget, status, job_type, urgency, scheduled_at, created_at, "
+    "updated_at, expires_at, accepted_at, diagnosis_video_url"
+)
+PRICE_CHANGE_SAFE_FIELDS = (
+    "id, job_id, worker_id, old_price, new_price, reason, status, created_at, updated_at"
+)
+WORKER_DISPATCH_FIELDS = "id, name, is_available, is_online, status, approval_status, suspended"
+
 class PinVerifyRequest(BaseModel):
     pin: str
 
@@ -211,7 +228,7 @@ def list_jobs(uid: str = Depends(verify_firebase_token)):
     internal_id = user_result.data["id"]
 
     result = (supabase.table("jobs")
-        .select("*")
+        .select(JOB_SAFE_FIELDS)
         .eq("employer_id", internal_id)
         .order("created_at", desc=True)
         .limit(50)
@@ -220,7 +237,7 @@ def list_jobs(uid: str = Depends(verify_firebase_token)):
 
 @router.get("/{job_id}")
 def get_job(job_id: str, uid: str = Depends(verify_firebase_token)):
-    result = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    result = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not result or not result.data:
         raise HTTPException(404, "Job not found")
 
@@ -303,7 +320,7 @@ def _perform_cancel_job(job_id: str, uid: str):
         raise HTTPException(404, "User not found")
     employer_id = user_result.data["id"]
 
-    result = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    result = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not result or not result.data:
         raise HTTPException(404, "Job not found")
 
@@ -359,7 +376,7 @@ def accept_job(job_id: str, body: AcceptJobRequest, request: Request, uid: str =
         raise HTTPException(status_code=409, detail="Job already accepted")
 
     try:
-        job_result = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+        job_result = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
         if not job_result or not job_result.data:
             raise HTTPException(404, "Job not found")
 
@@ -526,7 +543,7 @@ def ack_job(job_id: str, uid: str = Depends(verify_firebase_token)):
         raise HTTPException(404, "User not found")
     worker_uuid = user_result.data["id"]
 
-    result = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    result = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not result or not result.data:
         raise HTTPException(404, "Job not found")
 
@@ -547,7 +564,7 @@ def ack_job(job_id: str, uid: str = Depends(verify_firebase_token)):
 # 8. Complete Job
 @router.post("/{job_id}/complete")
 def complete_job(job_id: str, body: CompleteJobRequest, uid: str = Depends(verify_firebase_token)):
-    result = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    result = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not result or not result.data:
         raise HTTPException(404, "Job not found")
 
@@ -601,7 +618,7 @@ def get_stacked_job_candidates(job_id: str, radius_km: float = 3.0, uid: str = D
     Allows partners nearing completion of an active gig to queue up the next
     job within a 3.0 km radius of their current destination, eliminating dead travel kilometers.
     """
-    job_res = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    job_res = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not job_res or not job_res.data:
         raise HTTPException(status_code=404, detail="Job not found")
     
@@ -646,7 +663,7 @@ def start_job_with_pin(job_id: str, body: PinVerifyRequest, uid: str = Depends(v
         raise HTTPException(404, "User not found")
     worker_uuid = user_result.data["id"]
 
-    result = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    result = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not result or not result.data:
         raise HTTPException(404, "Job not found")
 
@@ -776,7 +793,7 @@ def save_job_arrival_selfie(
 # 8c. Complete Job With Customer Inspection PIN
 @router.post("/{job_id}/complete-with-pin")
 def complete_job_with_pin(job_id: str, body: PinVerifyRequest, uid: str = Depends(verify_firebase_token)):
-    result = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    result = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not result or not result.data:
         raise HTTPException(404, "Job not found")
 
@@ -856,7 +873,7 @@ class JobReviewRequest(BaseModel):
 
 @router.post("/{job_id}/review")
 def review_job(job_id: str, body: JobReviewRequest, uid: str = Depends(verify_firebase_token)):
-    result = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    result = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not result or not result.data:
         raise HTTPException(404, "Job not found")
 
@@ -917,7 +934,7 @@ def get_worker_job_history(uid: str = Depends(verify_firebase_token)):
     worker_uuid = user_result.data["id"]
 
     res = (supabase.table("jobs")
-        .select("*")
+        .select(JOB_SAFE_FIELDS)
         .eq("worker_id", worker_uuid)
         .order("created_at", desc=True)
         .limit(50)
@@ -979,7 +996,7 @@ def get_worker_job_history(uid: str = Depends(verify_firebase_token)):
 # 10. Create Payment Order (Razorpay)
 @router.post("/{job_id}/create-order")
 def create_order(job_id: str, uid: str = Depends(verify_firebase_token)):
-    result = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    result = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not result or not result.data:
         raise HTTPException(404, "Job not found")
 
@@ -1091,7 +1108,7 @@ def pre_arrival_check(request: Request, body: PreArrivalCheckPayload):
     worker_id = body.worker_id
     
     # 1. Fetch current job status
-    job_res = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    job_res = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not job_res or not job_res.data:
         logger.info(f"Pre-arrival-check: Job {job_id} not found. Skipping.")
         return {"status": "skipped", "reason": "job_not_found"}
@@ -1166,7 +1183,7 @@ def confirm_on_the_way(job_id: str, uid: str = Depends(verify_firebase_token)):
     worker_uuid = user_res.data["id"]
     
     # 2. Verify job ownership
-    job_res = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    job_res = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not job_res or not job_res.data:
         raise HTTPException(404, "Job not found")
         
@@ -1221,7 +1238,7 @@ def reassignment_check(request: Request, body: ReassignmentCheckPayload, backgro
         internal_worker_uuid = user_res.data["id"]
 
         # 2. Fetch current job status
-        job_res = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+        job_res = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
         if not job_res or not job_res.data:
             logger.info(f"Reassignment check: Job {job_id} not found. Skipping.")
             return {"status": "skipped", "reason": "job_not_found"}
@@ -1355,7 +1372,7 @@ def request_price_change(job_id: str, body: PriceChangeRequestInput, uid: str = 
     worker_uuid = user_res.data["id"]
 
     # 2. Verify job ownership and status
-    job_res = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    job_res = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not job_res or not job_res.data:
         raise HTTPException(404, "Job not found")
     job = job_res.data
@@ -1419,7 +1436,7 @@ def respond_price_change(job_id: str, body: PriceChangeResponseInput, uid: str =
     customer_uuid = user_res.data["id"]
 
     # 2. Verify job ownership
-    job_res = supabase.table("jobs").select("*").eq("id", job_id).maybe_single().execute()
+    job_res = supabase.table("jobs").select(JOB_SAFE_FIELDS).eq("id", job_id).maybe_single().execute()
     if not job_res or not job_res.data:
         raise HTTPException(404, "Job not found")
     job = job_res.data
@@ -1428,7 +1445,7 @@ def respond_price_change(job_id: str, body: PriceChangeResponseInput, uid: str =
         raise HTTPException(403, "Not authorized: you are not the owner of this job")
 
     # 3. Find pending request
-    req_res = supabase.table("price_change_requests").select("*").eq("job_id", job_id).eq("status", "pending").maybe_single().execute()
+    req_res = supabase.table("price_change_requests").select(PRICE_CHANGE_SAFE_FIELDS).eq("job_id", job_id).eq("status", "pending").maybe_single().execute()
     if not req_res or not req_res.data:
         raise HTTPException(404, "No pending price change request found for this job")
     req = req_res.data
@@ -1492,7 +1509,7 @@ async def notify_next_worker(job_request_id: str):
     Idempotent guard: aborts if job status is no longer pending/notifying.
     """
     # 1. Fetch job_request
-    res = supabase.table("job_requests").select("*").eq("id", job_request_id).maybe_single().execute()
+    res = supabase.table("job_requests").select(JOB_REQUEST_SAFE_FIELDS).eq("id", job_request_id).maybe_single().execute()
     if not res or not res.data:
         logger.warning(f"notify_next_worker: job_request {job_request_id} not found")
         return
@@ -1768,7 +1785,7 @@ async def respond_to_job_request(job_request_id: str, body: JobRespondRequest):
         logger.debug(f"RPC respond_to_job_request_tx not available ({rpc_err}), falling back to guarded queries.")
 
     # 1. Fetch job_request
-    res = supabase.table("job_requests").select("*").eq("id", job_request_id).maybe_single().execute()
+    res = supabase.table("job_requests").select(JOB_REQUEST_SAFE_FIELDS).eq("id", job_request_id).maybe_single().execute()
     if not res or not res.data:
         raise HTTPException(status_code=404, detail="Job request not found.")
 
@@ -1784,7 +1801,7 @@ async def respond_to_job_request(job_request_id: str, body: JobRespondRequest):
 
     if body.action == "accept":
         # Defensive check: re-verify worker availability
-        w_res = supabase.table("workers").select("*").eq("id", body.worker_id).maybe_single().execute()
+        w_res = supabase.table("workers").select(WORKER_DISPATCH_FIELDS).eq("id", body.worker_id).maybe_single().execute()
         if not w_res or not w_res.data:
             raise HTTPException(status_code=404, detail="Worker not found.")
         worker = w_res.data
@@ -1878,7 +1895,7 @@ async def timeout_check_job_request(request: Request, job_request_id: str, worke
     except Exception as rpc_err:
         logger.debug(f"RPC timeout_check_job_request_tx not available ({rpc_err}), falling back to guarded queries.")
 
-    res = supabase.table("job_requests").select("*").eq("id", job_request_id).maybe_single().execute()
+    res = supabase.table("job_requests").select(JOB_REQUEST_SAFE_FIELDS).eq("id", job_request_id).maybe_single().execute()
     if not res or not res.data:
         return {"status": "ignored", "reason": "Job request not found"}
 
@@ -1916,7 +1933,7 @@ async def cancel_job_request(job_request_id: str, body: JobCancelRequest):
     """
     now_str = datetime.now(timezone.utc).isoformat()
 
-    res = supabase.table("job_requests").select("*").eq("id", job_request_id).maybe_single().execute()
+    res = supabase.table("job_requests").select(JOB_REQUEST_SAFE_FIELDS).eq("id", job_request_id).maybe_single().execute()
     if not res or not res.data:
         raise HTTPException(status_code=404, detail="Job request not found.")
 
@@ -1950,7 +1967,7 @@ async def get_job_request_status(job_request_id: str):
     5.2 User polling endpoint for live status safety net.
     Worker phone is ONLY returned if status == 'accepted'.
     """
-    res = supabase.table("job_requests").select("*").eq("id", job_request_id).maybe_single().execute()
+    res = supabase.table("job_requests").select(JOB_REQUEST_SAFE_FIELDS).eq("id", job_request_id).maybe_single().execute()
     if not res or not res.data:
         raise HTTPException(status_code=404, detail="Job request not found.")
 
