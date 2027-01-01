@@ -20,9 +20,11 @@ class UpdateUserProfileRequest(BaseModel):
 class FCMTokenPayload(BaseModel):
     token: str
 
+USER_PROFILE_FIELDS = "id, firebase_uid, name, email, phone, avatar_url, address, role, created_at, updated_at"
+
 @router.get("/me")
 def get_profile(uid: str = Depends(verify_firebase_token)):
-    result = supabase.table("users").select("*").eq("firebase_uid", uid).single().execute()
+    result = supabase.table("users").select(USER_PROFILE_FIELDS).eq("firebase_uid", uid).single().execute()
     if not result.data:
         raise HTTPException(status_code=444, detail="User not found")
     return result.data

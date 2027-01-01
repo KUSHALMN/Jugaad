@@ -31,12 +31,14 @@ def _verify_admin(uid: str = Depends(verify_firebase_token)) -> str:
     return res.data["id"]
 
 
+DISPUTE_FIELDS = "id, job_id, worker_id, customer_id, reason, status, resolution, notes, amount, created_at, updated_at"
+
 @router.get("/disputes")
 def list_dispute_incidents(status: str = Query("open")):
     """List pending dispute incidents flagged by offline sync collisions or PIN bypasses."""
     try:
         res = (supabase.table("dispute_incidents")
-            .select("*")
+            .select(DISPUTE_FIELDS)
             .order("created_at", desc=True)
             .limit(50)
             .execute())
