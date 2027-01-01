@@ -17,6 +17,23 @@ from services.recommendation_engine import recommend_workers
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+WORKER_PUBLIC_PROFILE_FIELDS = (
+    "id, name, phone, skills, specialities, area, hourly_rate, rate_per_hour, rating, "
+    "total_completed_jobs, total_jobs, totalJobsCompleted, is_verified, isVerified, "
+    "id_verified, face_verified, is_available, created_at, profile_photo, face_photo_url, "
+    "documents, experience, bio, status, approval_status"
+)
+WORKER_SELF_FIELDS = (
+    "id, name, phone, work_category, category, skills, specialities, area, city, division, "
+    "hourly_rate, rate_per_hour, experience, bio, profile_photo, face_photo_url, "
+    "face_verified, face_captured_at, id_verified, is_verified, is_online, is_available, "
+    "status, approval_status, rating, total_jobs, total_completed_jobs, strikes, suspended, "
+    "created_at, updated_at"
+)
+FACE_VERIFICATION_LOG_FIELDS = (
+    "id, worker_id, job_id, verification_type, face_photo_url, face_hash, live_verified, captured_at"
+)
+
 def verify_admin_user(uid: str = Depends(verify_firebase_token)) -> str:
     res = supabase.table("users").select("id, role").eq("firebase_uid", uid).maybe_single().execute()
     if not res or not res.data:
@@ -515,7 +532,7 @@ def get_worker_public_profile(worker_id: str, response: Response):
         response.headers["X-Profile-Cache"] = "HIT"
         return cached[1]
 
-    res = supabase.table("workers").select("*").eq("id", worker_id).maybe_single().execute()
+    res = supabase.table("workers").select(WORKER_PUBLIC_PROFILE_FIELDS).eq("id", worker_id).maybe_single().execute()
     if not res or not res.data:
         raise HTTPException(status_code=404, detail="Worker not found")
     
@@ -605,7 +622,7 @@ def get_worker_profile(uid: str = Depends(verify_firebase_token)):
         raise HTTPException(status_code=404, detail="Worker not found")
 
     worker_id = user_result.data["id"]
-    result = supabase.table("workers").select("*").eq("id", worker_id).single().execute()
+    result = supabase.table("workers").select(WORKER_SELF_FIELDS).eq("id", worker_id).single().execute()
     if not result.data:
         raise HTTPException(status_code=404, detail="Worker not found")
     return result.data
@@ -734,7 +751,7 @@ def get_worker_face_verifications(
     try:
         res = (
             supabase.table("worker_face_verifications")
-            .select("*")
+            .select(FACE_VERIFICATION_LOG_FIELDS)
             .eq("worker_id", worker_id)
             .order("captured_at", desc=True)
             .limit(safe_limit)
