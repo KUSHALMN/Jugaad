@@ -1641,7 +1641,7 @@ class _WorkerListScreenState extends State<WorkerListScreen> {
 
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
-      print('[WorkerListScreen] _fetchWorkerReviews error: $e');
+      debugPrint('[WorkerListScreen] _fetchWorkerReviews error: $e');
       return [];
     }
   }

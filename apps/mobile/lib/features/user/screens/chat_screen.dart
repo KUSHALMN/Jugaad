@@ -214,7 +214,7 @@ class _ChatScreenState extends State<ChatScreen> {
               _userCache[u['id']] = u;
             }
           } catch (e) {
-            print('[ChatScreen] Error caching users: $e');
+            debugPrint('[ChatScreen] Error caching users: $e');
           }
         }
       }
@@ -254,7 +254,7 @@ class _ChatScreenState extends State<ChatScreen> {
               );
             }).toList();
           } catch (e) {
-            print('[ChatScreen] Error loading messages for job $jobId: $e');
+            debugPrint('[ChatScreen] Error loading messages for job $jobId: $e');
           }
         }
 
@@ -295,7 +295,7 @@ class _ChatScreenState extends State<ChatScreen> {
         _loadCurrentSession();
       }
     }, onError: (err) {
-      print('[ChatScreen] Jobs stream error: $err');
+      debugPrint('[ChatScreen] Jobs stream error: $err');
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -432,7 +432,7 @@ class _ChatScreenState extends State<ChatScreen> {
         return;
       }
     } catch (e) {
-      print('[ChatScreen] Error fetching single session: $e');
+      debugPrint('[ChatScreen] Error fetching single session: $e');
     }
     _openFallbackSession(jobId);
   }
@@ -476,7 +476,7 @@ class _ChatScreenState extends State<ChatScreen> {
           .neq('sender_id', _currentUid!)
           .isFilter('read_at', null);
     } catch (e) {
-      print('[ChatScreen] Error marking messages as read: $e');
+      debugPrint('[ChatScreen] Error marking messages as read: $e');
     }
   }
 
@@ -509,7 +509,7 @@ class _ChatScreenState extends State<ChatScreen> {
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       });
     } catch (e) {
-      print('[ChatScreen] Error updating typing status: $e');
+      debugPrint('[ChatScreen] Error updating typing status: $e');
     }
   }
 
@@ -684,7 +684,7 @@ class _ChatScreenState extends State<ChatScreen> {
       );
       _scrollToBottom(delayed: true);
     } catch (e) {
-      print('[ChatScreen] Error sending message: $e');
+      debugPrint('[ChatScreen] Error sending message: $e');
       if (mounted && context.mounted) {
         try {
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -768,7 +768,7 @@ class _ChatScreenState extends State<ChatScreen> {
       );
       _scrollToBottom(delayed: true);
     } catch (e) {
-      print('[ChatScreen] Error sending voice note: $e');
+      debugPrint('[ChatScreen] Error sending voice note: $e');
       if (mounted && context.mounted) {
         try {
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(

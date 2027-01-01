@@ -142,7 +142,7 @@ class AppRouter {
         // 0. Force /splash animation on app launch before going anywhere else
         if (!hasSeenSplash) {
           if (location == '/splash') return null; // Already on splash — let animation play uninterrupted
-          print('[ROUTER] Fresh launch detected -> directing to /splash animation first');
+          debugPrint('[ROUTER] Fresh launch detected -> directing to /splash animation first');
           return '/splash';
         }
 
@@ -158,7 +158,7 @@ class AppRouter {
               location.startsWith('/auth') ||
               location == '/onboarding';
           if (!isAuthOrSplashRoute) {
-            print('[ROUTER] Unauthenticated access blocked for $location -> redirecting to /splash');
+            debugPrint('[ROUTER] Unauthenticated access blocked for $location -> redirecting to /splash');
             return '/splash';
           }
           return null;
@@ -191,10 +191,10 @@ class AppRouter {
           if (isWorkerMode) {
             final isExistingWorker = userSession.role == 'worker';
             if (isExistingWorker) {
-              print('[ROUTER] Registered worker logged in -> navigating to /worker/home');
+              debugPrint('[ROUTER] Registered worker logged in -> navigating to /worker/home');
               return '/worker/home';
             }
-            print('[ROUTER] New worker logged in -> navigating to /worker/register/step1');
+            debugPrint('[ROUTER] New worker logged in -> navigating to /worker/register/step1');
             return '/worker/register/step1';
           }
           return '/user/home';
@@ -203,7 +203,7 @@ class AppRouter {
         // 4. Portal-mode route guards for logged-in users:
         final currentMode = modeProvider.mode;
         if (currentMode == PortalMode.worker && location.startsWith('/user')) {
-          print('[ROUTER] Worker mode on user route -> redirecting to /worker/home');
+          debugPrint('[ROUTER] Worker mode on user route -> redirecting to /worker/home');
           return '/worker/home';
         }
         if (currentMode == PortalMode.user && location.startsWith('/worker')) {
@@ -211,7 +211,7 @@ class AppRouter {
           if (location.startsWith('/worker/register')) {
             return null;
           }
-          print('[ROUTER] User mode on worker route -> redirecting to /user/home');
+          debugPrint('[ROUTER] User mode on worker route -> redirecting to /user/home');
           return '/user/home';
         }
 

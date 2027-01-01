@@ -83,7 +83,7 @@ class PortalModeProvider extends ChangeNotifier {
   Future<void> _loadMode() async {
     final prefs = await SharedPreferences.getInstance();
     if (_isInitialized) {
-      print('[THEME] _loadMode aborted because portal mode was already explicitly set.');
+      debugPrint('[THEME] _loadMode aborted because portal mode was already explicitly set.');
       return;
     }
     final String? modeString = prefs.getString(_scopedPrefKey);
@@ -100,7 +100,7 @@ class PortalModeProvider extends ChangeNotifier {
   Future<void> setMode(PortalMode newMode) async {
     _mode = newMode;
     _isInitialized = true;
-    print('[THEME] Portal mode set to: ${_mode.name}');
+    debugPrint('[THEME] Portal mode set to: ${_mode.name}');
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_scopedPrefKey, newMode.name);

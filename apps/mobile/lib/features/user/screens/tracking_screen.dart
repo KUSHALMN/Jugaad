@@ -98,7 +98,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
           ),
           callback: (payload) {
             if (!mounted) return;
-            print('[TRACKING] Price change request realtime event: ${payload.eventType}');
+            debugPrint('[TRACKING] Price change request realtime event: ${payload.eventType}');
             final data = payload.newRecord;
             if (data.isEmpty) {
               setState(() => _pendingPriceRequest = null);
@@ -131,7 +131,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
           ),
           callback: (payload) {
             if (!mounted) return;
-            print('[TRACKING] Spare part realtime update: ${payload.eventType}');
+            debugPrint('[TRACKING] Spare part realtime update: ${payload.eventType}');
             _fetchSpareParts();
           },
         )
@@ -192,7 +192,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
         });
       }
     } catch (e) {
-      print('[TRACKING] Error fetching spare parts: $e');
+      debugPrint('[TRACKING] Error fetching spare parts: $e');
       if (mounted && _spareParts.isEmpty) {
         setState(() {
           _spareParts = List<Map<String, dynamic>>.from(_sampleSpareParts);
@@ -248,7 +248,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
         _fetchInitialJobState();
       }
     } catch (e) {
-      print('[TRACKING] Error approving spare part: $e');
+      debugPrint('[TRACKING] Error approving spare part: $e');
       try {
         final partData = await SupabaseConfig.client.from('spare_parts').select('job_id, amount').eq('id', partId).maybeSingle();
         await SupabaseConfig.client.from('spare_parts').update({
@@ -276,7 +276,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
           );
         }
       } catch (err) {
-        print('[TRACKING] Fallback approval error: $err');
+        debugPrint('[TRACKING] Fallback approval error: $err');
       }
     } finally {
       if (mounted) setState(() => _isActioningSparePart = false);
@@ -324,7 +324,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
         _fetchSpareParts();
       }
     } catch (e) {
-      print('[TRACKING] Error rejecting spare part: $e');
+      debugPrint('[TRACKING] Error rejecting spare part: $e');
     } finally {
       if (mounted) setState(() => _isActioningSparePart = false);
     }
@@ -349,7 +349,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
           ),
           callback: (payload) {
             if (!mounted) return;
-            print('[TRACKING] Supabase realtime event: ${payload.eventType}');
+            debugPrint('[TRACKING] Supabase realtime event: ${payload.eventType}');
             final data = payload.newRecord;
             if (data.isEmpty) return;
             
@@ -379,7 +379,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
         }
       }
     } catch (e) {
-      print('[TRACKING] Error fetching pending price request: $e');
+      debugPrint('[TRACKING] Error fetching pending price request: $e');
     }
   }
 
@@ -402,7 +402,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
             ...apiJob,
           };
         } catch (apiErr) {
-          print('[TRACKING] Backend getJob fallback failed: $apiErr');
+          debugPrint('[TRACKING] Backend getJob fallback failed: $apiErr');
         }
       }
 
@@ -411,7 +411,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
         _fetchPendingPriceRequest();
       }
     } catch (e) {
-      print('[TRACKING] Error fetching initial job state: $e');
+      debugPrint('[TRACKING] Error fetching initial job state: $e');
     }
   }
 
@@ -550,7 +550,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
         );
       }
     } catch (e) {
-      print('[TRACKING] Error responding to price change: $e');
+      debugPrint('[TRACKING] Error responding to price change: $e');
       // Direct Supabase fallback in case API endpoint is unavailable
       try {
         await SupabaseConfig.client.from('price_change_requests').update({
@@ -1975,7 +1975,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
     } else if (state == AppLifecycleState.resumed) {
       if (_lastBackgroundTime != null) {
         if (DateTime.now().difference(_lastBackgroundTime!).inMinutes >= 10) {
-          print('[TRACKING] App resumed after > 10 min. Force refreshing Supabase listener.');
+          debugPrint('[TRACKING] App resumed after > 10 min. Force refreshing Supabase listener.');
           if (_realtimeChannel != null) {
             SupabaseConfig.client.removeChannel(_realtimeChannel!);
           }
@@ -2503,7 +2503,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> with WidgetsBin
                                                     style: UserAppTheme.body(color: UserAppTheme.urgentRed, weight: FontWeight.bold),
                                                   ),
                                                   onTap: () {
-                                                    print('[ERROR] Worker no show. Flagging admin and finding replacement.');
+                                                    debugPrint('[ERROR] Worker no show. Flagging admin and finding replacement.');
                                                     Navigator.pop(context);
                                                     context.go('/user/home');
                                                   },

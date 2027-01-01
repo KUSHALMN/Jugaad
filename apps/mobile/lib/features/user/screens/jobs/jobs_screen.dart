@@ -69,7 +69,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen>
     _timeoutTimer?.cancel();
     _timeoutTimer = Timer(const Duration(seconds: 8), () {
       if (_isLoadingActiveJobs && mounted) {
-        print('[JobsScreen] Active jobs stream timed out after 8s. Falling back to one-time select query.');
+        debugPrint('[JobsScreen] Active jobs stream timed out after 8s. Falling back to one-time select query.');
         _fallbackToSelectQuery(uid);
       }
     });
@@ -94,14 +94,14 @@ class _JobsScreenState extends ConsumerState<JobsScreen>
               }
             },
             onError: (err) {
-              print('[JobsScreen] Realtime stream error: $err. Falling back to one-time select query.');
+              debugPrint('[JobsScreen] Realtime stream error: $err. Falling back to one-time select query.');
               _timeoutTimer?.cancel();
               _fallbackToSelectQuery(uid);
             },
             cancelOnError: true,
           );
     } catch (e) {
-      print('[JobsScreen] Exception subscribing to stream: $e. Falling back to one-time select query.');
+      debugPrint('[JobsScreen] Exception subscribing to stream: $e. Falling back to one-time select query.');
       _timeoutTimer?.cancel();
       _fallbackToSelectQuery(uid);
     }
@@ -125,7 +125,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen>
         });
       }
     } catch (e) {
-      print('[JobsScreen] Fallback select query failed: $e');
+      debugPrint('[JobsScreen] Fallback select query failed: $e');
       if (mounted) {
         setState(() {
           _isLoadingActiveJobs = false;

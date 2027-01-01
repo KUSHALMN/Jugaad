@@ -23,7 +23,7 @@ void callbackDispatcher() {
 
         final workerId = inputData?['worker_id'] as String?;
         if (workerId == null || workerId.isEmpty) {
-          print('[HEARTBEAT] Missing worker_id. Skipping heartbeat.');
+          debugPrint('[HEARTBEAT] Missing worker_id. Skipping heartbeat.');
           return Future.value(false);
         }
 
@@ -63,25 +63,25 @@ void callbackDispatcher() {
             }
           }
         } catch (e) {
-          print('[HEARTBEAT] Error fetching GPS position: $e');
+          debugPrint('[HEARTBEAT] Error fetching GPS position: $e');
         }
 
         if (isMocked) {
-          print('[HEARTBEAT] SECURITY WARNING: Fake/Mock GPS detected for worker: $workerId. Telemetry suppressed.');
+          debugPrint('[HEARTBEAT] SECURITY WARNING: Fake/Mock GPS detected for worker: $workerId. Telemetry suppressed.');
           return Future.value(false);
         }
 
         if (lat == null || lng == null) {
-          print('[HEARTBEAT] No valid GPS fix available. Skipping heartbeat to avoid false location.');
+          debugPrint('[HEARTBEAT] No valid GPS fix available. Skipping heartbeat to avoid false location.');
           return Future.value(true);
         }
         final token = await FirebaseAuth.instance.currentUser?.getIdToken();
         if (token == null) {
-          print('[HEARTBEAT] No Firebase token available. Skipping heartbeat.');
+          debugPrint('[HEARTBEAT] No Firebase token available. Skipping heartbeat.');
           return Future.value(false);
         }
         
-        print('[HEARTBEAT] Sending heartbeat: lat=$lat, lng=$lng for worker: $workerId');
+        debugPrint('[HEARTBEAT] Sending heartbeat: lat=$lat, lng=$lng for worker: $workerId');
         
         final response = await http.post(
           Uri.parse('${ApiService.baseUrl}/v1/workers/$workerId/heartbeat'),
@@ -97,11 +97,11 @@ void callbackDispatcher() {
         ).timeout(const Duration(seconds: 15));
         final statusCode = response.statusCode;
         
-        print('[HEARTBEAT] Heartbeat sent. Response: $statusCode');
+        debugPrint('[HEARTBEAT] Heartbeat sent. Response: $statusCode');
         
         return Future.value(statusCode >= 200 && statusCode < 300);
       } catch (e) {
-        print('[HEARTBEAT] Error sending heartbeat: $e');
+        debugPrint('[HEARTBEAT] Error sending heartbeat: $e');
         return Future.value(false);
       }
     }
@@ -127,7 +127,7 @@ class HeartbeatService {
 
   void startHeartbeat(String workerId) {
     if (kIsWeb) return;
-    print('[HEARTBEAT] Registering periodic heartbeat task for worker: $workerId');
+    debugPrint('[HEARTBEAT] Registering periodic heartbeat task for worker: $workerId');
     Workmanager().registerPeriodicTask(
       "worker_heartbeat_task_id",
       workerHeartbeatTask,
@@ -139,7 +139,7 @@ class HeartbeatService {
 
   void stopHeartbeat() {
     if (kIsWeb) return;
-    print('[HEARTBEAT] Cancelling heartbeat task');
+    debugPrint('[HEARTBEAT] Cancelling heartbeat task');
     Workmanager().cancelByUniqueName("worker_heartbeat_task_id");
   }
 }

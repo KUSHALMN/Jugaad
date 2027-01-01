@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 /// Production-safe debug logger that suppresses output in release builds.
-/// Use instead of raw `print()` so internal state is never leaked in production.
+/// Use instead of raw `debugPrint()` so internal state is never leaked in production.
 class AppLogger {
   AppLogger._();
 

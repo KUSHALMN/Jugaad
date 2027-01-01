@@ -190,7 +190,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
           ),
           callback: (payload) {
             if (!mounted) return;
-            print('[MATCHING] Supabase realtime event: ${payload.eventType}');
+            debugPrint('[MATCHING] Supabase realtime event: ${payload.eventType}');
             final data = payload.newRecord;
             if (data.isEmpty) return;
             
@@ -225,7 +225,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         _updateState(status, fallback, doc);
       }
     } catch (e) {
-      print('[MATCHING] Error fetching initial job state: $e');
+      debugPrint('[MATCHING] Error fetching initial job state: $e');
     }
   }
 
@@ -275,7 +275,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
     }
 
     if (newState != _matchingState) {
-      print('[MATCHING] Transitioning to state: $newState');
+      debugPrint('[MATCHING] Transitioning to state: $newState');
       setState(() {
         _matchingState = newState;
         _isActioning = false;
@@ -335,7 +335,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         });
       }
     } catch (e) {
-      print('[MATCHING] Error fetching top rated fallback workers: $e');
+      debugPrint('[MATCHING] Error fetching top rated fallback workers: $e');
       if (mounted) {
         setState(() {
           _topRatedWorkers = SupabaseService.getFallbackWorkersByCity(
@@ -412,7 +412,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         _acceptCountdown.forward();
       }
     } catch (e) {
-      print('[MATCHING] Error directly assigning worker: $e');
+      debugPrint('[MATCHING] Error directly assigning worker: $e');
       if (mounted) {
         setState(() => _isActioning = false);
         if (context.mounted) {
@@ -449,7 +449,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         });
       }
     } catch (e) {
-      print('[MATCHING] Error fetching worker $workerId: $e');
+      debugPrint('[MATCHING] Error fetching worker $workerId: $e');
     }
   }
 
@@ -509,14 +509,14 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
   }
 
   Future<void> _cancelJob() async {
-    print('[MATCHING] Cancelling job: ${widget.jobId}');
+    debugPrint('[MATCHING] Cancelling job: ${widget.jobId}');
     _fallbackTimer?.cancel();
     _fallbackCountTimer?.cancel();
     _pollFallbackTimer?.cancel();
     try {
       await ApiService().deleteJob(widget.jobId);
     } catch (e) {
-      print('[MATCHING] Error cancelling job: $e');
+      debugPrint('[MATCHING] Error cancelling job: $e');
     }
     ref.invalidate(recentJobsProvider);
     ref.invalidate(nearbyWorkersProvider);
@@ -526,7 +526,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
   Future<void> _acceptWorker() async {
     HapticFeedback.heavyImpact();
     setState(() => _isActioning = true);
-    print('[MATCHING] Customer accepted worker for job: ${widget.jobId}');
+    debugPrint('[MATCHING] Customer accepted worker for job: ${widget.jobId}');
     
     try {
       // 1. Launch dialer if worker phone number is available
@@ -559,7 +559,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         context.go('/user/tracking?job_id=${widget.jobId}');
       }
     } catch (e) {
-      print('[MATCHING] Error accepting worker: $e');
+      debugPrint('[MATCHING] Error accepting worker: $e');
       if (mounted) {
         setState(() => _isActioning = false);
       }
@@ -587,7 +587,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
         } catch (_) {}
       }
     } catch (e) {
-      print('[MATCHING] Error declining job: $e');
+      debugPrint('[MATCHING] Error declining job: $e');
     }
     if (mounted) {
       setState(() {
@@ -683,7 +683,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
     if (time == null || !mounted) return;
 
     final scheduledAt = DateTime(date.year, date.month, date.day, time.hour, time.minute);
-    print('[MATCHING] Job converted to scheduled at: $scheduledAt');
+    debugPrint('[MATCHING] Job converted to scheduled at: $scheduledAt');
 
     if (mounted) {
       if (context.mounted) {
@@ -738,7 +738,7 @@ class _MatchingScreenState extends ConsumerState<MatchingScreen> with TickerProv
     } else if (state == AppLifecycleState.resumed) {
       if (_lastBackgroundTime != null) {
         if (DateTime.now().difference(_lastBackgroundTime!).inMinutes >= 10) {
-          print('[MATCHING] App resumed after > 10 min. Force refreshing Supabase listener.');
+          debugPrint('[MATCHING] App resumed after > 10 min. Force refreshing Supabase listener.');
           if (_realtimeChannel != null) {
             SupabaseConfig.client.removeChannel(_realtimeChannel!);
           }

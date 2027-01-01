@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/services_list.dart';
 import '../services/api_service.dart';
@@ -21,7 +22,7 @@ final servicesProvider = FutureProvider<List<ServiceDef>>((ref) async {
         .toList();
     return list.isNotEmpty ? list : kAllServices;
   } catch (e) {
-    print('Failed to fetch services from API: $e. Falling back to static catalog.');
+    debugPrint('Failed to fetch services from API: $e. Falling back to static catalog.');
     return kAllServices;
   }
 });

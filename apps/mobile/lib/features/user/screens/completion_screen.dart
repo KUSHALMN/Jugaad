@@ -117,7 +117,7 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
       _isSubmitting = true;
     });
     
-    print('[COMPLETION] Review submitted: rating=$_rating');
+    debugPrint('[COMPLETION] Review submitted: rating=$_rating');
     
     try {
       final jobDoc = await SupabaseConfig.client
@@ -143,7 +143,7 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
             'p_comment': _reviewController.text.trim(),
           });
         } catch (revErr) {
-          print('[COMPLETION] submit_review_atomic error (non-fatal): $revErr');
+          debugPrint('[COMPLETION] submit_review_atomic error (non-fatal): $revErr');
         }
 
         if (_selectedTip > 0) {
@@ -153,9 +153,9 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
               'p_tip_amount': _selectedTip.toDouble(),
               'p_tip_category': _tipCategory,
             });
-            print('[COMPLETION] Tip ₹$_selectedTip submitted successfully');
+            debugPrint('[COMPLETION] Tip ₹$_selectedTip submitted successfully');
           } catch (tipErr) {
-            print('[COMPLETION] Tip submission error, fallback direct update: $tipErr');
+            debugPrint('[COMPLETION] Tip submission error, fallback direct update: $tipErr');
             await SupabaseConfig.client.from('jobs').update({
               'tip_amount': _selectedTip,
               'tip_category': _tipCategory,
@@ -165,7 +165,7 @@ class _CompletionScreenState extends State<CompletionScreen> with TickerProvider
         }
       }
     } catch (e) {
-      print('[COMPLETION] Supabase error in submit_review: $e');
+      debugPrint('[COMPLETION] Supabase error in submit_review: $e');
     }
     
     // Spinning loader phase

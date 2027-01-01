@@ -87,7 +87,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
     // Failsafe: if still loading after 10s, force empty state
     _loadingTimeout = Timer(const Duration(seconds: 10), () {
       if (mounted && _jobData == null) {
-        print('[ACTIVE_JOB] Loading timeout reached — forcing empty state');
+        debugPrint('[ACTIVE_JOB] Loading timeout reached — forcing empty state');
         setState(() {
           _jobData = {};
         });
@@ -110,7 +110,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
           ),
           callback: (payload) {
             if (!mounted) return;
-            print('[ACTIVE_JOB] Supabase realtime event: ${payload.eventType}');
+            debugPrint('[ACTIVE_JOB] Supabase realtime event: ${payload.eventType}');
             final data = payload.newRecord;
             if (data.isEmpty) return;
             
@@ -135,7 +135,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
           ),
           callback: (payload) {
             if (!mounted) return;
-            print('[ACTIVE_JOB] Price change request realtime event: ${payload.eventType}');
+            debugPrint('[ACTIVE_JOB] Price change request realtime event: ${payload.eventType}');
             final data = payload.newRecord;
             if (data.isEmpty) {
               setState(() => _pendingPriceRequest = null);
@@ -177,7 +177,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
           ),
           callback: (payload) {
             if (!mounted) return;
-            print('[ACTIVE_JOB] Spare part realtime event: ${payload.eventType}');
+            debugPrint('[ACTIVE_JOB] Spare part realtime event: ${payload.eventType}');
             _fetchSpareParts(jobId);
           },
         )
@@ -235,7 +235,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         });
       }
     } catch (e) {
-      print('[ACTIVE_JOB] Error fetching spare parts: $e');
+      debugPrint('[ACTIVE_JOB] Error fetching spare parts: $e');
       if (mounted && _spareParts.isEmpty) {
         setState(() {
           _spareParts = List<Map<String, dynamic>>.from(_sampleSpareParts);
@@ -259,7 +259,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         });
       }
     } catch (e) {
-      print('[ACTIVE_JOB] Error fetching pending price request: $e');
+      debugPrint('[ACTIVE_JOB] Error fetching pending price request: $e');
     }
   }
 
@@ -311,7 +311,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         }
       }
     } catch (e) {
-      print('[ACTIVE_JOB] Error fetching initial job state: $e');
+      debugPrint('[ACTIVE_JOB] Error fetching initial job state: $e');
       if (mounted) {
         setState(() {
           _jobData = {};
@@ -434,7 +434,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         await launchUrl(url, mode: LaunchMode.externalApplication);
       }
     } catch (e) {
-      print('[MAPS] Error opening map: $e');
+      debugPrint('[MAPS] Error opening map: $e');
     }
   }
 
@@ -617,7 +617,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
       await ApiService().confirmOnTheWay(widget.jobId);
       JugaadHaptics.success();
     } catch (e) {
-      print('[ACTIVE_JOB] Confirm on the way failed, enqueueing offline: $e');
+      debugPrint('[ACTIVE_JOB] Confirm on the way failed, enqueueing offline: $e');
       await OfflineQueueService().enqueue(
         jobId: widget.jobId,
         actionType: 'confirm_on_the_way',
@@ -1198,7 +1198,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         onError(serverErr);
         JugaadHaptics.error();
       } else {
-        print('[ACTIVE_JOB] Start with PIN failed over network, enqueueing offline: $e');
+        debugPrint('[ACTIVE_JOB] Start with PIN failed over network, enqueueing offline: $e');
         await OfflineQueueService().enqueue(
           jobId: widget.jobId,
           actionType: 'start_with_pin',
@@ -1729,7 +1729,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         onError(serverErr);
         JugaadHaptics.error();
       } else {
-        print('[ACTIVE_JOB] Complete with PIN failed over network, enqueueing offline: $e');
+        debugPrint('[ACTIVE_JOB] Complete with PIN failed over network, enqueueing offline: $e');
         await OfflineQueueService().enqueue(
           jobId: widget.jobId,
           actionType: 'complete_with_pin',
@@ -1993,7 +1993,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         );
       }
     } catch (e) {
-      print('[ACTIVE_JOB] Propose price failed: $e');
+      debugPrint('[ACTIVE_JOB] Propose price failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to propose price change: $e')),
@@ -2161,7 +2161,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         );
       }
     } catch (e) {
-      print('[ACTIVE_JOB] Error capturing before photo: $e');
+      debugPrint('[ACTIVE_JOB] Error capturing before photo: $e');
       if (mounted) {
         setState(() => _isUploadingPhoto = false);
         const fallbackUrl = 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80';
@@ -2213,7 +2213,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         );
       }
     } catch (e) {
-      print('[ACTIVE_JOB] Error capturing after photo: $e');
+      debugPrint('[ACTIVE_JOB] Error capturing after photo: $e');
       if (mounted) {
         setState(() => _isUploadingPhoto = false);
         const fallbackUrl = 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=800&auto=format&fit=crop&q=80';
@@ -2448,7 +2448,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
         _fetchSpareParts(currentJobId);
       }
     } catch (e) {
-      print('[ACTIVE_JOB] Error submitting spare part: $e');
+      debugPrint('[ACTIVE_JOB] Error submitting spare part: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not submit spare part: $e')),
@@ -2599,7 +2599,7 @@ class _ActiveJobScreenState extends ConsumerState<ActiveJobScreen>
       }
       await _submitPriceChange(newTotal, 'Diagnosed extra scope: $scopeName (+₹${upgradePrice.toInt()})');
     } catch (e) {
-      print('[ACTIVE_JOB] Error applying scope upgrade: $e');
+      debugPrint('[ACTIVE_JOB] Error applying scope upgrade: $e');
     }
   }
 

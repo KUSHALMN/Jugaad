@@ -55,7 +55,7 @@ class _UserNotificationSettingsScreenState extends State<UserNotificationSetting
         }
       }
     } catch (e) {
-      print('[UserNotificationSettingsScreen] Error fetching prefs: $e');
+      debugPrint('[UserNotificationSettingsScreen] Error fetching prefs: $e');
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);

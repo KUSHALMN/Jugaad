@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'speech_recognition_base.dart';
 
@@ -43,7 +44,7 @@ class MobileSpeechRecognitionService implements SpeechRecognitionService {
       );
       return _speechEnabled;
     } catch (e) {
-      print('[MobileSpeech] Initialization exception: $e');
+      debugPrint('[MobileSpeech] Initialization exception: $e');
       return false;
     }
   }
@@ -66,7 +67,7 @@ class MobileSpeechRecognitionService implements SpeechRecognitionService {
         ),
       );
     } catch (e) {
-      print('[MobileSpeech] Listen exception: $e');
+      debugPrint('[MobileSpeech] Listen exception: $e');
     }
   }
 

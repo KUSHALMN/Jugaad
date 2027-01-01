@@ -71,7 +71,7 @@ class _IncomingRequestScreenState extends ConsumerState<IncomingRequestScreen>
   void initState() {
     super.initState();
     _secondsLeft = widget.timeoutSeconds;
-    print('[INCOMING] Job request received: jobId=${widget.jobId}, '
+    debugPrint('[INCOMING] Job request received: jobId=${widget.jobId}, '
         'skill=${widget.skill}, budget=${widget.budget}, '
         'distance=${widget.distanceKm}km, timeout=${widget.timeoutSeconds}s');
 
@@ -139,7 +139,7 @@ class _IncomingRequestScreenState extends ConsumerState<IncomingRequestScreen>
     final eventJobId = data['job_id'];
 
     if (type == 'JOB_TAKEN' && eventJobId == widget.jobId) {
-      print('[INCOMING] Job taken by another worker. Dismissing.');
+      debugPrint('[INCOMING] Job taken by another worker. Dismissing.');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -173,7 +173,7 @@ class _IncomingRequestScreenState extends ConsumerState<IncomingRequestScreen>
   Future<void> _onTimerExpired() async {
     if (_isActioning) return;
     setState(() => _isActioning = true);
-    print('[INCOMING] Timer expired. Auto-dismiss.');
+    debugPrint('[INCOMING] Timer expired. Auto-dismiss.');
     await _passJob();
   }
 
@@ -184,7 +184,7 @@ class _IncomingRequestScreenState extends ConsumerState<IncomingRequestScreen>
       _didAccept = true;
     });
     HapticFeedback.mediumImpact();
-    print('[INCOMING] Worker tapped Accept for job: ${widget.jobId}');
+    debugPrint('[INCOMING] Worker tapped Accept for job: ${widget.jobId}');
 
     try {
       Map<String, dynamic> result;
@@ -196,7 +196,7 @@ class _IncomingRequestScreenState extends ConsumerState<IncomingRequestScreen>
         }
         result = await _dispatchService.acceptJob(widget.jobId);
       }
-      print('[INCOMING] Accept result: ${result['status']}');
+      debugPrint('[INCOMING] Accept result: ${result['status']}');
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -228,7 +228,7 @@ class _IncomingRequestScreenState extends ConsumerState<IncomingRequestScreen>
       }
     } catch (e) {
       if (e.toString().contains('409')) {
-        print('[INCOMING] Accept result: 409 (Race condition)');
+        debugPrint('[INCOMING] Accept result: 409 (Race condition)');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -245,7 +245,7 @@ class _IncomingRequestScreenState extends ConsumerState<IncomingRequestScreen>
           context.go('/worker/home');
         }
       } else {
-        print('[INCOMING] Error accepting job: $e');
+        debugPrint('[INCOMING] Error accepting job: $e');
         if (mounted) {
           setState(() {
             _isActioning = false;
@@ -266,9 +266,9 @@ class _IncomingRequestScreenState extends ConsumerState<IncomingRequestScreen>
       } catch (_) {
         await _dispatchService.rejectJob(widget.jobId, reason: reason);
       }
-      print('[INCOMING] Reject result: 200 (reason: $reason)');
+      debugPrint('[INCOMING] Reject result: 200 (reason: $reason)');
     } catch (e) {
-      print('[INCOMING] Error rejecting job: $e');
+      debugPrint('[INCOMING] Error rejecting job: $e');
     }
 
     if (mounted) {

@@ -53,7 +53,7 @@ class _PostJobStep1ScreenState extends ConsumerState<PostJobStep1Screen> {
     ref.read(postJobProvider.notifier).setUrgency(urgency);
     ref.read(postJobProvider.notifier).setScheduledAt(scheduledAt);
 
-    print('[POST_JOB] Step 1: skill=$skill, urgency=$urgency, scheduledAt=$scheduledAt');
+    debugPrint('[POST_JOB] Step 1: skill=$skill, urgency=$urgency, scheduledAt=$scheduledAt');
     context.push('/user/post-job/step2');
   }
 

@@ -966,7 +966,7 @@ class SupabaseService {
       });
     } catch (e) {
       // In case voice columns are not yet migrated in database, fallback smoothly to text
-      print('[SupabaseService] Voice columns missing or insert failed, falling back to text: $e');
+      debugPrint('[SupabaseService] Voice columns missing or insert failed, falling back to text: $e');
       await _client.from('messages').insert({
         'job_id': jobId,
         'sender_id': senderId,
@@ -1006,7 +1006,7 @@ class SupabaseService {
       final res = await _client.from('platform_config').select().eq('id', 1).maybeSingle();
       return res != null ? Map<String, dynamic>.from(res) : <String, dynamic>{};
     } catch (e) {
-      print('[SupabaseService] Error fetching platform config: $e');
+      debugPrint('[SupabaseService] Error fetching platform config: $e');
       return <String, dynamic>{};
     }
   }

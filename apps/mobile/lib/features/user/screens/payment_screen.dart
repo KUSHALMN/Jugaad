@@ -87,7 +87,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> with TickerProvid
   }
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) async {
-    print('[PAYMENT] Razorpay result: SUCCESS - ${response.paymentId}');
+    debugPrint('[PAYMENT] Razorpay result: SUCCESS - ${response.paymentId}');
 
     // Verify payment server-side before showing success
     try {
@@ -96,9 +96,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> with TickerProvid
         paymentId: response.paymentId ?? '',
         signature: response.signature ?? '',
       );
-      print('[PAYMENT] Server verification passed');
+      debugPrint('[PAYMENT] Server verification passed');
     } catch (e) {
-      print('[PAYMENT] Server verification failed: $e');
+      debugPrint('[PAYMENT] Server verification failed: $e');
       setState(() {
         _isProcessing = false;
         _paymentFailed = true;
@@ -126,7 +126,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> with TickerProvid
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {
-    print('[PAYMENT] Razorpay result: ERROR - ${response.code} - ${response.message}');
+    debugPrint('[PAYMENT] Razorpay result: ERROR - ${response.code} - ${response.message}');
     setState(() {
       _isProcessing = false;
       _paymentFailed = true;
@@ -134,7 +134,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> with TickerProvid
   }
 
   void _handleExternalWallet(ExternalWalletResponse response) {
-    print('[PAYMENT] Razorpay result: WALLET - ${response.walletName}');
+    debugPrint('[PAYMENT] Razorpay result: WALLET - ${response.walletName}');
   }
 
   Future<void> _startPayment() async {
@@ -149,7 +149,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> with TickerProvid
       if (orderId == null || orderId.isEmpty) {
         throw Exception('Backend returned empty order_id');
       }
-      print('[PAYMENT] Razorpay order created: $orderId');
+      debugPrint('[PAYMENT] Razorpay order created: $orderId');
 
       final keyFromBackend = order['key_id'] as String?;
       const keyFromEnv = String.fromEnvironment('RAZORPAY_KEY_ID');
@@ -182,7 +182,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> with TickerProvid
 
       _razorpay.open(options);
     } catch (e) {
-      print('[PAYMENT] Error launching razorpay: $e');
+      debugPrint('[PAYMENT] Error launching razorpay: $e');
       if (mounted) {
         setState(() {
           _isProcessing = false;

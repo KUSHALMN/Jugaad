@@ -62,7 +62,7 @@ class NotificationService {
       badge: true,
       sound: true,
     );
-    print('[FCM] User granted permission: ${settings.authorizationStatus}');
+    debugPrint('[FCM] User granted permission: ${settings.authorizationStatus}');
 
     // Setup Local Notifications for foreground — NOT supported on web
     if (!kIsWeb) {

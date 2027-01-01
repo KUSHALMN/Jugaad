@@ -12,11 +12,11 @@ class ModeSwitchSheet extends StatelessWidget {
 
   void _switchMode(BuildContext context) {
     final targetMode = currentMode == PortalMode.user ? PortalMode.worker : PortalMode.user;
-    print('[MODE_SWITCH] Switching from ${currentMode.name} to ${targetMode.name}');
+    debugPrint('[MODE_SWITCH] Switching from ${currentMode.name} to ${targetMode.name}');
     
     // Update Mode in Provider
     Provider.of<PortalModeProvider>(context, listen: false).setMode(targetMode);
-    print('[MODE_SWITCH] Mode saved to preferences.');
+    debugPrint('[MODE_SWITCH] Mode saved to preferences.');
     
     // Close the bottom sheet
     Navigator.pop(context);

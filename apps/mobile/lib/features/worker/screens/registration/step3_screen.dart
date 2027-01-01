@@ -56,13 +56,13 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = jsonDecode(response.body);
         if (data['url'] != null) {
-          print('[UPLOAD] Successfully uploaded $path via Backend API');
+          debugPrint('[UPLOAD] Successfully uploaded $path via Backend API');
           return data['url'] as String;
         }
       }
-      print('[UPLOAD] API returned status ${response.statusCode}: ${response.body}');
+      debugPrint('[UPLOAD] API returned status ${response.statusCode}: ${response.body}');
     } catch (e) {
-      print('[UPLOAD] Backend API upload exception, trying direct Supabase: $e');
+      debugPrint('[UPLOAD] Backend API upload exception, trying direct Supabase: $e');
     }
 
     // 2. Fallback to direct Supabase Storage upload
@@ -84,7 +84,7 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
       final url = SupabaseConfig.client.storage.from(bucketName).getPublicUrl(path);
       return url;
     } catch (e) {
-      print('Error uploading to $bucketName: $e');
+      debugPrint('Error uploading to $bucketName: $e');
       rethrow;
     }
   }
@@ -225,7 +225,7 @@ class _WorkerRegistrationStep3State extends ConsumerState<WorkerRegistrationStep
         context.go('/worker/register/success');
       }
     } catch (e) {
-      print('Error during registration submission: $e');
+      debugPrint('Error during registration submission: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

@@ -94,7 +94,7 @@ class LocationService {
       // Step 1: Check if location service is on
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        print('❌ Location service disabled — fallback to Mysuru');
+        debugPrint('❌ Location service disabled — fallback to Mysuru');
         final pos = _getFallbackPosition();
         _currentPosition = pos;
         _lastPosition = pos;
@@ -106,7 +106,7 @@ class LocationService {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          print('❌ Location permission denied — fallback to Mysuru');
+          debugPrint('❌ Location permission denied — fallback to Mysuru');
           final pos = _getFallbackPosition();
           _currentPosition = pos;
           _lastPosition = pos;
@@ -115,7 +115,7 @@ class LocationService {
       }
 
       if (permission == LocationPermission.deniedForever) {
-        print('❌ Location permission permanently denied — fallback to Mysuru');
+        debugPrint('❌ Location permission permanently denied — fallback to Mysuru');
         final pos = _getFallbackPosition();
         _currentPosition = pos;
         _lastPosition = pos;
@@ -146,7 +146,7 @@ class LocationService {
       return position;
 
     } catch (e) {
-      print('❌ Location acquisition note: $e — using fallback or last known');
+      debugPrint('❌ Location acquisition note: $e — using fallback or last known');
       if (!kIsWeb) {
         try {
           final last = await Geolocator.getLastKnownPosition();

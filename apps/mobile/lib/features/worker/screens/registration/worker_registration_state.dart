@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -68,7 +69,7 @@ class WorkerRegistrationNotifier extends Notifier<WorkerRegistrationData> {
 
   void setStep1(String name, String phone, String category) {
     state = state.copyWith(fullName: name, phoneNumber: phone, workCategory: category);
-    print('[REGISTRATION] Step 1: name=$name, phone=$phone, category=$category');
+    debugPrint('[REGISTRATION] Step 1: name=$name, phone=$phone, category=$category');
   }
 
   void setProfilePhoto(
@@ -83,17 +84,17 @@ class WorkerRegistrationNotifier extends Notifier<WorkerRegistrationData> {
       isLiveSelfieVerified: isLiveVerified,
       liveSelfieCapturedAt: capturedAt,
     );
-    print('[REGISTRATION] Profile photo set: $name (${bytes.length} bytes, live=$isLiveVerified)');
+    debugPrint('[REGISTRATION] Profile photo set: $name (${bytes.length} bytes, live=$isLiveVerified)');
   }
 
   void setAadhaarPhoto(Uint8List bytes, String name) {
     state = state.copyWith(aadhaarPhotoBytes: bytes, aadhaarPhotoName: name);
-    print('[REGISTRATION] Aadhaar photo set: $name (${bytes.length} bytes)');
+    debugPrint('[REGISTRATION] Aadhaar photo set: $name (${bytes.length} bytes)');
   }
 
   void setUploadedUrls(String profileUrl, String aadhaarUrl) {
     state = state.copyWith(profilePhotoUrl: profileUrl, aadhaarPhotoUrl: aadhaarUrl);
-    print('[REGISTRATION] URLs set: profile=$profileUrl, aadhaar=$aadhaarUrl');
+    debugPrint('[REGISTRATION] URLs set: profile=$profileUrl, aadhaar=$aadhaarUrl');
   }
 
   void reset() {

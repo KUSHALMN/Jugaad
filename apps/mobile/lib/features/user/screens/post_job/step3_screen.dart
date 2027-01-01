@@ -100,7 +100,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
       _isPosting = true;
       _showSearchOverlay = true;
     });
-    print('[POST_JOB] Posting job to API...');
+    debugPrint('[POST_JOB] Posting job to API...');
 
     try {
       final cleanSkill = jobState.skill.trim().toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
@@ -130,7 +130,7 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
         throw Exception('Backend did not return job_id');
       }
 
-      print('[POST_JOB] Job created: job_id=$jobId');
+      debugPrint('[POST_JOB] Job created: job_id=$jobId');
       DeviceContextService.instance.recordBookedSkill(normalizedSkill);
       DeviceContextService.instance.clearOfflineBookingDraft();
       videoSession.clear();
@@ -164,9 +164,9 @@ class _PostJobStep3ScreenState extends ConsumerState<PostJobStep3Screen> {
         final errMsg = respData is Map && respData.containsKey('detail') 
             ? respData['detail'] 
             : e.message;
-        print('[POST_JOB] DioError during job post: Type=${e.type} | Message=$errMsg | Data=$respData');
+        debugPrint('[POST_JOB] DioError during job post: Type=${e.type} | Message=$errMsg | Data=$respData');
       } else {
-        print('[POST_JOB] Exception during job post: $e');
+        debugPrint('[POST_JOB] Exception during job post: $e');
       }
       
       if (mounted) {

@@ -174,7 +174,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
         _stopJobsListener();
       }
     }, onError: (e) {
-      print('[WORKER_HOME] workerStream error: $e');
+      debugPrint('[WORKER_HOME] workerStream error: $e');
     });
 
     _activeBookingSub = _fs
@@ -186,7 +186,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
             rows.isNotEmpty ? rows.first['job_id']?.toString() : null;
       });
     }, onError: (e) {
-      print('[WORKER_HOME] activeBookingStream error: $e');
+      debugPrint('[WORKER_HOME] activeBookingStream error: $e');
     });
 
     _recentBookingsSub = _fs
@@ -207,7 +207,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
         _recentLoading = false;
       });
     }, onError: (e) {
-      print('[WORKER_HOME] recentBookingsStream error: $e');
+      debugPrint('[WORKER_HOME] recentBookingsStream error: $e');
       if (mounted) setState(() => _recentLoading = false);
     });
   } catch (e, st) {
@@ -248,7 +248,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
     }
 
     if (!_workerDocExists) {
-      print('[WORKER_HOME] Setting availability before doc exists');
+      debugPrint('[WORKER_HOME] Setting availability before doc exists');
     }
 
     final uid = AuthService().currentUser?.uid;
@@ -273,7 +273,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
           FCMTokenManager.refreshAndUploadToken();
         }
       } catch (e) {
-        print('[WORKER_HOME] setWorkerAvailabilityState error: $e');
+        debugPrint('[WORKER_HOME] setWorkerAvailabilityState error: $e');
       }
     }
 
@@ -3789,7 +3789,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
   void _startJobsListener() {
     if (_jobsChannel != null) return;
 
-    print('[WORKER_HOME] Starting real-time jobs listener...');
+    debugPrint('[WORKER_HOME] Starting real-time jobs listener...');
     _jobsChannel = SupabaseConfig.client
         .channel('public:jobs_searching')
         .onPostgresChanges(
@@ -3798,7 +3798,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
           table: 'jobs',
           callback: (payload) {
             if (!mounted || !_isOnline) return;
-            print('[WORKER_HOME] Real-time job event: ${payload.eventType}');
+            debugPrint('[WORKER_HOME] Real-time job event: ${payload.eventType}');
 
             final data = payload.newRecord;
             if (data.isEmpty) return;
@@ -3814,7 +3814,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
         )
         .subscribe((status, [error]) {
           if (error != null) {
-            print('[WORKER_HOME] Real-time jobs subscription error: $error');
+            debugPrint('[WORKER_HOME] Real-time jobs subscription error: $error');
           }
         });
 
@@ -3823,7 +3823,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
 
   void _stopJobsListener() {
     if (_jobsChannel != null) {
-      print('[WORKER_HOME] Stopping real-time jobs listener...');
+      debugPrint('[WORKER_HOME] Stopping real-time jobs listener...');
       SupabaseConfig.client.removeChannel(_jobsChannel!);
       _jobsChannel = null;
     }
@@ -3860,12 +3860,12 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
     if (jobId.isEmpty) return;
 
     if (_activeBookingId != null) {
-      print('[WORKER_HOME] Skip job $jobId: worker is busy with booking $_activeBookingId');
+      debugPrint('[WORKER_HOME] Skip job $jobId: worker is busy with booking $_activeBookingId');
       return;
     }
 
     if (JobDispatchService().ignoredJobIds.contains(jobId)) {
-      print('[WORKER_HOME] Skip job $jobId: already ignored/rejected');
+      debugPrint('[WORKER_HOME] Skip job $jobId: already ignored/rejected');
       return;
     }
 
@@ -3873,7 +3873,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
         (data['skill_required'] as String? ?? '').toLowerCase().replaceAll(' ', '_');
     final matchesSkill = _workerSkills.contains(skillRequired);
     if (!matchesSkill) {
-      print('[WORKER_HOME] Skip job $jobId: skill mismatch. Required: $skillRequired, Worker skills: $_workerSkills');
+      debugPrint('[WORKER_HOME] Skip job $jobId: skill mismatch. Required: $skillRequired, Worker skills: $_workerSkills');
       return;
     }
 
@@ -3905,7 +3905,7 @@ class _WorkerHomeScreenState extends ConsumerState<WorkerHomeScreen>
           workerPos.latitude, workerPos.longitude, jobLat, jobLng);
     }
 
-    print('[WORKER_HOME] MATCH FOUND! Redirecting to IncomingRequestScreen for job $jobId');
+    debugPrint('[WORKER_HOME] MATCH FOUND! Redirecting to IncomingRequestScreen for job $jobId');
     SoundService().playJobAlert();
     final skillEncoded = Uri.encodeComponent(data['skill_required'] ?? 'Service');
     final descEncoded = Uri.encodeComponent(data['description'] ?? '');

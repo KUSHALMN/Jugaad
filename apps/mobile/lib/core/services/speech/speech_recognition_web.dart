@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 // ignore_for_file: avoid_web_libraries_in_flutter, deprecated_member_use
 import 'dart:js' as js;
 import 'speech_recognition_base.dart';
@@ -29,7 +30,7 @@ class WebSpeechRecognitionService implements SpeechRecognitionService {
     try {
       final speechClass = js.context['SpeechRecognition'] ?? js.context['webkitSpeechRecognition'];
       if (speechClass == null) {
-        print('[WebSpeech] SpeechRecognition is not supported on this browser.');
+        debugPrint('[WebSpeech] SpeechRecognition is not supported on this browser.');
         return false;
       }
 
@@ -55,7 +56,7 @@ class WebSpeechRecognitionService implements SpeechRecognitionService {
           final jsEvent = js.JsObject.fromBrowserObject(event);
           errorMsg = jsEvent['error'] as String? ?? 'unknown error';
         }
-        print('[WebSpeech] Recognition error event: $errorMsg');
+        debugPrint('[WebSpeech] Recognition error event: $errorMsg');
         _onError(errorMsg);
       });
 
@@ -81,7 +82,7 @@ class WebSpeechRecognitionService implements SpeechRecognitionService {
 
       return true;
     } catch (e) {
-      print('[WebSpeech] Initialization exception: $e');
+      debugPrint('[WebSpeech] Initialization exception: $e');
       return false;
     }
   }
@@ -92,7 +93,7 @@ class WebSpeechRecognitionService implements SpeechRecognitionService {
       try {
         _recognition!.callMethod('start');
       } catch (e) {
-        print('[WebSpeech] Start recognition error: $e');
+        debugPrint('[WebSpeech] Start recognition error: $e');
       }
     }
   }
@@ -103,7 +104,7 @@ class WebSpeechRecognitionService implements SpeechRecognitionService {
       try {
         _recognition!.callMethod('stop');
       } catch (e) {
-        print('[WebSpeech] Stop recognition error: $e');
+        debugPrint('[WebSpeech] Stop recognition error: $e');
       }
     }
   }

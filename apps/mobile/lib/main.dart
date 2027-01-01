@@ -93,7 +93,7 @@ void main() async {
     });
   } catch (e) {
     initError = e.toString();
-    print('[MAIN] Init error: $e');
+    debugPrint('[MAIN] Init error: $e');
   }
 
   if (kReleaseMode) {

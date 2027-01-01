@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/platform_config_service.dart';
 
@@ -75,7 +76,7 @@ class PostJobNotifier extends Notifier<PostJobData> {
 
   void setSkill(String skill) {
     state = state.copyWith(skill: skill);
-    print('[POST_JOB] Skill set: $skill');
+    debugPrint('[POST_JOB] Skill set: $skill');
   }
 
   void setUrgency(String urgency) {
@@ -92,7 +93,7 @@ class PostJobNotifier extends Notifier<PostJobData> {
 
   void setLocation(double lat, double lng, String address) {
     state = state.copyWith(lat: lat, lng: lng, address: address);
-    print('[POST_JOB] Step 2: description set, location: $address ($lat, $lng)');
+    debugPrint('[POST_JOB] Step 2: description set, location: $address ($lat, $lng)');
   }
 
   void setEmergency(bool isEmergency) {
@@ -103,7 +104,7 @@ class PostJobNotifier extends Notifier<PostJobData> {
       serviceFeeType: isEmergency ? 'emergency' : 'normal',
       surchargeAmount: surchargeAmount,
     );
-    print('[POST_JOB] Emergency set: $isEmergency, surcharge: $surchargeAmount');
+    debugPrint('[POST_JOB] Emergency set: $isEmergency, surcharge: $surchargeAmount');
   }
 
   void reset() {

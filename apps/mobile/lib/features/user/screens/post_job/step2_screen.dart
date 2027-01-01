@@ -168,7 +168,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
       }
 
       if (permission == LocationPermission.deniedForever || permission == LocationPermission.denied) {
-        print('[ERROR] Location denied. Using Bangalore Center fallback.');
+        debugPrint('[ERROR] Location denied. Using Bangalore Center fallback.');
         if (!mounted) return;
         setState(() {
           _loadingLocation = false;
@@ -206,7 +206,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
               ? built
               : await _reverseGeocodeName(pos.latitude, pos.longitude);
         } catch (geocodeErr) {
-          print('[POST_JOB] Geocoding failed, trying Nominatim: $geocodeErr');
+          debugPrint('[POST_JOB] Geocoding failed, trying Nominatim: $geocodeErr');
           addr = await _reverseGeocodeName(pos.latitude, pos.longitude);
         }
       }
@@ -219,7 +219,7 @@ class _PostJobStep2ScreenState extends ConsumerState<PostJobStep2Screen> {
 
       ref.read(postJobProvider.notifier).setLocation(pos.latitude, pos.longitude, addr);
     } catch (e) {
-      print('[POST_JOB] Location fetch failed: $e — using default Bangalore Center');
+      debugPrint('[POST_JOB] Location fetch failed: $e — using default Bangalore Center');
       if (!mounted) return;
       setState(() {
         _loadingLocation = false;
